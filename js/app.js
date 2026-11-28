@@ -1346,7 +1346,8 @@ const snow = {
   canvas: null, ctx: null, w: 0, h: 0, dpr: 1,
   flakes: [], clumps: [], piles: new Map(), surfaces: [], surfaceDirty: true, surfaceRect: null,
   surfaceAnimatingUntil: performance.now() + 1600,
-  raf: 0, running: false, last: 0, drawnAt: 0, t: 0, quality: 1, slow: 0
+  raf: 0, running: false, last: 0, frameLast: 0, drawnAt: 0, t: 0, quality: 1, slow: 0,
+  degrade: 0, fallback: false, noPiles: false
 };
 const SNOW_PILE_MAX = 15;
 function initSnow() {
@@ -1400,6 +1401,7 @@ function buildSnowFlakes() {
   /* 2560 px geniş ekranda 56 tane tek tek yay çiziminde kare atlaması
      yapıyordu; 48 tane aynı yoğunluk hissini koruyup akıcı kalıyor. */
   /* Düşük bellekli telefonda tane sayısı yarıya iner; kar hissi aynı kalır. */
+  if (snow.fallback) { snow.flakes = []; return; }
   const cap = perfModeOn() ? 0 : 40;
   const count = Math.round(Math.min(cap, Math.max(20, (snow.w * snow.h) / 34000)));
   snow.flakes = [];
@@ -1440,7 +1442,8 @@ function snowSurfaces(now) {
   const focusActive = document.body.classList.contains('focus-active');
   const mobileFocusCard = focusActive && innerWidth <= 768 && innerHeight >= innerWidth;
   /* Dikey telefon odağında kart görünür; diğer odak görünümlerinde kar kartta birikmesin. */
-  const blocked = !card
+  const blocked = snow.noPiles
+    || !card
     || (focusActive && !mobileFocusCard)
     || card.classList.contains('is-scene-moving');
   let r = null;
@@ -1667,6 +1670,7 @@ function syncSceneEffects() {
   } else {
     if (snow.running && !snow.raf) {
       snow.last = performance.now();
+      snow.frameLast = 0;
       invalidateSnowSurface();
       snow.raf = requestAnimationFrame(stepSnow);
     }
@@ -1678,6 +1682,7 @@ function syncSceneEffects() {
 }
 function stepSnow(now) {
   snow.raf = 0;
+  if (snow.fallback) return;
   if (!snow.running || !sceneEffectsVisible()) return;
   const ctx = snow.ctx;
   const canvas = snow.canvas;
@@ -1685,6 +1690,10 @@ function stepSnow(now) {
   /* Kar 60 karede bir yeniden çizilmek zorunda değil: 30 kare gözle
      ayırt edilmiyor ama tam ekran tuvalin temizleme + dolgu maliyetini
      yarıya indiriyor. */
+  /* Gerçek kare aralığı: çizim atlanan kareler de sayılır. Aksi hâlde
+     30 fps çizim sınırı yüzünden her cihaz "yavaş" görünürdü. */
+  const frameDt = snow.frameLast ? now - snow.frameLast : 16.7;
+  snow.frameLast = now;
   if (snow.drawnAt && now - snow.drawnAt < 30) { snow.raf = requestAnimationFrame(stepSnow); return; }
   snow.drawnAt = now;
   const dt = Math.min(.05, Math.max(.001, (now - (snow.last || now)) / 1000));
@@ -1692,10 +1701,17 @@ function stepSnow(now) {
   snow.t += dt;
   /* Cihaz zorlanıyorsa önce en pahalı süslemeleri (halo) kıs, animasyon
      akmaya devam etsin; düzeldiğinde kalite kendiliğinden geri gelir. */
-  if (dt > .023) snow.slow = Math.min(150, snow.slow + 1);
-  else snow.slow = Math.max(0, snow.slow - 1);
-  if (snow.slow > 48) { snow.quality = .55; snow.slow = 20; }
-  else if (snow.slow === 0 && snow.quality < 1) snow.quality = 1;
+  /* Kare süresi 23 ms'yi geçmeye başladıysa cihaz karı kaldıramıyor.
+     Kademeli hafifletme: parıltı -> tane sayısı ve kart birikimi -> tuval
+     tamamen kapanır, geriye yalnızca compositor'da dönen CSS taneleri kalır.
+     Amaç: kar yüzünden uygulamanın kare hızı asla dibe vurmasın. */
+  if (frameDt > 40) snow.slow = Math.min(2400, snow.slow + frameDt);
+  else snow.slow = Math.max(0, snow.slow - frameDt * .5);
+  if (snow.slow >= 1200) { snow.slow = 0; degradeSnow(); }
+  else if (snow.slow === 0 && snow.degrade <= 1 && snow.quality < 1) {
+    snow.quality = 1;
+    snow.degrade = 0;
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.scale(snow.dpr, snow.dpr);
@@ -1758,11 +1774,49 @@ function stepSnow(now) {
   for (let s = 0; s < surfaces.length; s++) drawSnowPile(ctx, surfaces[s]);
   snow.raf = requestAnimationFrame(stepSnow);
 }
+function degradeSnow() {
+  snow.degrade = (snow.degrade || 0) + 1;
+  if (snow.degrade === 1) {
+    /* Halo ve iri tanelerin yumuşak halkaları kapanır. */
+    snow.quality = .55;
+    return;
+  }
+  if (snow.degrade === 2) {
+    /* Tane sayısı yarıya iner, kart üstünde kar birikimi durur. */
+    snow.quality = .4;
+    snow.flakes.length = Math.max(8, Math.ceil(snow.flakes.length / 2));
+    snow.noPiles = true;
+    snow.piles.clear();
+    snow.surfaces.length = 0;
+    return;
+  }
+  snowFallback();
+}
+function snowFallback() {
+  /* Cihaz tuvali kaldıramıyor: kar tamamen CSS tanelerine devredilir.
+     Tema değişmedikçe ve sayfa yenilenmedikçe bir daha denenmez. */
+  if (snow.fallback) return;
+  snow.fallback = true;
+  cancelAnimationFrame(snow.raf);
+  snow.raf = 0;
+  snow.flakes.length = 0;
+  snow.piles.clear();
+  snow.surfaces.length = 0;
+  if (snow.canvas) {
+    snow.canvas.style.display = 'none';
+    if (snow.ctx) {
+      snow.ctx.setTransform(1, 0, 0, 1, 0, 0);
+      snow.ctx.clearRect(0, 0, snow.canvas.width, snow.canvas.height);
+    }
+  }
+}
 function syncSnow() {
   const on = S.theme === 'noel' && !perfModeOn();
   if (on) {
     initSnow();
     if (!snow.canvas) return;
+    snow.canvas.style.display = snow.fallback ? 'none' : '';
+    if (snow.fallback) { startHeadSnow(); return; }
     if (!snow.running) {
       resizeSnow();
       snow.running = true;
@@ -5641,7 +5695,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v35';
+const APP_VERSION = 'v36';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);

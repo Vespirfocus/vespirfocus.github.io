@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v36: {
+      tr: [
+        'Noel temasında kar yağarken cihaz zorlanıyorsa kar artık kendini frenliyor: önce parıltı, sonra tane sayısı ve kart üstündeki birikim azalıyor.',
+        'Bu da yetmezse tuval tamamen kapanıyor; geriye hafif CSS kar taneleri kalıyor, sayaç ve kedi aynı hızda çalışmaya devam ediyor.',
+        'Kar yüzünden uygulamanın kare hızı artık dibe vurmuyor; güçlü cihazlarda görünüm aynı kalıyor.'
+      ],
+      en: [
+        'In the Noel theme the snow now throttles itself when the device struggles: first the glow, then the flake count and the pile on the card are reduced.',
+        'If that is still not enough the canvas turns off completely; the light CSS snowflakes remain and the timer and cat keep running at full speed.',
+        'The snow can no longer drag the frame rate down; on capable devices the look is unchanged.'
+      ]
+    },
     v35: {
       tr: [
         'Kurulu değilse odak başlamadan önce “Vespır’ı uygulama olarak ekleyelim mi?” ekranı yeniden açılıyor.',
