@@ -831,6 +831,28 @@ const EN = {
   'ikram topluyor…': 'is collecting treats…',
   'yiyor…': 'is eating…',
   'Hedef saat': 'Goal hours',
+  'Odak notu': 'Focus note',
+  'Odak notunu kapat': 'Close the focus note',
+  'Odak bitince bu notlar silinir.': 'These notes are deleted when the focus ends.',
+  'Not araçları': 'Note tools',
+  'Kalem': 'Pen',
+  'Silgi': 'Eraser',
+  'Yazı': 'Text',
+  'Geri al': 'Undo',
+  'Sayfa ekle': 'Add page',
+  'Sayfayı sil': 'Delete page',
+  'Buraya yaz…': 'Type here…',
+  'Odak notları silindi.': 'Focus notes deleted.',
+  'Odak kartı': 'Focus card',
+  'Odak kartını kapat': 'Close the focus card',
+  'Bugünün kartı': 'Today’s card',
+  'Paylaş': 'Share',
+  'İndir': 'Download',
+  'Hikâyede paylaş': 'Share to a story',
+  'Kart hazırlanıyor…': 'Preparing the card…',
+  'Kart oluşturulamadı, tekrar deneyebilirsin.': 'The card could not be created, please try again.',
+  'Kart indirildi. Instagram hikâyene ekleyebilirsin.': 'Card downloaded. Add it to your Instagram story.',
+  'Kart indirildi. Instagram, WhatsApp ve diğer uygulamalarda hikâyene ekleyebilirsin.': 'Card downloaded. Add it to your story on Instagram, WhatsApp and more.',
   'Hedef dakika': 'Goal minutes'
 };
 function t(text) {
@@ -5216,6 +5238,9 @@ function syncTimerChrome(before = null, scrollY = null) {
   if (icon) icon.innerHTML = startIconSVG(timer.running);
   const skip = $('#skipBtn');
   if (skip) skip.disabled = timer.phase !== 'break' || rewardActive;
+  const noteBtn = $('#noteBtn');
+  /* "Odaklanırken" bir tuş: yalnızca odak fazında ve sayaç çalışırken/duraklatılmışken görünür. */
+  if (noteBtn) noteBtn.hidden = !(timer.phase === 'focus' && (timer.running || (timer.remaining > 0 && timer.remaining < timer.total - .5)));
   updatePerch();
   syncFocusScene(scrollY);
   if (flip) {
@@ -5617,15 +5642,25 @@ function finishPhaseNow() {
     }
     bumpStreak(completedAt);
     updateStatsUI();
+    /* Odak notları odak bitince silinir; kart için günün toplamı hazırlanır. */
+    clearFocusNotes({ silent: true });
+    const cardData = {
+      minutes: Math.floor(S.stats.sec / 60),
+      sessions: S.stats.sessions,
+      at: completedAt
+    };
     playCue('end');
     buzz([90, 60, 140]);
     const notice = completionNotice('focus', doneMin);
     notifyUser(notice.title, notice.body);
-    const celebrateNow = () => showCelebrate('odak tamam',
+    const celebrateNow = () => {
+      setTimeout(() => openFocusCard(cardData), 900);
+      showCelebrate('odak tamam',
       pick(S.lang === 'en' ? ['You’re amazing!', 'Magnificent focus!', 'Paws in the air!'] : ['Harikasın!', 'Muhteşem odak!', 'Patiler havada!']),
       S.lang === 'en'
         ? `${fmtDuration(doneMin)} of focus done. ${S.cat.name} is proud of you.`
         : `${fmtDuration(doneMin)} odak bitti. ${S.cat.name} seninle gurur duyuyor.`);
+    };
     setPhase('break', false);
     /* Ödül sahnesi beş saniye sürer; tebrik ve otomatik mola ondan sonra
        gelir ki ikisi kedinin üstünde üst üste binmesin. */
@@ -5636,6 +5671,7 @@ function finishPhaseNow() {
     if (!rewardStarted) {
       celebrateNow();
       showBubble(pick(['miyav! harikaydın.', 'prr… gurur duyuyorum.', 'mola! patilerim uyuştu.']), { duration: 3000 });
+      setTimeout(() => openFocusCard(cardData), 1400);
       if (S.autoStart) scheduleAutoStart('break', 2200, 'autoStart');
     }
   } else {
@@ -5721,7 +5757,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v43';
+const APP_VERSION = 'v44';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -7891,3 +7927,672 @@ boot();
   sync();
 })();
 
+/* ============================================================
+   ODAK NOTU — odak sırasında açılan çizilebilir / yazılabilir panel
+   ve OTOMATİK ODAK KARTI — odak bitince üretilen paylaşılabilir PNG
+   ============================================================ */
+const NOTE_KEY = 'vespir-focus-note-v1';
+const NOTE_COLORS = ['#24222b', '#ff5f9e', '#ff8a3d', '#f2c94c', '#39a86f', '#3f8efc', '#a06bff', '#e14b63'];
+const NOTE_WIDTHS = [2, 4, 7];
+const CARD_SIGN = 'vespir.tr 🐾';
+const CARD_FONT = '"Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
+
+function noteEn() { return S.lang === 'en'; }
+function noteClampNum(v, lo, hi) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo;
+}
+function noteBlankPage() { return { text: '', strokes: [] }; }
+function noteCountText(n) {
+  if (noteEn()) return n + (n === 1 ? ' page' : ' pages');
+  return n + ' sayfa';
+}
+
+const noteState = {
+  open: false,
+  pages: [noteBlankPage()],
+  tool: 'pen',
+  color: NOTE_COLORS[0],
+  width: NOTE_WIDTHS[1],
+  active: 0,
+  drawing: null,
+  clock: 0,
+  saveT: 0,
+  lastFocus: null
+};
+
+/* --- kalıcılık: odak bitene kadar sayfalar localStorage'da durur --- */
+function noteLoad() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(NOTE_KEY) || 'null');
+    if (!raw || !Array.isArray(raw.pages) || !raw.pages.length) return;
+    const pages = raw.pages.slice(0, 40).map((p) => ({
+      text: typeof p.text === 'string' ? p.text.slice(0, 20000) : '',
+      strokes: Array.isArray(p.strokes) ? p.strokes.slice(-4000).map((s) => ({
+        color: typeof s.color === 'string' ? s.color : NOTE_COLORS[0],
+        width: noteClampNum(s.width, 1, 26),
+        erase: !!s.erase,
+        points: Array.isArray(s.points)
+          ? s.points.map((pt) => [noteClampNum(pt && pt[0], 0, 1), noteClampNum(pt && pt[1], 0, 1)])
+          : []
+      })).filter((s) => s.points.length) : []
+    }));
+    if (pages.length) noteState.pages = pages;
+  } catch (e) {}
+}
+function noteSave() {
+  clearTimeout(noteState.saveT);
+  noteState.saveT = setTimeout(() => {
+    try { localStorage.setItem(NOTE_KEY, JSON.stringify({ pages: noteState.pages, at: Date.now() })); } catch (e) {}
+  }, 300);
+}
+
+/* --- çizim --- */
+function notePaintPage(canvas, page) {
+  if (!canvas || !page) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const w = Math.max(1, Math.round(rect.width * dpr));
+  const h = Math.max(1, Math.round(rect.height * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  page.strokes.forEach((s) => {
+    const pts = s.points || [];
+    if (!pts.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.color || NOTE_COLORS[0];
+    ctx.fillStyle = s.color || NOTE_COLORS[0];
+    ctx.lineWidth = Math.max(1, (Number(s.width) || 4) * dpr);
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0][0] * w, pts[0][1] * h, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+}
+function noteRepaintAll() {
+  $$('#noteScroll .note-canvas').forEach((canvas) => {
+    const idx = Number(canvas.closest('.note-page') && canvas.closest('.note-page').dataset.index);
+    notePaintPage(canvas, noteState.pages[idx]);
+  });
+}
+function noteBindCanvas(canvas, page, index) {
+  const point = (ev) => {
+    const r = canvas.getBoundingClientRect();
+    return [noteClampNum((ev.clientX - r.left) / r.width, 0, 1), noteClampNum((ev.clientY - r.top) / r.height, 0, 1)];
+  };
+  canvas.addEventListener('pointerdown', (ev) => {
+    if (noteState.tool === 'text') return;
+    ev.preventDefault();
+    noteState.active = index;
+    const stroke = {
+      color: noteState.color,
+      width: noteState.width,
+      erase: noteState.tool === 'eraser',
+      points: [point(ev)]
+    };
+    page.strokes.push(stroke);
+    noteState.drawing = { stroke, canvas, page };
+    try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    notePaintPage(canvas, page);
+    noteSave();
+  });
+  canvas.addEventListener('pointermove', (ev) => {
+    const d = noteState.drawing;
+    if (!d || d.canvas !== canvas) return;
+    ev.preventDefault();
+    const list = typeof ev.getCoalescedEvents === 'function' ? ev.getCoalescedEvents() : [ev];
+    (list.length ? list : [ev]).forEach((e2) => d.stroke.points.push(point(e2)));
+    notePaintPage(canvas, page);
+  });
+  const end = (ev) => {
+    const d = noteState.drawing;
+    if (!d || d.canvas !== canvas) return;
+    noteState.drawing = null;
+    try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+    noteSave();
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('lostpointercapture', end);
+}
+
+/* --- panelin DOM'u --- */
+function noteBuild() {
+  const scroll = $('#noteScroll');
+  if (!scroll) return;
+  scroll.textContent = '';
+  noteState.pages.forEach((page, index) => {
+    const wrap = document.createElement('section');
+    wrap.className = 'note-page';
+    wrap.dataset.index = String(index);
+
+    const head = document.createElement('div');
+    head.className = 'note-page-head';
+    const label = document.createElement('span');
+    label.textContent = (noteEn() ? 'Page ' : 'Sayfa ') + (index + 1);
+    head.appendChild(label);
+    if (noteState.pages.length > 1) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'note-page-del';
+      del.setAttribute('aria-label', t('Sayfayı sil'));
+      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7h12M9 7V5.5h6V7M8 7l.8 13h6.4L16 7"/></svg>';
+      del.addEventListener('click', () => noteDeletePage(index));
+      head.appendChild(del);
+    }
+
+    const paper = document.createElement('div');
+    paper.className = 'note-paper';
+
+    const text = document.createElement('div');
+    text.className = 'note-text';
+    text.contentEditable = 'true';
+    text.spellcheck = false;
+    text.setAttribute('role', 'textbox');
+    text.setAttribute('aria-multiline', 'true');
+    text.setAttribute('aria-label', t('Odak notu') + ' ' + (index + 1));
+    text.dataset.placeholder = t('Buraya yaz…');
+    text.textContent = page.text;
+    text.addEventListener('input', () => { page.text = text.textContent; noteSave(); });
+    text.addEventListener('focus', () => { noteState.active = index; });
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'note-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    noteBindCanvas(canvas, page, index);
+
+    paper.append(text, canvas);
+    wrap.append(head, paper);
+    scroll.appendChild(wrap);
+  });
+  requestAnimationFrame(() => {
+    noteRepaintAll();
+    noteTickClock();
+  });
+  noteSyncTools();
+}
+
+function noteDeletePage(index) {
+  if (noteState.pages.length <= 1) return;
+  noteState.pages.splice(index, 1);
+  noteBuild();
+  noteSave();
+  noteCountUpdate();
+}
+function noteAddPage() {
+  noteState.pages.push(noteBlankPage());
+  noteBuild();
+  noteSave();
+  noteCountUpdate();
+  const scroll = $('#noteScroll');
+  if (scroll) requestAnimationFrame(() => { scroll.scrollTop = scroll.scrollHeight; });
+}
+function noteCountUpdate() {
+  const el = $('#noteCount');
+  if (el) el.textContent = noteCountText(noteState.pages.length);
+}
+function noteUndo() {
+  const page = noteState.pages[noteState.active] || noteState.pages[0];
+  if (!page || !page.strokes.length) return;
+  page.strokes.pop();
+  noteBuild();
+  noteSave();
+}
+
+function noteSyncTools() {
+  const panel = $('#notePanel');
+  if (panel) panel.dataset.tool = noteState.tool;
+  $$('#notePanel [data-tool]').forEach((btn) => {
+    const on = btn.dataset.tool === noteState.tool;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $$('#notePanel .note-color').forEach((btn) => {
+    const on = btn.dataset.color === noteState.color;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $$('#notePanel .note-width').forEach((btn) => {
+    const on = Number(btn.dataset.width) === noteState.width;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function noteTickClock() {
+  const el = $('#noteClock');
+  if (!el) return;
+  const total = timer.running || timer.remaining > 0 ? timer.remaining : timer.total;
+  const sec = Math.max(0, Math.round(total || 0));
+  el.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+/* Panel, geniş ekranda yana yerleşir; sayacı kısmen örtebileceği dar ekranda
+   ise sayaç başlıkta büyük gösterilir ki odak süresi her zaman okunabilsin. */
+function noteFitPanel() {
+  const panel = $('#notePanel');
+  const time = $('#timeDisplay');
+  if (!panel) return;
+  panel.style.height = '';
+  panel.removeAttribute('data-compact');
+  if (!time || !panel.classList.contains('open')) return;
+  const tr = time.getBoundingClientRect();
+  const pr = panel.getBoundingClientRect();
+  if (!(pr.left < tr.right && pr.right > tr.left)) return;
+  const avail = Math.floor(window.innerHeight - tr.bottom - 14);
+  if (avail >= 300) {
+    panel.style.height = Math.min(avail, Math.round(window.innerHeight * .62)) + 'px';
+    return;
+  }
+  panel.dataset.compact = '1';
+}
+function openNotePanel() {
+  const panel = $('#notePanel');
+  if (!panel) return;
+  noteState.open = true;
+  noteState.lastFocus = document.activeElement;
+  panel.classList.add('open');
+  panel.removeAttribute('inert');
+  panel.setAttribute('aria-hidden', 'false');
+  noteBuild();
+  noteCountUpdate();
+  noteFitPanel();
+  clearInterval(noteState.clock);
+  noteState.clock = setInterval(noteTickClock, 500);
+  if (!noteState.hinted) {
+    noteState.hinted = true;
+    toast('Odak bitince bu notlar silinir.');
+  }
+  setTimeout(() => { const first = $('.note-text'); if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} } }, 220);
+}
+function closeNotePanel() {
+  const panel = $('#notePanel');
+  if (!panel || !noteState.open) return;
+  noteState.open = false;
+  noteState.drawing = null;
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
+  panel.setAttribute('inert', '');
+  clearInterval(noteState.clock);
+  noteState.clock = 0;
+  if (noteState.lastFocus && typeof noteState.lastFocus.focus === 'function') {
+    try { noteState.lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+}
+function clearFocusNotes(opts = {}) {
+  const had = noteState.pages.some((p) => p.text.trim() || p.strokes.length);
+  noteState.pages = [noteBlankPage()];
+  noteState.drawing = null;
+  noteState.active = 0;
+  clearTimeout(noteState.saveT);
+  try { localStorage.removeItem(NOTE_KEY); } catch (e) {}
+  closeNotePanel();
+  noteBuild();
+  noteCountUpdate();
+  if (had && !opts.silent) toast('Odak notları silindi.');
+}
+
+/* ============================================================
+   OTOMATİK ODAK KARTI
+   ============================================================ */
+const cardState = { data: null, dataUrl: '', blob: null, building: null, lastFocus: null };
+
+function cardColorAlpha(input, alpha) {
+  const color = String(input || '').trim();
+  const a = noteClampNum(alpha, 0, 1);
+  let r = 255, g = 255, b = 255;
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color);
+  if (hex) {
+    const h = hex[1].length === 3 ? hex[1].split('').map((c) => c + c).join('') : hex[1];
+    r = parseInt(h.slice(0, 2), 16);
+    g = parseInt(h.slice(2, 4), 16);
+    b = parseInt(h.slice(4, 6), 16);
+  } else {
+    const rgb = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(color);
+    if (rgb) { r = Number(rgb[1]); g = Number(rgb[2]); b = Number(rgb[3]); }
+  }
+  return 'rgba(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ',' + a + ')';
+}
+function cardPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  const pick = (name, fallback) => {
+    const v = (cs.getPropertyValue(name) || '').trim();
+    return v || fallback;
+  };
+  return {
+    light: document.documentElement.dataset.mode === 'light',
+    bg0: pick('--bg-0', '#150c18'),
+    bg2: pick('--bg-2', '#2d1a51'),
+    accent: pick('--accent', '#ff80b5'),
+    accent2: pick('--accent-2', '#b795ff'),
+    accent3: pick('--accent-3', '#ffc38f'),
+    ink: pick('--ink', '#fff0f8')
+  };
+}
+function cardRoundRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+function cardSVGImage(svg, size) {
+  return new Promise((resolve, reject) => {
+    let sized = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" ');
+    if (!/xmlns=/.test(sized)) sized = sized.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    const blob = new Blob([sized], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('svg-image')); };
+    img.src = url;
+  });
+}
+function cardDateText(at) {
+  try {
+    return new Date(at || Date.now()).toLocaleDateString(noteEn() ? 'en-US' : 'tr-TR', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
+  } catch (e) {
+    return '';
+  }
+}
+function cardCaption() {
+  const d = cardState.data || {};
+  return noteEn()
+    ? S.cat.name + ' and I focused ' + (d.minutes || 0) + ' min today · Vespır'
+    : S.cat.name + ' ile bugün ' + (d.minutes || 0) + ' dk odaklandım · Vespır';
+}
+async function buildFocusCard(data) {
+  const W = 1080, H = 1440;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas');
+  const p = cardPalette();
+
+  const base = ctx.createLinearGradient(0, 0, W, H);
+  base.addColorStop(0, p.bg0);
+  base.addColorStop(.55, p.bg2 || p.bg0);
+  base.addColorStop(1, p.accent2);
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, W, H);
+
+  const glowA = ctx.createRadialGradient(W * .18, H * .1, 0, W * .18, H * .1, W * .95);
+  glowA.addColorStop(0, cardColorAlpha(p.accent, .62));
+  glowA.addColorStop(1, cardColorAlpha(p.accent, 0));
+  ctx.fillStyle = glowA;
+  ctx.fillRect(0, 0, W, H);
+
+  const glowB = ctx.createRadialGradient(W * .9, H * .82, 0, W * .9, H * .82, W * .8);
+  glowB.addColorStop(0, cardColorAlpha(p.accent3, .5));
+  glowB.addColorStop(1, cardColorAlpha(p.accent3, 0));
+  ctx.fillStyle = glowB;
+  ctx.fillRect(0, 0, W, H);
+
+  const panelFill = p.light ? 'rgba(255,255,255,.62)' : 'rgba(255,255,255,.085)';
+  const panelLine = p.light ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.22)';
+  cardRoundRect(ctx, 66, 90, W - 132, H - 180, 78);
+  ctx.fillStyle = panelFill;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = panelLine;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.font = '700 30px ' + CARD_FONT;
+  ctx.fillStyle = cardColorAlpha(p.accent, .95);
+  ctx.fillText(noteEn() ? 'VESPIR FOCUS CARD' : 'VESPIR ODAK KARTI', W / 2, 196);
+
+  const cx = W / 2, cy = 520, radius = 214;
+  const halo = ctx.createRadialGradient(cx, cy, radius * .2, cx, cy, radius);
+  halo.addColorStop(0, cardColorAlpha(p.accent, p.light ? .32 : .42));
+  halo.addColorStop(1, cardColorAlpha(p.accent, .04));
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = halo;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = cardColorAlpha(p.accent, .5);
+  ctx.stroke();
+
+  try {
+    const face = await cardSVGImage(brandFaceSVG(), 360);
+    ctx.drawImage(face, cx - 180, cy - 180, 360, 360);
+  } catch (e) {}
+
+  ctx.fillStyle = p.ink;
+  ctx.font = '700 68px ' + CARD_FONT;
+  ctx.fillText(S.cat.name, cx, 846);
+
+  const minutes = Math.max(0, Math.round(data && data.minutes ? data.minutes : 0));
+  const sessions = Math.max(0, Math.round(data && data.sessions ? data.sessions : 0));
+  ctx.font = '500 36px ' + CARD_FONT;
+  ctx.fillStyle = cardColorAlpha(p.ink, .78);
+  ctx.fillText(noteEn()
+    ? 'I focused ' + minutes + ' min today · ' + sessions + (sessions === 1 ? ' session' : ' sessions')
+    : 'Bugün ' + minutes + ' dk odaklandım · ' + sessions + ' seans', cx, 914);
+
+  ctx.beginPath();
+  ctx.moveTo(cx - 250, 984);
+  ctx.lineTo(cx + 250, 984);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = cardColorAlpha(p.ink, .22);
+  ctx.stroke();
+
+  ctx.font = '500 30px ' + CARD_FONT;
+  ctx.fillStyle = cardColorAlpha(p.ink, .62);
+  ctx.fillText(cardDateText(data && data.at), cx, 1044);
+
+  ctx.font = '600 30px ' + CARD_FONT;
+  ctx.fillStyle = cardColorAlpha(p.accent, .95);
+  ctx.fillText(CARD_SIGN, cx, 1268);
+
+  const dataUrl = canvas.toDataURL('image/png');
+  const blob = await new Promise((resolve) => {
+    if (canvas.toBlob) canvas.toBlob((b) => resolve(b), 'image/png');
+    else resolve(null);
+  });
+  return { dataUrl, blob };
+}
+function openFocusCard(data) {
+  const modal = $('#focusCard');
+  if (!modal || typeof brandFaceSVG !== 'function') return;
+  cardState.data = data || {};
+  cardState.dataUrl = '';
+  cardState.blob = null;
+  cardState.lastFocus = document.activeElement;
+  modal.classList.add('open');
+  modal.removeAttribute('inert');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('card-open');
+  const img = $('#focusCardImg');
+  if (img) {
+    img.removeAttribute('src');
+    img.alt = t('Odak kartı');
+  }
+  const hint = $('#focusCardHint');
+  if (hint) hint.textContent = t('Kart hazırlanıyor…');
+  cardState.building = buildFocusCard(cardState.data).then((out) => {
+    cardState.dataUrl = out.dataUrl;
+    cardState.blob = out.blob;
+    if (img) img.src = out.dataUrl;
+    if (hint) hint.textContent = '';
+    return out;
+  }).catch((err) => {
+    console.error('[Vespır] odak kartı oluşturulamadı', err);
+    if (hint) hint.textContent = '';
+    toast('Kart oluşturulamadı, tekrar deneyebilirsin.');
+  });
+  setTimeout(() => {
+    const btn = $('#focusCardShare');
+    if (btn && modal.classList.contains('open')) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
+  }, 260);
+}
+function closeFocusCard() {
+  const modal = $('#focusCard');
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  modal.setAttribute('inert', '');
+  document.body.classList.remove('card-open');
+  if (cardState.lastFocus && typeof cardState.lastFocus.focus === 'function') {
+    try { cardState.lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+}
+function downloadFocusCard() {
+  if (!cardState.dataUrl) { toast('Kart hazırlanıyor…'); return false; }
+  const a = document.createElement('a');
+  a.href = cardState.dataUrl;
+  a.download = (noteEn() ? 'vespir-focus-card-' : 'vespir-odak-karti-') + new Date().toISOString().slice(0, 10) + '.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  return true;
+}
+async function shareFocusCard() {
+  if (!cardState.dataUrl) { toast('Kart hazırlanıyor…'); return; }
+  let file = null;
+  try {
+    if (cardState.blob && typeof File === 'function') {
+      file = new File([cardState.blob], 'vespir-odak-karti.png', { type: 'image/png' });
+    }
+  } catch (e) { file = null; }
+  if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+    try {
+      await navigator.share({ files: [file], text: cardCaption() });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  downloadFocusCard();
+  toast('Kart indirildi. Instagram, WhatsApp ve diğer uygulamalarda hikâyene ekleyebilirsin.');
+}
+function shareFocusCardTo(platform) {
+  const url = location.origin + location.pathname;
+  const text = cardCaption();
+  const enc = encodeURIComponent;
+  let target = '';
+  if (platform === 'instagram') {
+    downloadFocusCard();
+    toast('Kart indirildi. Instagram hikâyene ekleyebilirsin.');
+    return;
+  }
+  if (platform === 'x') target = 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url);
+  else if (platform === 'whatsapp') target = 'https://wa.me/?text=' + enc(text + ' ' + url);
+  else if (platform === 'telegram') target = 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text);
+  else if (platform === 'facebook') target = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url);
+  else if (platform === 'linkedin') target = 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(url);
+  else if (platform === 'reddit') target = 'https://www.reddit.com/submit?url=' + enc(url) + '&title=' + enc(text);
+  if (!target) return;
+  window.open(target, '_blank', 'noopener,noreferrer');
+}
+
+/* --- bağlama --- */
+function initFocusNoteAndCard() {
+  noteLoad();
+
+  const colors = $('#noteColors');
+  if (colors) {
+    NOTE_COLORS.forEach((color) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'note-color';
+      btn.dataset.color = color;
+      btn.style.setProperty('--dot', color);
+      btn.setAttribute('aria-label', color);
+      btn.addEventListener('click', () => {
+        noteState.color = color;
+        if (noteState.tool === 'eraser') noteState.tool = 'pen';
+        noteSyncTools();
+      });
+      colors.appendChild(btn);
+    });
+  }
+  const widths = $('#noteWidths');
+  if (widths) {
+    NOTE_WIDTHS.forEach((width) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'note-width';
+      btn.dataset.width = String(width);
+      btn.innerHTML = '<i style="width:' + (width + 2) + 'px;height:' + (width + 2) + 'px"></i>';
+      btn.setAttribute('aria-label', width + ' px');
+      btn.addEventListener('click', () => { noteState.width = width; noteSyncTools(); });
+      widths.appendChild(btn);
+    });
+  }
+
+  $$('#notePanel [data-tool]').forEach((btn) => {
+    btn.addEventListener('click', () => { noteState.tool = btn.dataset.tool; noteSyncTools(); });
+  });
+  const undo = $('#noteUndo');
+  if (undo) undo.addEventListener('click', noteUndo);
+  const addPage = $('#noteAddPage');
+  if (addPage) addPage.addEventListener('click', noteAddPage);
+  const closeBtn = $('#noteClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeNotePanel);
+  const noteBtn = $('#noteBtn');
+  if (noteBtn) noteBtn.addEventListener('click', () => {
+    if (noteState.open) closeNotePanel(); else openNotePanel();
+  });
+
+  const cardClose = $('#focusCardClose');
+  if (cardClose) cardClose.addEventListener('click', closeFocusCard);
+  const cardDismiss = $('#focusCardDismiss');
+  if (cardDismiss) cardDismiss.addEventListener('click', closeFocusCard);
+  const cardBackdrop = $('#focusCardBackdrop');
+  if (cardBackdrop) cardBackdrop.addEventListener('click', closeFocusCard);
+  const cardSave = $('#focusCardSave');
+  if (cardSave) cardSave.addEventListener('click', () => { downloadFocusCard(); });
+  const cardShare = $('#focusCardShare');
+  if (cardShare) cardShare.addEventListener('click', shareFocusCard);
+  $$('#focusCardPlatforms [data-platform]').forEach((btn) => {
+    btn.addEventListener('click', () => shareFocusCardTo(btn.dataset.platform));
+  });
+
+  window.addEventListener('resize', () => {
+    if (noteState.open) { clearTimeout(noteState.resizeT); noteState.resizeT = setTimeout(noteFitPanel, 120); noteState.resizeT2 = setTimeout(noteRepaintAll, 220); }
+  }, { passive: true });
+
+  document.addEventListener('vespir:lang', () => {
+    if (noteState.open) noteBuild();
+    noteCountUpdate();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (noteState.open) { closeNotePanel(); e.stopPropagation(); return; }
+    const card = $('#focusCard');
+    if (card && card.classList.contains('open')) { closeFocusCard(); e.stopPropagation(); }
+  }, true);
+
+  noteCountUpdate();
+  noteSyncTools();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initFocusNoteAndCard, { once: true });
+} else {
+  initFocusNoteAndCard();
+}

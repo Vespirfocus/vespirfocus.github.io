@@ -8,6 +8,16 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v44: {
+      tr: [
+        'Odak sırasında açılan not paneli: kalem, silgi, yazı, renk seçimi ve aşağı kaydırılan sayfalar. Notlar odak bitince silinir.',
+        'Odak bitince otomatik odak kartı: temanın renkleri, kedinin yüzü, günün dakikası ve seans sayısıyla bir PNG. Paylaş, indir ya da kapat.'
+      ],
+      en: [
+        'A note panel during focus: pen, eraser, typing, colour picker and pages you scroll through. Notes are deleted when the focus ends.',
+        'An automatic focus card at the end of a session: a PNG with the theme colours, your cat’s face, today’s minutes and session count. Share it, download it or close it.'
+      ]
+    },
     v43: {
       tr: [
         'Uygulama simgeleri yeşil Vespır simgesiyle yenilendi: ana ekranda, sekmede ve iPhone simgesinde kenarlarda boşluk ya da kırpılma yok.'
