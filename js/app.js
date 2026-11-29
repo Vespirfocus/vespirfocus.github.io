@@ -608,11 +608,11 @@ const EN = {
   'Sesler tarayıcında üretilir; hiçbir müzik indirilmez. Kendi ses dosyanı seçebilirsin.': 'Sounds are generated in your browser; no music is downloaded. You can choose your own sound file.',
   "Vespır'ın hikâyesi ve sözleşmeler": 'Vespır’s story and policies',
   'Vespır Nedir?': 'What is Vespır?',
-  'Hikâyesi, karakteri ve onu hayata geçiren tek kişi': 'Her story, character and the one person who built her',
+  'Uygulamanın kapsamı, tasarım ilkeleri ve geliştirici': 'Scope, design principles and the developer',
   'İletişim': 'Contact',
-  'Instagram, e-posta ve geri bildirim': 'Instagram, email and feedback',
+  'Geri bildirim, hata bildirimi ve iş birliği': 'Feedback, bug reports and collaboration',
   'Gizlilik ve Güvenlik': 'Privacy & Security',
-  'Yerel veriler, hesaplar ve izinler': 'Local data, accounts and permissions',
+  'Veri işleme, saklama ve güvenlik': 'Data processing, retention and security',
   'Odak ayarların ve istatistiklerin bu tarayıcıda saklanır. İsteğe bağlı hesap girişi Google/Firebase tarafından sağlanır; veri kullanımı ve izinler gizlilik metninde açıklanır.': 'Your focus settings and stats are stored in this browser. Optional account sign-in is provided by Google/Firebase; data use and permissions are explained in the privacy text.',
   'Her şeyi sıfırla': 'Reset everything',
   'Vespır · yerel · minik': 'Vespır · local · tiny',
@@ -757,18 +757,18 @@ const EN = {
   'Dosyadan açıldığı için bildirim izni verilemedi. Zil ve kedi baloncukları çalışmaya devam eder.': 'Notification permission could not be granted because the page is open from a file. The chime and cat bubbles keep working.',
   'Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.': 'Notification permission was not granted. You can allow it in your browser settings.',
   /* hakkında, iletişim, hesap ve gizlilik başlıkları */
-  "Vespır'ın hikâyesi": 'Vespır’s story',
+  'Ürün bilgisi': 'Product information',
   "VESPIR'IN ARKASINDA KİM VAR?": 'WHO IS BEHIND VESPIR?',
-  'Patileri birleştirelim': 'Let’s join paws',
+  'İletişim kanalları': 'Contact channels',
   'Sayfaya git': 'Visit page',
   'Kopyala': 'Copy',
   'E-posta': 'Email',
   'Resmi sosyal medya': 'Official social media',
   'mırnav': 'mrrp',
   '· odak arkadaşın': '· your focus friend',
-  'Dilek ve öneriler': 'Wishes & suggestions',
+  'Özellik talepleri': 'Feature requests',
   'Hata bildirimi': 'Bug report',
-  'Partnerlik': 'Partnership',
+  'İş birliği': 'Collaboration',
   'Basın ve medya': 'Press & media',
   'Tek kişilik bir ekip, her mesajı okuyor.': 'A one-person team reads every message.',
   'Vespır hesabı': 'Vespır account',
@@ -848,17 +848,27 @@ const TR_ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
 /* Hukuk/iletişim gibi uzun paragraflar: tam metnin başlangıcına göre eşlenir.
    Eşleşen paragrafın iç HTML'i saklanır, dil değişince birebir geri konur. */
 const EN_BLOCKS = [
+  ['UYGULAMANIN KAPSAMI', 'SCOPE OF THE APPLICATION'],
+  ['Vespır, odaklanma sürelerini yönetmek amacıyla', 'Vespır is a browser application built to manage focus periods. It follows a repeating cycle of focus and break intervals; it measures the time spent in that cycle, shows progress against your daily goal and records completed sessions. The cat in the interface is a companion that reflects the timer’s state visually; it does not interfere with the cycle and only makes the current state readable.'],
+  ['TASARIM İLKELERİ', 'DESIGN PRINCIPLES'],
+  ['Uygulama üç ilke üzerine kuruludur', 'The application rests on three principles: a plain interface, data that stays on the device and a predictable working rhythm. Screens are arranged to serve a single purpose; notifications outside the timer and distracting motion are not used. Sounds are generated on the device, focus records are kept in local storage and every core function is available without an account.'],
+  ['GELİŞTİRME SÜRECİ', 'DEVELOPMENT PROCESS'],
+  ['Vespır bağımsız olarak, tek bir geliştirici tarafından', 'Vespır is developed independently by a single developer. The product advances through numbered releases, and the changes made in each release are listed on the in-app update screen. Reported defects are reviewed and reproducible problems are scheduled by priority. New features are added in a way that preserves the simplicity of the interface.'],
+  ['KAPSAM VE SINIRLAR', 'SCOPE AND LIMITS'],
+  ['Uygulama bir zaman yönetimi aracıdır', 'The application is a time-management tool; it does not provide a medical, psychological or educational service and carries no advisory value in those fields. Focus and break lengths should be set according to personal preference. Vespır does not guarantee the permanence of records kept on the device; settings and statistics may be lost if browser data is cleared.'],
+  ['SÜRÜM VE İLETİŞİM', 'VERSION AND CONTACT'],
+  ['Güncel sürüm numarası ayarlar ekranında görüntülenir', 'The current version number is shown on the settings screen. Feedback, bug reports and collaboration requests are sent through the contact channels in this section. Privacy and data-processing details are described in the Privacy and Security text.'],
   ['Vespır, pomodoro tekniğiyle çalışan bir odak uygulaması', 'Vespır is a focus app built on the pomodoro technique, with a lovely cat companion living on top of your screen. 😺 While you work she keeps busy: she reads, takes notes and plays with a colourful yarn ball; during breaks she stretches, and after a good session she earns a treat. Now and then she writes to you: “What are you doing today? Shall we work?” Her messages change with the time of day, the weekend and, if you allow it, the weather where you are, so you’re never alone; when you’re away she tells you she misses you. You can dress up the cat, themes and sounds your way, and follow your daily goal and stats. You can install the app on your device and optionally sign in with Google; your data stays on your device. 🤩 Come on, stop putting it off; focus with Vespır!'],
   ['Vespır kolay bir yoldan gelmedi', 'Vespır didn’t come from an easy road. There was no big team behind her and no big budget; a single independent developer brought her to life. Yes, just one person. The first code had bugs; so did the second, and the third… But nobody gave up. After attempts, fixes and sleepless nights, Vespır was born. She wasn’t perfect, but she was real. Maybe that’s what matters: perfection is cold, reality is warm. Right?'],
-  ['Bir fikrin, bir hatan ya da iş birliği teklifin mi var?', 'Do you have an idea, a bug report or a collaboration offer? They all reach the same door.'],
-  ['Vespır\'da görmek istediğin özellikleri', 'Write the features, themes and cat ideas you’d like to see in Vespır. We read every message, one by one, and queue the most requested ones.'],
-  ['Bir şey ters gittiyse cihazını', 'If something went wrong, include your device, browser and when it happened. A short screenshot speeds things up a lot.'],
-  ['Marka iş birlikleri, topluluk projeleri', 'Brand collaborations, community projects and co-created content are welcome. Starting with a small idea is enough.'],
-  ['Vespır\'ı yazmak, tanıtmak veya röportaj', 'If you’d like to write about Vespır, feature her or do an interview, the same address has the press kit and visuals.'],
-  ['Tek kişilik bir ekip, her mesajı okuyor.', 'A one-person team reads every message.'],
+  ['Geri bildirim, hata bildirimi ve iş birliği talepleri aşağıdaki', 'Feedback, bug reports and collaboration requests are sent through the channels below. Messages are reviewed in order; response time depends on the scope of the request.'],
+  ['Uygulamada görmek istediğiniz işlevleri', 'Send the functions, themes and character ideas you would like to see in the app. Every message is logged; requests are evaluated and the feasible ones are added to the release plan.'],
+  ['Bildirime cihaz modeli, tarayıcı sürümü', 'A report should include the device model, browser version, app version and the time the problem occurred. A screenshot shortens the review.'],
+  ['Marka iş birlikleri ve ortak içerik talepleri', 'Brand collaborations and co-created content requests go to the same address. The scope and schedule are agreed together.'],
+  ['Yazı, tanıtım ve röportaj talepleri için', 'For articles, features and interviews, product information and visuals are shared by email.'],
+  ['Vespır bağımsız bir projedir;', 'Vespır is an independent project; incoming messages are read by a single developer.'],
   ['Google hesabınla tek dokunuşla giriş yap.', 'Sign in with one tap using your Google account. You don’t need a separate Vespır password.'],
   ['Giriş isteğe bağlıdır ve Firebase Authentication ile sağlanır.', 'Signing in is optional and handled by Firebase Authentication. Your settings and focus stats are not uploaded to your account. <b>Signing in requires internet.</b>'],
-  ['Bu metin, Vespır kullanılırken', 'This text explains which data is stored on your device while using <b>Vespır</b>, how optional account sign-in works and your security choices. Local focus data and account data processed by Google/Firebase are separate.'],
+  ['Bu metin; Vespır kullanılırken', 'This text explains which data is stored on your device while you use <b>Vespır</b>, how optional account sign-in works and your security choices. Local focus data and account data processed by Google/Firebase are kept separate, and this text covers only the processing carried out by Vespır; the data-processing terms of third-party services apply separately.'],
   ['Hesap açmadan odaklanabilirsin.', 'You can focus without creating an account. Signing in does not back up your settings or stats to the cloud.'],
   ['Vespır, odak ve mola sürelerini yönetmeye yardımcı olan bir tarayıcı uygulamasıdır.', 'Vespır is a browser app that helps you manage focus and break times. This policy covers the app’s current features. Google, Firebase, the hosting service and external links have their own data-processing rules. You can send privacy questions through the Vespır contact channels below.'],
   ['Kişiselleştirme:', 'Personalization: Theme, appearance, motion preferences, cat name and look, sound and vibration settings are stored to remember your choices.'],
@@ -905,7 +915,7 @@ const EN_BLOCKS = [
   ['Hesap girişini kullanmama, uygulamadaki tercihleri değiştirme', 'You can choose not to sign in, change the app’s preferences, revoke browser permissions and clear local data. You can manage the access you granted to Vespır from your Google account settings.'],
   ['Hesap verilerine erişim, düzeltme veya silme taleplerini', 'You can send access, correction or deletion requests for account data by email. The scope of your request and the process depend on the relevant service and applicable law; this text does not promise that every request will be completed instantly or unconditionally.'],
   ['Özellikler veya veri işleme süreçleri değiştiğinde', 'These explanations may be updated when features or data-processing processes change. The current version and last update date are shown on this page. This text is for information; opening the page alone does not mean separate consent was given for all data processing.'],
-  ['Son güncelleme:', '<b>Last updated: <time datetime="2026-11-14">November 14, 2026</time>.</b> You can focus without creating an account. Signing in does not back up your settings or stats to the cloud.'],
+  ['Son güncelleme:', '<b>Last updated: <time datetime="2026-11-29">November 29, 2026</time>.</b> You can focus without creating an account. Signing in does not back up your settings or stats to the cloud; this text describes the data flows of the app’s current version.'],
   ['1Kapsam ve Uygulamanın Amacı', '1. Scope and Purpose of the App'],
   ['2Yerel Veriler ve Kullanım Amaçları', '2. Local Data and Its Purposes'],
   ['3Tarayıcı Depolaması ve Ses Dosyaları', '3. Browser Storage and Audio Files'],
@@ -5711,7 +5721,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v39';
+const APP_VERSION = 'v40';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -5725,11 +5735,12 @@ function updateStatsUI() {
   if (versionEl) versionEl.textContent = APP_VERSION;
   const todayChip = $('#todayFocusChip');
   if (todayChip) todayChip.textContent = (S.lang === 'en' ? 'Today ' : 'Bugün ') + min + (S.lang === 'en' ? ' min focus' : ' dk odak');
-  /* Odak bahçesi: her 8 dakikada bir filiz, her tamamlanan seansta bir çiçek. */
+  /* Odak bahçesi: her 2 dakikada bir filiz, her tamamlanan seansta iki çiçek.
+     Bahçe 12 dakikada tamamen yeşerir, üçüncü seansın sonunda çiçekler kapanır. */
   const garden = $('#focusGarden');
   if (garden) {
-    const grow = Math.max(0, Math.min(6, Math.floor(min / 8)));
-    const bloom = Math.max(0, Math.min(6, S.stats.sessions));
+    const grow = Math.max(0, Math.min(6, Math.floor(min / 2)));
+    const bloom = Math.max(0, Math.min(6, S.stats.sessions * 2));
     garden.dataset.grow = String(grow);
     garden.dataset.bloom = String(bloom);
     garden.setAttribute('aria-label', S.lang === 'en'

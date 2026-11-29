@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v40: {
+      tr: [
+        'Odak bahçesi artık her cihazda: Apple’da cam yüzey, Android ve masaüstünde sade yüzey kullanılıyor.',
+        'Bahçe çok daha hızlı büyüyor: her 2 dakikada bir filiz, her seansta iki çiçek. Bahçe 12 dakikada yeşeriyor, üçüncü seansta çiçekler tamamlanıyor.',
+        'Hakkımızda, Gizlilik ve İletişim metinleri yeniden yazıldı: kapsam, tasarım ilkeleri, geliştirme süreci, sınırlar ve veri işleme daha resmi bir dille anlatılıyor.'
+      ],
+      en: [
+        'The focus garden now appears on every device: a glass surface on Apple hardware, a plain surface on Android and desktop.',
+        'The garden grows much faster: a sprout every 2 minutes and two flowers per session. It greens within 12 minutes and blooms fully by the third session.',
+        'The About, Privacy and Contact texts were rewritten: scope, design principles, the development process, limits and data processing are now described in a formal register.'
+      ]
+    },
     v39: {
       tr: [
         '“Vespır Nedir?” satırındaki görsel eski hâline döndü: Noel şapkalı Vespır geri geldi.',
