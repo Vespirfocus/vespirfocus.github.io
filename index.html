@@ -416,7 +416,7 @@
   <div class="settings-backdrop" id="settingsBackdrop" data-close-settings>      </div>
   <div class="settings-panel glass-strong" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <header class="settings-head">
-      <div><span class="eyebrow">Vespır'ı şekillendir</span><h2 id="settingsTitle">Ayarlar</h2><p>Her şey bu cihazda kalır.</p><div class="settings-meta"><span class="app-version" id="appVersion">v37</span></div>      </div>
+      <div><span class="eyebrow">Vespır'ı şekillendir</span><h2 id="settingsTitle">Ayarlar</h2><p>Her şey bu cihazda kalır.</p><div class="settings-meta"><span class="app-version" id="appVersion">v38</span></div>      </div>
       <button class="settings-close" id="settingsClose" type="button" aria-label="Ayarları kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
     <button class="about-cta contact-cta" id="accountBtn" type="button" data-account>
@@ -572,7 +572,29 @@
               </div>
       </section>
       <section class="pane" data-pane="sound">
-        <div class="field-label">Genel ses <small>cihaz sesinin üzerine eklenir</small>      </div>
+        <div class="field-label">Ortam <small>kendi sahneni kur</small></div>
+        <div class="mixer-card" id="mixerCard">
+          <div class="mixer-head">
+            <span class="mixer-orb" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="mixer-copy"><b>Ortam sesi</b><small id="mixerStatus">Kapalı · başlat ve karıştır</small></span>
+            <button class="mixer-toggle" id="mixerToggle" type="button" aria-pressed="false" aria-label="Ortam sesini başlat">
+              <svg class="ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6 17.4 12 8 18.4Z"/></svg>
+              <svg class="ic-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9.5 6v12M14.5 6v12"/></svg>
+            </button>
+          </div>
+          <div class="mixer-presets" id="mixerPresets" role="group" aria-label="Hazır ortamlar">
+            <button type="button" data-mix-preset="rain" class="active" aria-pressed="true">Yağmur</button>
+            <button type="button" data-mix-preset="cafe" aria-pressed="false">Kafe</button>
+            <button type="button" data-mix-preset="fire" aria-pressed="false">Ateş</button>
+            <button type="button" data-mix-preset="storm" aria-pressed="false">Fırtına</button>
+          </div>
+          <div class="mixer-sliders">
+            <div class="mixer-row"><span>Yağmur</span><input id="mixRain" type="range" min="0" max="100" step="1" value="45" aria-label="Yağmur ses düzeyi"><output id="mixRainVal" for="mixRain">45</output></div>
+            <div class="mixer-row"><span>Kafe</span><input id="mixCafe" type="range" min="0" max="100" step="1" value="0" aria-label="Kafe ses düzeyi"><output id="mixCafeVal" for="mixCafe">0</output></div>
+            <div class="mixer-row"><span>Ateş</span><input id="mixFire" type="range" min="0" max="100" step="1" value="0" aria-label="Ateş ses düzeyi"><output id="mixFireVal" for="mixFire">0</output></div>
+          </div>
+        </div>
+                <div class="field-label">Genel ses <small>cihaz sesinin üzerine eklenir</small></div>
         <div class="range-row"><label for="volRange">Ses düzeyi</label><input id="volRange" type="range" min="0" max="100" step="1" value="70"><output id="volVal">70%</output>      </div>
         <div class="field-label">Başlangıç sesi      </div>
         <div class="sound-slot">
@@ -618,7 +640,7 @@
         <div class="field-label">Hakkımızda <small>Vespır'ın hikâyesi ve sözleşmeler</small>      </div>
         <div class="about-stack">
           <button class="about-cta" id="aboutBtn" type="button">
-            <span class="about-cta-ico about-cta-ico-photo" aria-hidden="true"><img class="about-cta-img" src="assets/vespir-noel.webp" alt="Noel şapkalı Vespır" width="192" height="192" decoding="async"></span>
+            <span class="about-cta-ico about-cta-ico-photo" aria-hidden="true"><img class="about-cta-img" src="./icon-round-192.png" alt="Vespır simgesi" width="192" height="192" decoding="async"></span>
             <span class="about-cta-copy"><b>Vespır Nedir?</b><small>Hikâyesi, karakteri ve onu hayata geçiren tek kişi</small></span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
           </button>

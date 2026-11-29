@@ -323,6 +323,7 @@ const DEFAULTS = () => ({
   catMessages: true,
   lastMsgAt: 0,
   volume: 0.7,
+  mixer: { on: false, rain: 45, cafe: 0, fire: 0 },
   chimeVolume: 0.35,
   startSound: 'chime',
   endSound: 'meow',
@@ -339,6 +340,7 @@ function loadSettings() {
   const s = Object.assign({}, base, saved);
   s.cat = Object.assign({}, base.cat, saved.cat || {});
   s.stats = Object.assign({}, base.stats, saved.stats || {});
+  s.mixer = Object.assign({}, base.mixer, saved.mixer || {});
   if (!THEMES[s.theme]) s.theme = base.theme;
   if (!['light', 'dark', 'auto'].includes(s.mode)) s.mode = base.mode;
   /* v5: varsayılan görünüm Sakura teması + aydınlık mod. Noel ve karanlık mod
@@ -498,6 +500,20 @@ const EN = {
   'Görünüm': 'Appearance',
   'Zaman': 'Time',
   'Ses': 'Sound',
+  'Ortam': 'Ambience',
+  'kendi sahneni kur': 'mix your own scene',
+  'Ortam sesi': 'Ambient sound',
+  'Kapalı · başlat ve karıştır': 'Off · start and mix',
+  'Ortam sesini başlat': 'Start ambient sound',
+  'Ortam sesini durdur': 'Stop ambient sound',
+  'Hazır ortamlar': 'Presets',
+  'Yağmur': 'Rain',
+  'Kafe': 'Café',
+  'Ateş': 'Fire',
+  'Fırtına': 'Storm',
+  'Yağmur ses düzeyi': 'Rain level',
+  'Kafe ses düzeyi': 'Café level',
+  'Ateş ses düzeyi': 'Fire level',
   'Hakkımızda': 'About',
   'Sürpriz görünüm': 'Surprise look',
   'Adı': 'Name',
@@ -5695,7 +5711,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v37';
+const APP_VERSION = 'v38';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -7620,6 +7636,260 @@ boot();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', guardAboutImage);
   else guardAboutImage();
+})();
+
+/* ============================================================
+   ORTAM SESİ — yağmur, kafe ve ateş; hepsi tarayıcıda üretilir
+   ============================================================ */
+(function () {
+  const card = document.getElementById('mixerCard');
+  const toggle = document.getElementById('mixerToggle');
+  const presetsBox = document.getElementById('mixerPresets');
+  const status = document.getElementById('mixerStatus');
+  if (!card || !toggle || !presetsBox) return;
+  const MAX = { rain: .62, cafe: .5, fire: .6 };
+  const rows = [
+    ['rain', document.getElementById('mixRain'), document.getElementById('mixRainVal')],
+    ['cafe', document.getElementById('mixCafe'), document.getElementById('mixCafeVal')],
+    ['fire', document.getElementById('mixFire'), document.getElementById('mixFireVal')]
+  ].filter((row) => row[1]);
+  const PRESETS = {
+    rain: { rain: 55, cafe: 0, fire: 0 },
+    cafe: { rain: 12, cafe: 45, fire: 0 },
+    fire: { rain: 0, cafe: 0, fire: 55 },
+    storm: { rain: 78, cafe: 0, fire: 22 }
+  };
+  const eng = { on: false, bus: null, nodes: null, sources: null, crackle: 0, clink: 0 };
+  let buffers = null;
+  const tr = (a, b) => (S && S.lang === 'en' ? a : b);
+
+  function lvl(key) {
+    const v = Number(S.mixer && S.mixer[key]);
+    return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+  }
+  /* Gürültü tamponları bir kez üretilir: beyaz (yağmur), kahverengi (kafe,
+     ateş) ve kısa çıtırtı. Döngüde çalınca 4 saniyelik tek tampon yeter. */
+  function noise(kind) {
+    if (!AC) return null;
+    if (!buffers) buffers = {};
+    if (buffers[kind]) return buffers[kind];
+    const seconds = kind === 'crackle' ? .3 : 4;
+    const len = Math.max(1, Math.floor(AC.sampleRate * seconds));
+    const buf = AC.createBuffer(1, len, AC.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      if (kind === 'brown') { last = (last + .02 * w) / 1.02; d[i] = last * 3.2; }
+      else if (kind === 'crackle') d[i] = w * Math.pow(1 - i / len, 5);
+      else d[i] = w * .82;
+    }
+    buffers[kind] = buf;
+    return buf;
+  }
+  function build() {
+    const ctx = audioCtx();
+    if (!ctx || !masterGain) return false;
+    const bus = ctx.createGain();
+    bus.gain.value = .0001;
+    bus.connect(masterGain);
+
+    const rSrc = ctx.createBufferSource(); rSrc.buffer = noise('white'); rSrc.loop = true;
+    const rHp = ctx.createBiquadFilter(); rHp.type = 'highpass'; rHp.frequency.value = 780; rHp.Q.value = .5;
+    const rLp = ctx.createBiquadFilter(); rLp.type = 'lowpass'; rLp.frequency.value = 7400;
+    const rG = ctx.createGain(); rG.gain.value = .0001;
+    rSrc.connect(rHp); rHp.connect(rLp); rLp.connect(rG); rG.connect(bus);
+
+    const cSrc = ctx.createBufferSource(); cSrc.buffer = noise('brown'); cSrc.loop = true;
+    const cBp = ctx.createBiquadFilter(); cBp.type = 'bandpass'; cBp.frequency.value = 620; cBp.Q.value = .7;
+    const cLp = ctx.createBiquadFilter(); cLp.type = 'lowpass'; cLp.frequency.value = 2400;
+    const cSwell = ctx.createGain(); cSwell.gain.value = .82;
+    const cG = ctx.createGain(); cG.gain.value = .0001;
+    cSrc.connect(cBp); cBp.connect(cLp); cLp.connect(cSwell); cSwell.connect(cG); cG.connect(bus);
+    /* Uğultu nefes alsın: çok yavaş bir genlik salınımı. */
+    const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = .07;
+    const lfoG = ctx.createGain(); lfoG.gain.value = .2;
+    lfo.connect(lfoG); lfoG.connect(cSwell.gain);
+
+    const fSrc = ctx.createBufferSource(); fSrc.buffer = noise('brown'); fSrc.loop = true;
+    const fLp = ctx.createBiquadFilter(); fLp.type = 'lowpass'; fLp.frequency.value = 430; fLp.Q.value = .8;
+    const fG = ctx.createGain(); fG.gain.value = .0001;
+    fSrc.connect(fLp); fLp.connect(fG); fG.connect(bus);
+
+    const sources = [rSrc, cSrc, fSrc, lfo];
+    sources.forEach((s) => { try { s.start(0); } catch (e) {} });
+    eng.bus = bus;
+    eng.nodes = { rain: rG, cafe: cG, fire: fG };
+    eng.sources = sources;
+    return true;
+  }
+  function applyLevels(instant) {
+    if (!AC || !eng.nodes) return;
+    const now = AC.currentTime;
+    rows.forEach(([key]) => {
+      const g = eng.nodes[key];
+      if (!g) return;
+      const target = (lvl(key) / 100) * MAX[key];
+      if (instant) g.gain.setValueAtTime(target, now);
+      else g.gain.setTargetAtTime(target, now, .16);
+    });
+  }
+  function crackle() {
+    const ctx = AC;
+    if (!ctx || !eng.bus) return;
+    const level = lvl('fire') / 100;
+    if (level < .03) return;
+    const src = ctx.createBufferSource();
+    src.buffer = noise('crackle');
+    src.playbackRate.value = .7 + Math.random() * 1.6;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+    bp.frequency.value = 1100 + Math.random() * 2600; bp.Q.value = 1.1;
+    const g = ctx.createGain();
+    const t = ctx.currentTime + .01;
+    const peak = (.05 + Math.random() * .09) * level;
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + .006);
+    g.gain.exponentialRampToValueAtTime(.0001, t + .16 + Math.random() * .14);
+    src.connect(bp); bp.connect(g); g.connect(eng.bus);
+    src.start(t); src.stop(t + .34);
+  }
+  function scheduleCrackle() {
+    clearTimeout(eng.crackle);
+    eng.crackle = setTimeout(() => {
+      if (!eng.on) return;
+      if (lvl('fire') > 3) crackle();
+      scheduleCrackle();
+    }, 130 + Math.random() * 340);
+  }
+  function clink() {
+    const ctx = AC;
+    if (!ctx || !eng.bus) return;
+    const level = lvl('cafe') / 100;
+    if (level < .05) return;
+    const out = ctx.createGain(); out.gain.value = 1; out.connect(eng.bus);
+    const base = 1500 + Math.random() * 1600;
+    [1, 2.4].forEach((m, i) => {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = base * m;
+      const g = ctx.createGain(); const t = ctx.currentTime + .01;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.linearRampToValueAtTime((i ? .012 : .02) * level, t + .01);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .38);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + .42);
+    });
+  }
+  function scheduleClink() {
+    clearTimeout(eng.clink);
+    eng.clink = setTimeout(() => {
+      if (!eng.on) return;
+      if (lvl('cafe') > 4 && Math.random() < .7) clink();
+      scheduleClink();
+    }, 4500 + Math.random() * 9000);
+  }
+  function paint(input) {
+    const row = rows.find((r) => r[1] === input);
+    if (!row) return;
+    input.style.setProperty('--fill', input.value + '%');
+    if (row[2]) row[2].textContent = input.value;
+  }
+  function markPreset() {
+    let hit = '';
+    Object.keys(PRESETS).forEach((key) => {
+      const p = PRESETS[key];
+      if (rows.every(([k]) => lvl(k) === p[k])) hit = key;
+    });
+    presetsBox.querySelectorAll('button[data-mix-preset]').forEach((b) => {
+      const on = b.dataset.mixPreset === hit;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function sync() {
+    card.classList.toggle('playing', !!eng.on);
+    toggle.setAttribute('aria-pressed', eng.on ? 'true' : 'false');
+    toggle.setAttribute('aria-label', eng.on
+      ? tr('Stop ambient sound', 'Ortam sesini durdur')
+      : tr('Start ambient sound', 'Ortam sesini başlat'));
+    if (!status) return;
+    const parts = [];
+    if (lvl('rain') > 0) parts.push(tr('Rain', 'Yağmur'));
+    if (lvl('cafe') > 0) parts.push(tr('Café', 'Kafe'));
+    if (lvl('fire') > 0) parts.push(tr('Fire', 'Ateş'));
+    if (!eng.on) status.textContent = tr('Off · start and mix', 'Kapalı · başlat ve karıştır');
+    else if (parts.length) status.textContent = tr('Playing · ', 'Çalıyor · ') + parts.join(' + ');
+    else status.textContent = tr('Playing · silent', 'Çalıyor · sessiz');
+  }
+  function start() {
+    const ctx = audioCtx();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (!eng.bus && !build()) return;
+    const now = ctx.currentTime;
+    eng.bus.gain.cancelScheduledValues(now);
+    eng.bus.gain.setValueAtTime(Math.max(.0001, eng.bus.gain.value), now);
+    eng.bus.gain.setTargetAtTime(1, now, .35);
+    eng.on = true;
+    S.mixer.on = true;
+    applyLevels();
+    scheduleCrackle();
+    scheduleClink();
+    sync();
+    save();
+  }
+  function stop() {
+    eng.on = false;
+    S.mixer.on = false;
+    const ctx = AC;
+    const bus = eng.bus;
+    const sources = eng.sources;
+    eng.bus = null; eng.nodes = null; eng.sources = null;
+    clearTimeout(eng.crackle); clearTimeout(eng.clink);
+    eng.crackle = eng.clink = 0;
+    if (ctx && bus) {
+      const now = ctx.currentTime;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setTargetAtTime(.0001, now, .2);
+      setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 900);
+    }
+    if (sources) setTimeout(() => sources.forEach((s) => { try { s.stop(); } catch (e) {} }), 850);
+    sync();
+    save();
+  }
+
+  rows.forEach(([key, input]) => {
+    input.value = String(lvl(key));
+    paint(input);
+    input.addEventListener('input', () => {
+      S.mixer[key] = Number(input.value);
+      paint(input);
+      if (eng.on) applyLevels();
+      markPreset();
+      sync();
+    });
+    input.addEventListener('change', () => save());
+  });
+  presetsBox.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mix-preset]');
+    if (!btn) return;
+    const preset = PRESETS[btn.dataset.mixPreset];
+    if (!preset) return;
+    Object.keys(preset).forEach((key) => {
+      S.mixer[key] = preset[key];
+      const row = rows.find((r) => r[0] === key);
+      if (row) { row[1].value = String(preset[key]); paint(row[1]); }
+    });
+    markPreset();
+    if (eng.on) applyLevels(); else start();
+    sync();
+    save();
+  });
+  toggle.addEventListener('click', () => { if (eng.on) stop(); else start(); });
+  document.addEventListener('vespir:lang', sync);
+  /* Oturum sonrası dönüşte ses kendiliğinden başlamaz: tarayıcı bunu
+     engeller. Düzeyler korunur, düğme kapalı görünür. */
+  eng.on = false;
+  if (S.mixer) S.mixer.on = false;
+  markPreset();
+  sync();
 })();
 
 /* Odak bahçesi: dokununca ateş böcekleri havalanır ve Vespır bir şey söyler. */

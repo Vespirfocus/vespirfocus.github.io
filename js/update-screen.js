@@ -8,6 +8,20 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v38: {
+      tr: [
+        'Yeni ortam sesi karıştırıcısı: yağmur, kafe ve ateş seslerini sürgülerle karıştır; hazır “Fırtına” tek dokunuşta gelsin.',
+        'Sesler cihazında üretilir; dosya indirilmez, internet gerekmez ve karışımın cihazında saklanır.',
+        'Uygulama simgesi baştan çizildi: koyu cam zemin, odak halkası ve sade kedi yüzü. Ana ekranda artık net görünüyor.',
+        'iPhone’da kedi kartın kenarına oturuyor, “Sürpriz görünüm” yeniden hap biçiminde, ayarlar altlığı içerikle karışmıyor; bahçe boşken de filizler görünüyor.'
+      ],
+      en: [
+        'New ambient mixer: blend rain, café and fire with sliders; presets like “Storm” arrive in one tap.',
+        'The sounds are generated on your device — nothing is downloaded and your mix stays local.',
+        'The app icon is redrawn: dark glass, a focus ring and a simple cat face. It finally reads clearly on the home screen.',
+        'On iPhone the cat sits on the card edge, “Surprise look” is a pill again, the settings footer no longer mixes with the content, and the garden shows its sprouts even when empty.'
+      ]
+    },
     v37: {
       tr: [
         'Liquid Glass sıfırdan kuruldu: düğmeler artık gerçek cam gibi ışık kırıyor; basınca büyüyor, bırakınca yayla yerine oturuyor.',
