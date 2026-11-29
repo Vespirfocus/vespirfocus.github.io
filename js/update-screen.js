@@ -8,6 +8,14 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v42: {
+      tr: [
+        'Tarayıcı sekmesindeki Vespır simgesi eski görünümüne döndü.'
+      ],
+      en: [
+        'The Vespır icon in the browser tab is back to its previous look.'
+      ]
+    },
     v41: {
       tr: [
         'Odak bahçesi kaldırıldı: sayaç altındaki şeritte artık yalnızca bugünkü odak süresi görünüyor.'
