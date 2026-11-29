@@ -8,15 +8,19 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v41: {
+      tr: [
+        'Odak bahçesi kaldırıldı: sayaç altındaki şeritte artık yalnızca bugünkü odak süresi görünüyor.'
+      ],
+      en: [
+        'The focus garden has been removed: the strip under the timer now shows only today’s focus time.'
+      ]
+    },
     v40: {
       tr: [
-        'Odak bahçesi artık her cihazda: Apple’da cam yüzey, Android ve masaüstünde sade yüzey kullanılıyor.',
-        'Bahçe çok daha hızlı büyüyor: her 2 dakikada bir filiz, her seansta iki çiçek. Bahçe 12 dakikada yeşeriyor, üçüncü seansta çiçekler tamamlanıyor.',
         'Hakkımızda, Gizlilik ve İletişim metinleri yeniden yazıldı: kapsam, tasarım ilkeleri, geliştirme süreci, sınırlar ve veri işleme daha resmi bir dille anlatılıyor.'
       ],
       en: [
-        'The focus garden now appears on every device: a glass surface on Apple hardware, a plain surface on Android and desktop.',
-        'The garden grows much faster: a sprout every 2 minutes and two flowers per session. It greens within 12 minutes and blooms fully by the third session.',
         'The About, Privacy and Contact texts were rewritten: scope, design principles, the development process, limits and data processing are now described in a formal register.'
       ]
     },
@@ -37,27 +41,25 @@
         'Yeni ortam sesi karıştırıcısı: yağmur, kafe ve ateş seslerini sürgülerle karıştır; hazır “Fırtına” tek dokunuşta gelsin.',
         'Sesler cihazında üretilir; dosya indirilmez, internet gerekmez ve karışımın cihazında saklanır.',
         'Uygulama simgesi baştan çizildi: koyu cam zemin, odak halkası ve sade kedi yüzü. Ana ekranda artık net görünüyor.',
-        'iPhone’da kedi kartın kenarına oturuyor, “Sürpriz görünüm” yeniden hap biçiminde, ayarlar altlığı içerikle karışmıyor; bahçe boşken de filizler görünüyor.'
+        'iPhone’da kedi kartın kenarına oturuyor, “Sürpriz görünüm” yeniden hap biçiminde, ayarlar altlığı içerikle karışmıyor.'
       ],
       en: [
         'New ambient mixer: blend rain, café and fire with sliders; presets like “Storm” arrive in one tap.',
         'The sounds are generated on your device — nothing is downloaded and your mix stays local.',
         'The app icon is redrawn: dark glass, a focus ring and a simple cat face. It finally reads clearly on the home screen.',
-        'On iPhone the cat sits on the card edge, “Surprise look” is a pill again, the settings footer no longer mixes with the content, and the garden shows its sprouts even when empty.'
+        'On iPhone the cat sits on the card edge, “Surprise look” is a pill again, and the settings footer no longer mixes with the content.'
       ]
     },
     v37: {
       tr: [
         'Liquid Glass sıfırdan kuruldu: düğmeler artık gerçek cam gibi ışık kırıyor; basınca büyüyor, bırakınca yayla yerine oturuyor.',
         'Ayarlar sadeleşti: sekmeler tek kaydırmalı cam şeritte, seçenekler tek kart altında; uzun açıklamalar kısaldı.',
-        'Alt bardaki yinelenen tema düğmesi kaldırıldı; tema üstteki palet düğmesinde. iOS’ta bulanıklık katmanları azaldı, kaydırma daha akıcı.',
-        'Yeni Odak Bahçesi: her 8 dakikada bir filiz, her seansta bir çiçek açıyor. Bahçeye dokun, ateş böcekleri havalansın.'
+        'Alt bardaki yinelenen tema düğmesi kaldırıldı; tema üstteki palet düğmesinde. iOS’ta bulanıklık katmanları azaldı, kaydırma daha akıcı.'
       ],
       en: [
         'Liquid Glass rebuilt from scratch: buttons refract light like real glass, grow while pressed and spring back with an overshoot on release.',
         'Settings are calmer: tabs sit in one scrollable glass strip, options are grouped, long explanations are shorter.',
-        'The duplicate theme button is gone from the bottom bar; the palette button at the top owns it. Fewer blur layers on iOS means smoother scrolling.',
-        'New Focus Garden: a sprout every 8 minutes, a flower for every session. Tap the garden and the fireflies take off.'
+        'The duplicate theme button is gone from the bottom bar; the palette button at the top owns it. Fewer blur layers on iOS means smoother scrolling.'
       ]
     },
     v36: {
