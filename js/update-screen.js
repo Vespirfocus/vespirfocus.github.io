@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v39: {
+      tr: [
+        '“Vespır Nedir?” satırındaki görsel eski hâline döndü: Noel şapkalı Vespır geri geldi.',
+        'Uygulama simgesi tamamlandı: odak halkası artık kesintisiz, kedi çerçeveyi dolduruyor, kenarlarda boşluk kalmadı.',
+        'Ana ekran, sekme ve maskelenmiş simgeler aynı kadrajı kullanıyor; 192, 180 ve 512 piksel sürümler yeniden üretildi.'
+      ],
+      en: [
+        'The image in the “What is Vespır?” row is back to how it was: the Vespır with the Santa hat has returned.',
+        'The app icon is finished: the focus ring is continuous now, the cat fills the frame and no empty margins are left.',
+        'Home screen, tab and masked icons share the same framing; the 192, 180 and 512 pixel versions were rebuilt.'
+      ]
+    },
     v38: {
       tr: [
         'Yeni ortam sesi karıştırıcısı: yağmur, kafe ve ateş seslerini sürgülerle karıştır; hazır “Fırtına” tek dokunuşta gelsin.',

@@ -42,30 +42,32 @@
   <rect width="512" height="512" fill="url(#bg)"/>
   <rect width="512" height="512" fill="url(#auroraA)"/>
   <rect width="512" height="512" fill="url(#auroraB)"/>
-  <g id="art">
-    <circle cx="256" cy="262" r="150" fill="#ff9ec4" opacity=".16" filter="url(#blur14)"/>
-    <circle cx="256" cy="262" r="186" fill="none" stroke="url(#ring)" stroke-width="12" stroke-linecap="round" stroke-dasharray="760 408" transform="rotate(-104 256 262)" opacity=".95" filter="url(#glowRing)"/>
-    <path d="M172 250C162 214 158 178 162 152c3-15 17-17 29-8l54 40Z" fill="url(#fur)"/>
-    <path d="M340 250c10-36 14-72 10-98-3-15-17-17-29-8l-54 40Z" fill="url(#fur)"/>
-    <path d="M190 222c-6-24-8-45-6-57 1-7 8-8 14-4l21 16Z" fill="url(#ear)" opacity=".9"/>
-    <path d="M322 222c6-24 8-45 6-57-1-7-8-8-14-4l-21 16Z" fill="url(#ear)" opacity=".9"/>
-    <path d="M256 176c-58 0-98 42-98 102 0 68 44 118 98 118s98-50 98-118c0-60-40-102-98-102Z" fill="url(#fur)"/>
-    <ellipse cx="256" cy="332" rx="64" ry="52" fill="url(#chest)" opacity=".85"/>
-    <ellipse cx="222" cy="272" rx="15" ry="19" fill="#2a2130"/>
-    <ellipse cx="290" cy="272" rx="15" ry="19" fill="#2a2130"/>
-    <circle cx="217" cy="265" r="5" fill="#fff" opacity=".9"/>
-    <circle cx="285" cy="265" r="5" fill="#fff" opacity=".9"/>
-    <circle cx="227" cy="279" r="2.4" fill="#ffd9e6" opacity=".7"/>
-    <circle cx="295" cy="279" r="2.4" fill="#ffd9e6" opacity=".7"/>
-    <ellipse cx="204" cy="304" rx="17" ry="10" fill="#ff9dbb" opacity=".38"/>
-    <ellipse cx="308" cy="304" rx="17" ry="10" fill="#ff9dbb" opacity=".38"/>
-    <path d="M243 303h26l-13 14Z" fill="#ff7ba5" stroke="#ff7ba5" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M256 320v8" stroke="#c98f86" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M256 328c-2 8-10 11-17 7M256 328c2 8 10 11 17 7" stroke="#c98f86" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-    <g stroke="#b18c7c" stroke-opacity=".5" stroke-width="3" stroke-linecap="round">
-      <path d="M214 316 180 308M214 326 178 327M216 336 184 347"/>
-      <path d="M298 316l34-8M298 326l36 1M296 336l32 11"/>
+  <g id="art" transform="translate(256 262) scale(1.16) translate(-256 -262)">
+    <circle cx="256" cy="262" r="164" fill="#ff9ec4" opacity=".16" filter="url(#blur14)"/>
+    <circle cx="256" cy="262" r="186" fill="none" stroke="url(#ring)" stroke-width="13" opacity=".95" filter="url(#glowRing)"/>
+    <g id="cat" transform="translate(256 278) scale(1.07) translate(-256 -278)">
+      <path d="M172 250C162 214 158 178 162 152c3-15 17-17 29-8l54 40Z" fill="url(#fur)"/>
+      <path d="M340 250c10-36 14-72 10-98-3-15-17-17-29-8l-54 40Z" fill="url(#fur)"/>
+      <path d="M190 222c-6-24-8-45-6-57 1-7 8-8 14-4l21 16Z" fill="url(#ear)" opacity=".9"/>
+      <path d="M322 222c6-24 8-45 6-57-1-7-8-8-14-4l-21 16Z" fill="url(#ear)" opacity=".9"/>
+      <path d="M256 176c-58 0-98 42-98 102 0 68 44 118 98 118s98-50 98-118c0-60-40-102-98-102Z" fill="url(#fur)"/>
+      <ellipse cx="256" cy="332" rx="64" ry="52" fill="url(#chest)" opacity=".85"/>
+      <ellipse cx="222" cy="272" rx="15" ry="19" fill="#2a2130"/>
+      <ellipse cx="290" cy="272" rx="15" ry="19" fill="#2a2130"/>
+      <circle cx="217" cy="265" r="5" fill="#fff" opacity=".9"/>
+      <circle cx="285" cy="265" r="5" fill="#fff" opacity=".9"/>
+      <circle cx="227" cy="279" r="2.4" fill="#ffd9e6" opacity=".7"/>
+      <circle cx="295" cy="279" r="2.4" fill="#ffd9e6" opacity=".7"/>
+      <ellipse cx="204" cy="304" rx="17" ry="10" fill="#ff9dbb" opacity=".38"/>
+      <ellipse cx="308" cy="304" rx="17" ry="10" fill="#ff9dbb" opacity=".38"/>
+      <path d="M243 303h26l-13 14Z" fill="#ff7ba5" stroke="#ff7ba5" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M256 320v8" stroke="#c98f86" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M256 328c-2 8-10 11-17 7M256 328c2 8 10 11 17 7" stroke="#c98f86" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+      <g stroke="#b18c7c" stroke-opacity=".5" stroke-width="3" stroke-linecap="round">
+        <path d="M214 316 180 308M214 326 178 327M216 336 184 347"/>
+        <path d="M298 316l34-8M298 326l36 1M296 336l32 11"/>
+      </g>
+      <path d="M192 214c18-18 40-27 64-27" stroke="#fff" stroke-opacity=".45" stroke-width="8" stroke-linecap="round" fill="none"/>
     </g>
-    <path d="M192 214c18-18 40-27 64-27" stroke="#fff" stroke-opacity=".45" stroke-width="8" stroke-linecap="round" fill="none"/>
   </g>
 </svg>
