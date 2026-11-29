@@ -8,6 +8,20 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v37: {
+      tr: [
+        'Liquid Glass sıfırdan kuruldu: düğmeler artık gerçek cam gibi ışık kırıyor; basınca büyüyor, bırakınca yayla yerine oturuyor.',
+        'Ayarlar sadeleşti: sekmeler tek kaydırmalı cam şeritte, seçenekler tek kart altında; uzun açıklamalar kısaldı.',
+        'Alt bardaki yinelenen tema düğmesi kaldırıldı; tema üstteki palet düğmesinde. iOS’ta bulanıklık katmanları azaldı, kaydırma daha akıcı.',
+        'Yeni Odak Bahçesi: her 8 dakikada bir filiz, her seansta bir çiçek açıyor. Bahçeye dokun, ateş böcekleri havalansın.'
+      ],
+      en: [
+        'Liquid Glass rebuilt from scratch: buttons refract light like real glass, grow while pressed and spring back with an overshoot on release.',
+        'Settings are calmer: tabs sit in one scrollable glass strip, options are grouped, long explanations are shorter.',
+        'The duplicate theme button is gone from the bottom bar; the palette button at the top owns it. Fewer blur layers on iOS means smoother scrolling.',
+        'New Focus Garden: a sprout every 8 minutes, a flower for every session. Tap the garden and the fireflies take off.'
+      ]
+    },
     v36: {
       tr: [
         'Noel temasında kar yağarken cihaz zorlanıyorsa kar artık kendini frenliyor: önce parıltı, sonra tane sayısı ve kart üstündeki birikim azalıyor.',

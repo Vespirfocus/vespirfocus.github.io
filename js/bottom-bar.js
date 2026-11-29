@@ -1,5 +1,5 @@
 /* Alt bar - yalnızca iOS/Apple cihazlarda görünür.
-   Sıra: Odaklan · Tema (karanlık/aydınlık) · Ayarlar · Hesap */
+   Sıra: Odaklan · Ayarlar · Hesap. Tema üstteki palet düğmesinde. */
 (function() {
   const nav = document.getElementById('bottomNav');
   if (!nav) return;
@@ -28,10 +28,6 @@
       if (typeof closeSettings === 'function') closeSettings();
       const card = document.getElementById('timerCard');
       if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else if (btn.id === 'navTema') {
-      if (typeof toggleScheme === 'function') toggleScheme();
-      btn.classList.add('active');
-      setTimeout(() => setActive('navOdak'), 480);
     } else {
       setActive(btn.id);
       if (btn.id === 'navAyarlar' && typeof openSettings === 'function') openSettings('cat');

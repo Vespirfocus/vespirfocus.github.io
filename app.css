@@ -6438,3 +6438,460 @@ html.ios-glass[data-lowfx="1"] .icon-btn.glass-mini {
 .update-body { padding-bottom: 12px; }
 /* Hakkımızda: büyük görsel kalkınca metin başlığa yapışmasın. */
 #aboutScroll { padding-top: 14px; }
+/* ============================================================
+   LIQUID GLASS 2.0 — YALNIZCA APPLE (iOS / iPadOS)
+   Tüm seçiciler html.ios-glass ile başlar; Android görünümü değişmez.
+   Amaç: gerçek cam (katmanlı ışık, kırılma kenarı, iç gölge), tek parça
+   gruplanmış yüzeyler, basınca büyüyüp bırakınca yerine oturan düğmeler.
+   ============================================================ */
+html.ios-glass {
+  --lg-spring: cubic-bezier(.22, 1.32, .36, 1);
+  --lg-rim: rgba(255, 255, 255, .58);
+  --lg-rim-soft: rgba(255, 255, 255, .3);
+  --lg-sheen: linear-gradient(158deg, rgba(255, 255, 255, .52) 0%, rgba(255, 255, 255, .16) 34%, rgba(255, 255, 255, .03) 58%, rgba(255, 255, 255, .2) 100%);
+  --lg-pill: linear-gradient(160deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .72));
+  --lg-pill-ink: #11151d;
+  --lg-fly: #ffe9a3;
+}
+html.ios-glass[data-mode="dark"] {
+  --lg-rim: rgba(255, 255, 255, .26);
+  --lg-rim-soft: rgba(255, 255, 255, .12);
+  --lg-sheen: linear-gradient(158deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .05) 36%, rgba(255, 255, 255, .01) 60%, rgba(255, 255, 255, .08) 100%);
+  --lg-pill: linear-gradient(160deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .16));
+  --lg-pill-ink: #f6f2ff;
+}
+
+/* ---- 1. Büyük cam yüzeyler: bulanıklık yok (perf), katmanlı ışık var ---- */
+html.ios-glass .timer-card,
+html.ios-glass .about-card,
+html.ios-glass .update-card,
+html.ios-glass .intro-card,
+html.ios-glass .settings-panel {
+  background:
+    radial-gradient(130% 80% at 8% -12%, rgba(255, 255, 255, .5), transparent 56%),
+    var(--lg-sheen),
+    var(--panel);
+  border: 1px solid var(--lg-rim);
+  box-shadow:
+    0 34px 74px -44px rgba(6, 10, 20, .6),
+    inset 0 1px 0 rgba(255, 255, 255, .82),
+    inset 0 -1px 0 rgba(255, 255, 255, .16),
+    inset 0 -28px 46px -38px rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.ios-glass[data-mode="dark"] .timer-card,
+html.ios-glass[data-mode="dark"] .about-card,
+html.ios-glass[data-mode="dark"] .update-card,
+html.ios-glass[data-mode="dark"] .intro-card,
+html.ios-glass[data-mode="dark"] .settings-panel {
+  background:
+    radial-gradient(130% 80% at 8% -12%, rgba(255, 255, 255, .2), transparent 56%),
+    var(--lg-sheen),
+    var(--panel);
+  box-shadow:
+    0 34px 74px -44px rgba(0, 0, 0, .7),
+    inset 0 1px 0 rgba(255, 255, 255, .26),
+    inset 0 -26px 44px -38px rgba(255, 255, 255, .14);
+}
+
+/* ---- 2. Alt bar: gerçek buzlu cam ---- */
+html.ios-glass #bottomNav {
+  padding: 7px;
+  border-radius: 32px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .46), rgba(255, 255, 255, .1) 52%, rgba(255, 255, 255, .24)),
+    color-mix(in srgb, var(--bg-0) 42%, transparent);
+  border: 1px solid var(--lg-rim);
+  box-shadow:
+    0 24px 48px -28px rgba(6, 10, 20, .6),
+    0 0 26px -12px color-mix(in srgb, var(--accent) 34%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .78),
+    inset 0 -1px 0 rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  backdrop-filter: blur(26px) saturate(190%);
+  contain: paint;
+}
+html.ios-glass[data-mode="dark"] #bottomNav {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .04) 52%, rgba(255, 255, 255, .1)),
+    color-mix(in srgb, var(--bg-0) 52%, transparent);
+}
+html.ios-glass #bottomNav .item { border-radius: 24px; }
+html.ios-glass #bottomNav .item.active {
+  color: var(--lg-pill-ink);
+  background: var(--lg-pill);
+  border-color: rgba(255, 255, 255, .72);
+  box-shadow:
+    0 8px 18px -12px rgba(8, 12, 22, .5),
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgba(255, 255, 255, .35);
+}
+html.ios-glass #bottomNav .item.active span { color: color-mix(in srgb, var(--accent) 82%, #101018); }
+html.ios-glass[data-mode="dark"] #bottomNav .item.active span { color: var(--accent); }
+html.ios-glass #bottomNav .item:not(.active):active span { opacity: .72; }
+
+/* ---- 3. Üst bar: iki cam düğme, gereksiz olanlar gizli ---- */
+html.ios-glass .top-actions #soundBtn,
+html.ios-glass .top-actions #settingsBtn { display: none; }
+html.ios-glass .brand.glass-mini,
+html.ios-glass .icon-btn.glass-mini {
+  -webkit-backdrop-filter: blur(10px) saturate(160%) !important;
+  backdrop-filter: blur(10px) saturate(160%) !important;
+  background: var(--lg-sheen), color-mix(in srgb, var(--panel-in) 62%, transparent);
+  border-color: var(--lg-rim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 12px 26px -22px rgba(6, 10, 20, .55);
+}
+html.ios-glass .icon-btn { width: 42px; height: 42px; }
+
+/* ---- 4. Düğmeler: gerçek cam + basınca büyüme / bırakınca yerine oturma ---- */
+html.ios-glass button:not(:disabled) {
+  background-image:
+    linear-gradient(158deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .1) 44%, rgba(255, 255, 255, .26)),
+    radial-gradient(130% 120% at 82% 112%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 62%);
+  border-color: var(--lg-rim-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .82),
+    inset 0 -1px 0 rgba(255, 255, 255, .2),
+    0 10px 22px -18px rgba(6, 10, 20, .55);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transform: scale(1);
+  transition:
+    transform .52s var(--lg-spring),
+    box-shadow .32s ease,
+    background-color .26s ease,
+    border-color .26s ease,
+    color .22s ease,
+    opacity .2s ease;
+}
+/* Dokunmatikte "hover" takılı kalmasın: düğme havada asılı görünmesin. */
+html.ios-glass .btn.primary:hover,
+html.ios-glass .btn.ghost:hover,
+html.ios-glass .btn.text:hover,
+html.ios-glass .icon-btn:hover,
+html.ios-glass .about-cta:hover,
+html.ios-glass .tab-btn:hover,
+html.ios-glass .seg button:hover,
+html.ios-glass .chip:hover,
+html.ios-glass .mini-btn:hover { transform: none; }
+/* Basınca büyü; bırakınca yay ile 1'in altına inip yerine otur. */
+html.ios-glass button:active:not(:disabled),
+html.ios-glass .btn.primary:active,
+html.ios-glass .btn.ghost:active,
+html.ios-glass .icon-btn:active,
+html.ios-glass #bottomNav .item:active {
+  transform: scale(1.06);
+  transition-duration: .11s;
+  transition-timing-function: cubic-bezier(.3, .72, .4, 1);
+  box-shadow:
+    inset 0 2px 7px rgba(8, 12, 22, .16),
+    inset 0 1px 0 rgba(255, 255, 255, .7),
+    0 20px 34px -20px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+html.ios-glass .btn.primary {
+  min-width: 150px;
+  height: 52px;
+  padding: 0 24px;
+  font-size: 14px;
+  border-color: rgba(255, 255, 255, .5);
+  box-shadow:
+    0 20px 40px -18px color-mix(in srgb, var(--accent) 82%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .66),
+    inset 0 -2px 10px rgba(20, 6, 24, .16);
+}
+html.ios-glass .btn.primary::after { border-color: rgba(255, 255, 255, .34); }
+html.ios-glass .btn.ghost { width: 46px; height: 46px; }
+html.ios-glass .mini-btn { padding: 6px 11px; border-radius: 12px; font-size: 11px; }
+html.ios-glass .chip { padding: 6px 10px; border-radius: 11px; }
+
+/* ---- 5. Tek parça gruplanmış yüzeyler ---- */
+html.ios-glass .set-card,
+html.ios-glass .sound-slot,
+html.ios-glass .pwa-card,
+html.ios-glass .goal-card,
+html.ios-glass .preview-panel {
+  border-radius: 20px;
+  padding: 12px 14px;
+  background: var(--lg-sheen), color-mix(in srgb, var(--panel-in) 72%, transparent);
+  border: 1px solid var(--lg-rim-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .72), 0 16px 30px -28px rgba(6, 10, 20, .5);
+}
+html.ios-glass .set-card + .set-card { margin-top: 8px; }
+
+/* Ayarlar sekmeleri: tek cam şerit, yatay kaydırmalı. */
+html.ios-glass .tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  border: 1px solid var(--lg-rim-soft);
+  box-shadow: inset 0 2px 8px -4px rgba(8, 12, 22, .35), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+html.ios-glass .tabs::-webkit-scrollbar { display: none; }
+html.ios-glass .tab-btn {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+  padding: 8px 13px;
+  border-radius: 14px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+html.ios-glass .tab-btn.active {
+  color: var(--lg-pill-ink);
+  background: var(--lg-pill);
+  box-shadow: 0 4px 10px -6px rgba(8, 12, 22, .5), inset 0 1px 0 #fff;
+}
+
+/* Segment kontrolü: tek cam kanal, içinde kayan tek parça. */
+html.ios-glass .seg {
+  gap: 0;
+  padding: 3px;
+  border-radius: 16px;
+  border: 1px solid var(--lg-rim-soft);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  box-shadow: inset 0 2px 7px -3px rgba(8, 12, 22, .34);
+}
+html.ios-glass .seg button { border-radius: 13px; padding: 7px 8px; background: transparent; box-shadow: none; }
+html.ios-glass .seg button.active {
+  color: var(--lg-pill-ink);
+  background: var(--lg-pill);
+  box-shadow: 0 3px 9px -5px rgba(8, 12, 22, .5), inset 0 1px 0 #fff;
+}
+
+/* Hakkımızda / iletişim / gizlilik: ayrı ayrı kartlar yerine tek liste. */
+html.ios-glass .about-stack {
+  gap: 0;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: var(--lg-sheen), color-mix(in srgb, var(--panel-in) 72%, transparent);
+  border: 1px solid var(--lg-rim-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 16px 30px -28px rgba(6, 10, 20, .5);
+  overflow: hidden;
+}
+html.ios-glass .about-stack .about-cta {
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html.ios-glass .about-stack .about-cta + .about-cta { border-top: 1px solid var(--lg-rim-soft); }
+html.ios-glass .about-stack .about-cta:active { transform: none; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+
+/* Ses seçenekleri: tek cam şerit, yatay kaydırmalı. */
+html.ios-glass .sound-options {
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  border: 1px solid var(--lg-rim-soft);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html.ios-glass .sound-options::-webkit-scrollbar { display: none; }
+html.ios-glass .sound-options > * {
+  flex: 0 0 auto;
+  border: 0 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  padding: 5px 10px;
+  border-radius: 11px;
+  background-color: transparent;
+}
+html.ios-glass .sound-options > .active,
+html.ios-glass .sound-options > [aria-pressed="true"] {
+  background-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--ink);
+}
+
+/* ---- 6. Daha sade ayarlar ---- */
+html.ios-glass .settings-head { padding: 18px 20px 8px; }
+html.ios-glass .settings-head h2 { font-size: 23px; }
+html.ios-glass .settings-scroll { padding: 12px 18px 22px; }
+html.ios-glass .field-label { margin: 16px 0 7px; letter-spacing: .14em; }
+html.ios-glass .note { margin-top: 7px; }
+html.ios-glass .shortcut-row.sk,
+html.ios-glass .under-hint { display: none; }
+html.ios-glass .toggle-row { padding: 10px 1px; }
+html.ios-glass .settings-foot { padding: 12px 20px 16px; }
+
+/* ---- 7. Odak bahçesi (yeni): seans başına filiz, odakla açan çiçek ---- */
+.garden { display: none; }
+html.ios-glass .garden {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  width: 116px;
+  height: 38px;
+  padding: 0 5px 6px;
+  border-radius: 13px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 22% 0%, rgba(255, 255, 255, .6), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent-2) 16%, transparent), color-mix(in srgb, var(--accent) 24%, transparent));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .68),
+    inset 0 -9px 14px -9px rgba(16, 34, 18, .45);
+}
+html.ios-glass .g-soil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 9px;
+  background: linear-gradient(180deg, color-mix(in srgb, #5a4430 58%, transparent), color-mix(in srgb, #241a12 82%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+html.ios-glass .g-plant {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: .16;
+  transform: scaleY(.4);
+  transform-origin: 50% 100%;
+  transition: transform .72s var(--lg-spring), opacity .5s ease;
+}
+html.ios-glass .g-plant b {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #8ade96, #3d8a4f);
+}
+html.ios-glass .g-plant b::before,
+html.ios-glass .g-plant b::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 4px;
+  border-radius: 60% 5% 60% 5%;
+  background: linear-gradient(140deg, #9be7a4, #4f9a5e);
+}
+html.ios-glass .g-plant b::before { left: -5px; top: 42%; transform: rotate(-14deg); }
+html.ios-glass .g-plant b::after { right: -5px; top: 26%; transform: rotate(14deg) scaleX(-1); }
+html.ios-glass .g-plant em {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd0e4 42%, var(--accent) 82%);
+  box-shadow: 0 0 0 0 transparent;
+  transition: width .5s var(--lg-spring), height .5s var(--lg-spring), box-shadow .5s ease;
+}
+html.ios-glass .garden[data-grow="1"] .g-plant:nth-child(-n+2),
+html.ios-glass .garden[data-grow="2"] .g-plant:nth-child(-n+3),
+html.ios-glass .garden[data-grow="3"] .g-plant:nth-child(-n+4),
+html.ios-glass .garden[data-grow="4"] .g-plant:nth-child(-n+5),
+html.ios-glass .garden[data-grow="5"] .g-plant:nth-child(-n+6),
+html.ios-glass .garden[data-grow="6"] .g-plant:nth-child(-n+7) {
+  opacity: 1;
+  transform: none;
+}
+html.ios-glass .garden[data-bloom="1"] .g-plant:nth-child(-n+2) em,
+html.ios-glass .garden[data-bloom="2"] .g-plant:nth-child(-n+3) em,
+html.ios-glass .garden[data-bloom="3"] .g-plant:nth-child(-n+4) em,
+html.ios-glass .garden[data-bloom="4"] .g-plant:nth-child(-n+5) em,
+html.ios-glass .garden[data-bloom="5"] .g-plant:nth-child(-n+6) em,
+html.ios-glass .garden[data-bloom="6"] .g-plant:nth-child(-n+7) em {
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--accent) 72%, transparent);
+}
+html.ios-glass .g-fly {
+  position: absolute;
+  z-index: 2;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--lg-fly);
+  box-shadow: 0 0 6px 2px color-mix(in srgb, var(--lg-fly) 65%, transparent);
+  opacity: 0;
+  transition: opacity .6s ease;
+  animation: gFlyFloat 6.5s ease-in-out infinite;
+}
+html.ios-glass .garden[data-bloom="1"] .g-fly,
+html.ios-glass .garden[data-bloom="2"] .g-fly,
+html.ios-glass .garden[data-bloom="3"] .g-fly,
+html.ios-glass .garden[data-bloom="4"] .g-fly,
+html.ios-glass .garden[data-bloom="5"] .g-fly,
+html.ios-glass .garden[data-bloom="6"] .g-fly { opacity: .9; }
+html.ios-glass .g-fly.f1 { left: 26%; bottom: 22px; animation-delay: -1.2s; }
+html.ios-glass .g-fly.f2 { left: 58%; bottom: 27px; animation-delay: -3.4s; }
+html.ios-glass .g-fly.f3 { left: 82%; bottom: 18px; animation-delay: -5.1s; }
+@keyframes gFlyFloat {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(6px, -7px); }
+  55% { transform: translate(-4px, -3px); }
+  78% { transform: translate(3px, 4px); }
+}
+html.ios-glass .garden.tapped .g-fly { animation-duration: .55s; opacity: 1; }
+html.ios-glass .garden.tapped .g-plant { transform: translateY(-2px) scaleY(1.06); }
+html.ios-glass .ring-today {
+  width: min(340px, 92%);
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 20px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, .4), rgba(255, 255, 255, .08) 56%, rgba(255, 255, 255, .2)),
+    color-mix(in srgb, var(--bg-0) 62%, transparent);
+  border: 1px solid var(--lg-rim);
+  box-shadow:
+    0 18px 34px -28px rgba(6, 10, 20, .55),
+    inset 0 1px 0 rgba(255, 255, 255, .78),
+    inset 0 -1px 0 rgba(255, 255, 255, .2);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  cursor: pointer;
+  transition: transform .5s var(--lg-spring), box-shadow .3s ease;
+}
+html.ios-glass .ring-today:active { transform: scale(1.03); }
+html.ios-glass .ring-today .today-min { font-size: 10px; text-align: right; }
+
+/* ---- 8. Düşük güç / performans modu ---- */
+html.ios-glass[data-lowfx="1"] #bottomNav {
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  backdrop-filter: blur(8px) saturate(130%);
+}
+html.ios-glass[data-lowfx="1"] .g-fly { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.ios-glass .g-fly { animation: none; }
+  html.ios-glass .ring-today:active { transform: none; }
+}
+
+/* Zamanlayıcı düğmeleri tek parça cam bir dock içinde (yalnızca Apple). */
+html.ios-glass .controls {
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--lg-sheen), color-mix(in srgb, var(--panel-in) 54%, transparent);
+  border: 1px solid var(--lg-rim-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .72),
+    inset 0 -1px 0 rgba(255, 255, 255, .18),
+    0 20px 38px -30px rgba(6, 10, 20, .55);
+}
+html.ios-glass .controls .btn.primary { height: 48px; min-width: 140px; }
+html.ios-glass .controls .btn.ghost { width: 42px; height: 42px; border-color: transparent; background-color: transparent; }

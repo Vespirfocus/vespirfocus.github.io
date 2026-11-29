@@ -5695,7 +5695,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v36';
+const APP_VERSION = 'v37';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -5709,6 +5709,17 @@ function updateStatsUI() {
   if (versionEl) versionEl.textContent = APP_VERSION;
   const todayChip = $('#todayFocusChip');
   if (todayChip) todayChip.textContent = (S.lang === 'en' ? 'Today ' : 'Bugün ') + min + (S.lang === 'en' ? ' min focus' : ' dk odak');
+  /* Odak bahçesi: her 8 dakikada bir filiz, her tamamlanan seansta bir çiçek. */
+  const garden = $('#focusGarden');
+  if (garden) {
+    const grow = Math.max(0, Math.min(6, Math.floor(min / 8)));
+    const bloom = Math.max(0, Math.min(6, S.stats.sessions));
+    garden.dataset.grow = String(grow);
+    garden.dataset.bloom = String(bloom);
+    garden.setAttribute('aria-label', S.lang === 'en'
+      ? 'Focus garden: ' + min + ' minutes, ' + S.stats.sessions + ' sessions'
+      : 'Odak bahçesi: ' + min + ' dakika, ' + S.stats.sessions + ' seans');
+  }
   syncCycleDots();
   updateGoalUI();
 }
@@ -7609,4 +7620,28 @@ boot();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', guardAboutImage);
   else guardAboutImage();
+})();
+
+/* Odak bahçesi: dokununca ateş böcekleri havalanır ve Vespır bir şey söyler. */
+(function () {
+  var garden = document.getElementById('focusGarden');
+  if (!garden) return;
+  var lines = {
+    tr: ['Bahçen büyüyor.', 'Bir filiz daha.', 'Ateş böcekleri uyandı.', 'Vespır yaprakları sayıyor.'],
+    en: ['Your garden is growing.', 'One more sprout.', 'The fireflies woke up.', 'Vespır is counting leaves.']
+  };
+  var last = -1;
+  garden.addEventListener('click', function () {
+    garden.classList.remove('tapped');
+    void garden.offsetWidth;
+    garden.classList.add('tapped');
+    setTimeout(function () { garden.classList.remove('tapped'); }, 1100);
+    try {
+      var list = lines[S && S.lang === 'en' ? 'en' : 'tr'];
+      var i = Math.floor(Math.random() * list.length);
+      if (i === last) i = (i + 1) % list.length;
+      last = i;
+      toast(list[i]);
+    } catch (e) {}
+  });
 })();

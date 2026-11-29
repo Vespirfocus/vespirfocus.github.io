@@ -322,7 +322,12 @@
           </div>
               </div>
             </div>
-      <div class="ring-today cat-note" id="catNote"><span class="today-min" id="todayFocusChip">Bugün 0 dk odak</span></div>
+      <div class="ring-today cat-note" id="catNote">
+        <div class="garden" id="focusGarden" role="img" aria-label="Odak bahçesi">
+          <i class="g-soil" aria-hidden="true"></i><span class="g-plant"><b></b><em></em></span><span class="g-plant"><b></b><em></em></span><span class="g-plant"><b></b><em></em></span><span class="g-plant"><b></b><em></em></span><span class="g-plant"><b></b><em></em></span><span class="g-plant"><b></b><em></em></span><i class="g-fly f1" aria-hidden="true"></i><i class="g-fly f2" aria-hidden="true"></i><i class="g-fly f3" aria-hidden="true"></i>
+        </div>
+        <span class="today-min" id="todayFocusChip">Bugün 0 dk odak</span>
+      </div>
       <div class="controls">
         <button class="btn ghost" id="resetBtn" type="button" aria-label="Zamanlayıcıyı sıfırla" title="Sıfırla">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11a7.7 7.7 0 1 1 2.2 6.1"/><path d="M4 5v6h6"/></svg>
@@ -337,7 +342,7 @@
             </div>
     </section>
     <div class="card-glow" aria-hidden="true">      </div>
-    <div class="under-hint"><span><kbd>Boşluk</kbd> başlat / duraklat</span><i></i><span>Kısa bir mola, sonra yeni odak.</span>      </div>
+    <div class="under-hint"><span><kbd>Boşluk</kbd> başlat / duraklat</span><i></i><span>Kısa mola, sonra yeni odak.</span>      </div>
         </div>
 </main>
 <div class="cat-stage" id="catStage" aria-label="Vespır, senin odak arkadaşın">
@@ -372,17 +377,17 @@
       <div class="focus-step" data-step="app" id="focusStepApp">
         <span class="eyebrow"><span id="focusInviteName">Vespır</span> · <span id="focusInviteKind">odak arkadaşın</span></span>
         <h2 id="focusInviteTitle">Vespır’ı uygulama olarak ekleyelim mi?</h2>
-        <p id="focusInviteDescription">Vespır’ı telefonunun ana ekranına veya bilgisayarının uygulamalarına ekleyebilirsin. Böylece siteyi her seferinde aramadan açarsın.</p>
+        <p id="focusInviteDescription">Ana ekrana ekle; siteyi aramadan tek dokunuşla aç.</p>
         <ul class="focus-invite-benefits">
           <li>Vespır simgesine bas, hemen aç.</li>
-          <li>Sekmeler ve adres çubuğu olmadan odaklan.</li>
-          <li>Destekleyen cihazlarda, izin verirsen odak bitince bildirim al.</li>
+          <li>Sekmesiz, tam ekran odak.</li>
+          <li>İzin verirsen odak bitince bildirim al.</li>
         </ul>
         <div class="focus-invite-actions">
           <button class="btn primary" id="focusInstallBtn" type="button">Tamam, yapalım</button>
           <button class="btn text" id="focusSkipInstallBtn" type="button">Hayır, şimdi değil</button>
               </div>
-        <p class="focus-invite-status" id="focusInstallStatus" role="status">“Tamam, yapalım” ile kurulum seçeneklerini gör. “Hayır, şimdi değil” ile kurmadan odaklan.</p>
+        <p class="focus-invite-status" id="focusInstallStatus" role="status">Kurulum seçeneklerini gör ya da kurmadan odaklan.</p>
             </div>
           </div>
   </section>
@@ -398,12 +403,12 @@
     <div class="intro-copy">
       <span class="eyebrow">miyav · hoş geldin</span>
       <h1 id="introTitle">Ben <span class="grad-text" id="introName">Vespır</span>.</h1>
-      <p id="introLead">Sen odaklanırken ben uyurum. Arada uyanıp kitap okur, miyavlarım. Hazırsan patileri ısıtalım.</p>
+      <p id="introLead">Sen odaklanırken ben uyurum; molada kitap okur, miyavlarım.</p>
       <div class="intro-actions">
         <button class="btn primary" id="introStart" type="button">Birlikte başlayalım</button>
         <button class="btn text" id="introCustomize" type="button">Önce beni tasarla</button>
             </div>
-      <span class="intro-note">Adımı, tüyümü, tasmamı ve cinsimi birlikte seçebiliriz. İlk selam, bir daha göstermem.</span>
+      <span class="intro-note">Adımı ve görünümümü birlikte seçelim.</span>
           </div>
         </div>
       </div>
@@ -411,7 +416,7 @@
   <div class="settings-backdrop" id="settingsBackdrop" data-close-settings>      </div>
   <div class="settings-panel glass-strong" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <header class="settings-head">
-      <div><span class="eyebrow">Vespır'ı şekillendir</span><h2 id="settingsTitle">Ayarlar</h2><p>Odak ayarların bu tarayıcıda saklanır. Hesap verileri gizlilik sayfasında açıklanır.</p><div class="settings-meta"><span class="app-version" id="appVersion">v36</span></div>      </div>
+      <div><span class="eyebrow">Vespır'ı şekillendir</span><h2 id="settingsTitle">Ayarlar</h2><p>Her şey bu cihazda kalır.</p><div class="settings-meta"><span class="app-version" id="appVersion">v37</span></div>      </div>
       <button class="settings-close" id="settingsClose" type="button" aria-label="Ayarları kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
     <button class="about-cta contact-cta" id="accountBtn" type="button" data-account>
@@ -446,7 +451,7 @@
               </div>
         <div class="field-label">Cinsi      </div>
         <div class="breed-grid" id="breedGroup">      </div>
-        <p class="note">Tekir, Sarman, Üç Renkli ve Smokin birer tüy desenidir; diğerleri kedi ırkıdır. Her görünüm, ırkın gerçek tüy ve göz rengine göre hazırlandı.</p>
+        <p class="note">Tekir ve Sarman desen, diğerleri ırk. Renkler gerçek tüy ve göz tonlarından.</p>
         <div class="field-label">Tüy rengi      </div>
         <div class="swatches" id="furSwatches">      </div>
         <div class="field-label">Göbek ve patiler      </div>
@@ -461,15 +466,15 @@
         <div class="swatches" id="collarSwatches">      </div>
         <div class="field-label">Kıyafet <small>dolabından bir parça</small>      </div>
         <div class="outfit-grid" id="outfitGroup">      </div>
-        <p class="note">Tek seferde bir kıyafet giyer; aksesuarlarla birlikte takılabilir. Kıyafet seçimi de bu tarayıcıda saklanır.</p>
+        <p class="note">Bir kıyafet + istediğin aksesuar. Seçim cihazında saklanır.</p>
         <div class="field-label">Aksesuarlar <small>birden fazla seçebilirsin</small>      </div>
         <div class="chips" id="accessoryGroup">      </div>
-        <p class="note">Noel şapkası, geyik boynuzu, cadı şapkası ve balkabağı burada her zaman seçilebilir. Tema değişse de kıyafet ve aksesuarların korunur.</p>
+        <p class="note">Tema değişse de kıyafet ve aksesuarların korunur.</p>
         <div class="field-label">Uygulama <small>Vespır'ı cebine al</small>      </div>
         <div class="pwa-card">
           <div class="pwa-copy">
             <b>Vespır'ı cebine koy</b>
-            <small id="pwaDetail">Tek dokunuşla açılan minik bir pati kulübü. Sekme yok, dırdır yok; sadece Vespır ve sıcak bir köşe.</small>
+            <small id="pwaDetail">Tek dokunuşla açılır; sekme ve adres çubuğu yok.</small>
                 </div>
           <button class="mini-btn accent" id="installBtn2" type="button">Ana ekrana ekle</button>
               </div>
@@ -485,12 +490,12 @@
         <div class="seg" id="modeGroup">      </div>
         <div class="field-label">Temalar <small>her biri ayrı bir dünya</small>      </div>
         <div class="theme-grid" id="themeGrid">      </div>
-        <p class="note">Tema değişince Vespır'ın dünyası yumuşak bir ışık dalgasıyla yenilenir. Kedi renkleri ayrı kalır.</p>
+        <p class="note">Tema değişince dünya yumuşak bir ışıkla yenilenir; kedi renkleri ayrı kalır.</p>
         <div class="field-label">Kısayollar <small>hızlı kontrol</small>      </div>
         <div class="set-card shortcut-card">
-          <div class="shortcut-row"><span>Başlat / duraklat</span><kbd>Boşluk</kbd>      </div>
-          <div class="shortcut-row"><span>Sıfırla</span><kbd>R</kbd>      </div>
-          <div class="shortcut-row"><span>Paneli kapat</span><kbd>Esc</kbd>      </div>
+          <div class="shortcut-row sk"><span>Başlat / duraklat</span><kbd>Boşluk</kbd>      </div>
+          <div class="shortcut-row sk"><span>Sıfırla</span><kbd>R</kbd>      </div>
+          <div class="shortcut-row sk"><span>Paneli kapat</span><kbd>Esc</kbd>      </div>
           <label class="toggle-row" style="margin-top:8px">
             <span><b>Bittiğinde titret</b><small>Telefon sessizdeyken patiyle haber versin.</small></span>
             <span class="switch"><input type="checkbox" id="hapticToggle"><i></i></span>
@@ -499,7 +504,7 @@
         <div class="field-label">Performans <small>tüm efektleri kapat</small>      </div>
         <div class="set-card shortcut-card">
           <label class="toggle-row" style="margin-top:8px">
-<span><b>Performans Modu</b><small>Tüm efektleri kapatır: animasyon, geçiş, cam bulanıklığı, kar/parçacık ve parıltılar durur. Sayaç, kedi ve ödül akışı aynen çalışır.</small></span>
+<span><b>Performans Modu</b><small>Animasyon ve cam efektlerini kapatır. Sayaç ve kedi çalışmaya devam eder.</small></span>
             <span class="switch"><input type="checkbox" id="perfModeToggle"><i></i></span>
           </label>
               </div>
@@ -560,7 +565,7 @@
         <div class="field-label">Vespır'dan mesajlar <small>ara sıra tatlı bir not</small>      </div>
         <div class="set-card">
           <label class="toggle-row">
-            <span><b>Vespır mesaj göndersin</b><small>“Bugün ne yapıyorsun, çalışalım mı?” gibi notlar yazar. Sen uzaktayken seni özlediğini bildirimle söyler.</small></span>
+            <span><b>Vespır mesaj göndersin</b><small>Ara sıra tatlı notlar yazar, uzaktayken seni özlediğini söyler.</small></span>
             <span class="switch"><input type="checkbox" id="catMsgToggle"><i></i></span>
           </label>
           <div class="notify-status" id="msgStatus">      </div>
@@ -607,8 +612,7 @@
           <button class="chip" id="meowBtn" type="button">Vespır'ı miyavlat</button>
           <button class="chip" id="chimeBtn" type="button">Saatlik zili dinle</button>
               </div>
-        <p class="note" style="margin-top:12px">Özel sesler cihazda sıkıştırılarak saklanır: en fazla 30 saniye, birkaç yüz kilobayt. Cihazından ayrılmaz.</p>
-        <p class="note">Sesler tarayıcında üretilir; hiçbir müzik indirilmez. Kendi ses dosyanı seçebilirsin.</p>
+        <p class="note" style="margin-top:12px">Sesler cihazında üretilir. Özel sesler en fazla 30 sn, cihazdan çıkmaz.</p>
       </section>
       <section class="pane about-pane" data-pane="about">
         <div class="field-label">Hakkımızda <small>Vespır'ın hikâyesi ve sözleşmeler</small>      </div>
@@ -649,9 +653,9 @@
       <button class="about-close" id="aboutClose" type="button" aria-label="Vespır Nedir sayfasını kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
     <div class="about-scroll" id="aboutScroll">
-      <p class="about-copy">Vespır, pomodoro tekniğiyle çalışan bir odak uygulaması ve tepede yaşayan sevimli bir kedi arkadaşıdır. 😺 Sen çalışırken o da boş durmaz: kitap okur, not alır, rengârenk yumağıyla oynar; molada gerinir, iyi iş çıkardığında ödül mamasını hak eder. Arada sana yazar: "Bugün ne yapıyorsun, çalışalım mı?" Saate, hafta sonuna ve istersen bulunduğun yerin havasına göre değişen bu mesajlarla seni yalnız bırakmaz; uzaktayken özlediğini bildirir. Kediyi, temaları ve sesleri kendine göre süsleyebilir; günlük hedefini ve istatistiklerini takip edebilirsin. Uygulamayı cihazına kurabilir, dilersen Google hesabınla giriş yapabilirsin; verilerin cihazında kalır. 🤩 Hadi, oyalanmayı bırak; Vespır ile odaklan!</p>
+      <p class="about-copy">Vespır, pomodoro ile çalışan bir odak uygulaması ve tepede yaşayan bir kedi. Sen çalışırken uyur, kitap okur, yumakla oynar; molada gerinir. Arada sana yazar, havaya ve saate göre konuşur. Kediyi, temayı ve sesleri kendine göre seç; hedefini takip et. Verilerin cihazında kalır.</p>
       <h3 class="about-sub">VESPIR'IN ARKASINDA KİM VAR?</h3>
-      <p class="about-copy">Vespır kolay bir yoldan gelmedi. Arkasında ne kalabalık bir ekip vardı ne de büyük bir bütçe; onu tek bir bağımsız geliştirici hayata geçirdi. Evet, sadece bir kişi. İlk kod hatalıydı; ikincisi de, üçüncüsü de... Ama pes edilmedi. Denemeler, düzeltmeler ve uykusuz geceler sonunda Vespır doğdu. Mükemmel değildi ama gerçekti. Belki de önemli olan budur: mükemmellik soğuktur, gerçeklik sıcak. Değil mi?</p>
+      <p class="about-copy">Arkasında ekip ya da bütçe yok; tek bir bağımsız geliştirici var. İlk kod hatalıydı, ikincisi de. Pes edilmedi; denemeler ve uykusuz gecelerle Vespır doğdu. Mükemmel değil ama gerçek.</p>
           </div>
   </article>
       </div>
@@ -666,7 +670,7 @@
       <button class="about-close" id="contactClose" type="button" aria-label="İletişim sayfasını kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
     <div class="about-scroll" id="contactScroll">
-      <p class="contact-lead">Bir fikrin, bir hatan ya da iş birliği teklifin mi var? Hepsine aynı kapıdan ulaşabilirsin.</p>
+      <p class="contact-lead">Fikir, hata ya da iş birliği: hepsi aynı kapıdan.</p>
       <a class="contact-instagram" href="https://www.instagram.com/vespir.tr/" target="_blank" rel="noopener noreferrer" aria-label="Vespır Instagram sayfasını yeni sekmede aç">
         <span class="contact-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.1" cy="6.9" r="1.1" fill="currentColor" stroke="none"/></svg></span>
         <span class="contact-meta"><small>Instagram</small><b>@vespir.tr</b></span>
@@ -683,19 +687,19 @@
       <div class="contact-list">
         <div class="contact-item">
           <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 13.4 9l4.6 1.4-4.6 1.4L12 16.4l-1.4-4.6L6 10.4 10.6 9Z"/><path d="M18.5 4v3M20 5.5h-3"/></svg>Dilek ve öneriler</b>
-          <p>Vespır'da görmek istediğin özellikleri, temaları ve kedi fikirlerini yaz. Her mesajı tek tek okuyoruz; en çok istenenleri sıraya alıyoruz.</p>
+          <p>Görmek istediğin özelliği, temayı ya da kedi fikrini yaz. Her mesajı okuyorum.</p>
               </div>
         <div class="contact-item">
           <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5"/><circle cx="12" cy="16.4" r=".9" fill="currentColor" stroke="none"/></svg>Hata bildirimi</b>
-          <p>Bir şey ters gittiyse cihazını, tarayıcını ve hatanın ne zaman olduğunu ekle. Kısa bir ekran görüntüsü işi çok hızlandırır.</p>
+          <p>Cihazını ve hatanın ne zaman olduğunu ekle; ekran görüntüsü işi hızlandırır.</p>
               </div>
         <div class="contact-item">
           <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 19.5a7.2 7.2 0 0 1 14.4 0"/></svg>Partnerlik</b>
-          <p>Marka iş birlikleri, topluluk projeleri ve ortak içerikler için yazabilirsin. Küçük bir fikirle başlamak yeterli.</p>
+          <p>Marka iş birliği ve ortak içerik için yaz; küçük bir fikir yeter.</p>
               </div>
         <div class="contact-item">
           <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>Basın ve medya</b>
-          <p>Vespır'ı yazmak, tanıtmak veya röportaj yapmak istersen basın kiti ve görseller için aynı adrese ulaş.</p>
+          <p>Yazı, tanıtım veya röportaj için aynı adrese ulaş.</p>
               </div>
             </div>
       <p class="contact-sign">Tek kişilik bir ekip, her mesajı okuyor.</p>
@@ -714,13 +718,13 @@
     </header>
     <div class="account-body" id="accountBody">
       <div class="account-pane" id="accountSignIn">
-        <p class="account-lead">Google hesabınla tek dokunuşla giriş yap. Vespır için ayrı bir şifre oluşturman gerekmez.</p>
+        <p class="account-lead">Google ile tek dokunuşla giriş yap; ayrı şifre yok.</p>
         <button class="btn account-google" id="accountGoogle" type="button" aria-describedby="accountStatus">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.32 2.98-7.36Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.61-2.41l-3.24-2.51c-.9.6-2.05.96-3.37.96-2.6 0-4.8-1.76-5.59-4.12H3.06v2.59A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.41 13.92A6 6 0 0 1 6.1 12c0-.66.11-1.31.31-1.92V7.49H3.06A10 10 0 0 0 2 12c0 1.61.38 3.14 1.06 4.51l3.35-2.59Z"/><path fill="#EA4335" d="M12 5.96c1.47 0 2.79.51 3.83 1.51l2.87-2.87A9.61 9.61 0 0 0 12 2a10 10 0 0 0-8.94 5.49l3.35 2.59C7.2 7.72 9.4 5.96 12 5.96Z"/></svg>
           <span id="accountGoogleLabel">Google ile devam et</span>
         </button>
         <p class="account-status" id="accountStatus" role="status" aria-live="polite"></p>
-        <p class="account-note" id="accountNote">Giriş isteğe bağlıdır ve Firebase Authentication ile sağlanır. Ayarların ve odak istatistiklerin hesabına yüklenmez. <b>Giriş için internet gerekir.</b></p>
+        <p class="account-note" id="accountNote">Giriş isteğe bağlı ve internet gerektirir. Odak verilerin hesabına yüklenmez.</p>
             </div>
       <div class="account-pane account-signed" id="accountSigned" hidden>
         <span class="account-avatar" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M16 26 14 12l12 8h12l12-8-2 14c2 4 3 9 3 14 0 11-9 16-19 16s-19-5-19-16c0-5 1-10 3-14z" fill="rgba(255,255,255,.92)"/><circle cx="25" cy="36" r="2.6" fill="#3a2433"/><circle cx="39" cy="36" r="2.6" fill="#3a2433"/><path d="M30 42h4l-2 3z" fill="#3a2433"/></svg></span>
@@ -867,14 +871,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.9" stroke-dasharray="2.2 3.1" opacity=".45"/><ellipse cx="9.3" cy="9.1" rx="1.15" ry="1.5"/><ellipse cx="14.7" cy="9.1" rx="1.15" ry="1.5"/><ellipse cx="6.9" cy="12.3" rx=".95" ry="1.2"/><ellipse cx="17.1" cy="12.3" rx=".95" ry="1.2"/><path d="M12 11.7c2.2 0 4 1.6 4 3.3 0 1.4-1.3 2.3-2.8 2.3-.6 0-1-.3-1.2-.3s-.6.3-1.2.3c-1.5 0-2.8-.9-2.8-2.3 0-1.7 1.8-3.3 4-3.3Z"/></svg>
     <span>Odaklan</span>
   </button>
-  <button class="item" id="navTema" aria-label="Karanlık ve aydınlık tema arasında geçiş yap" type="button">
-    <span class="nav-ico">
-      <svg class="nav-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.6v1.9M12 19.5v1.9M2.6 12h1.9M19.5 12h1.9M5.4 5.4l1.35 1.35M17.25 17.25l1.35 1.35M18.6 5.4l-1.35 1.35M6.75 17.25 5.4 18.6" opacity=".65"/><path d="M8.5 8.4 8 6.2l2.1.8M15.5 8.4l.5-2.2-2.1.8"/><circle cx="10.4" cy="11.4" r=".8" fill="currentColor" stroke="none"/><circle cx="13.6" cy="11.4" r=".8" fill="currentColor" stroke="none"/><path d="M11.1 13.3c.3.45.6.65.9.65s.6-.2.9-.65"/></svg>
-      <svg class="nav-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3.4a8.8 8.8 0 1 0 5.4 13.2A10 10 0 0 1 15.2 3.4Z"/><path d="M4.6 6.4c.8.45 1.7.6 2.6.45" opacity=".5"/><path d="M19.4 3.6v1.9M18.45 4.55h1.9" opacity=".85"/></svg>
-    </span>
-    <span>Tema</span>
-  </button>
-  <button class="item" id="navAyarlar" aria-label="Ayarlar" type="button">
+<button class="item" id="navAyarlar" aria-label="Ayarlar" type="button">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.9v1.9M12 19.2v1.9M2.9 12h1.9M19.2 12h1.9M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" opacity=".55"/><circle cx="12" cy="12" r="5.6"/><ellipse cx="10.1" cy="10.4" rx=".8" ry="1.05"/><ellipse cx="13.9" cy="10.4" rx=".8" ry="1.05"/><path d="M12 12.5c1.25 0 2.2.85 2.2 1.8 0 .8-.75 1.25-1.5 1.25-.35 0-.5-.15-.7-.15s-.35.15-.7.15c-.75 0-1.5-.45-1.5-1.25 0-.95.95-1.8 2.2-1.8Z"/></svg>
     <span>Ayarlar</span>
   </button>
