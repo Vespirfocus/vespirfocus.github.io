@@ -8,6 +8,14 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v43: {
+      tr: [
+        'Uygulama simgeleri yeşil Vespır simgesiyle yenilendi: ana ekranda, sekmede ve iPhone simgesinde kenarlarda boşluk ya da kırpılma yok.'
+      ],
+      en: [
+        'The app icons now use the green Vespır mark: home screen, browser tab and iPhone icon all sit edge to edge with no margins or cropping.'
+      ]
+    },
     v42: {
       tr: [
         'Tarayıcı sekmesindeki Vespır simgesi eski görünümüne döndü.'
