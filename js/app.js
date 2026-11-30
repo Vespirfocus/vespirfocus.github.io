@@ -5759,7 +5759,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v48';
+const APP_VERSION = 'v49';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -8450,11 +8450,13 @@ function cardDateText(at) {
     return '';
   }
 }
-function cardCaption() {
-  const d = cardState.data || {};
-  return noteEn()
-    ? S.cat.name + ' and I focused ' + (d.minutes || 0) + ' min today · Vespır'
-    : S.cat.name + ' ile bugün ' + (d.minutes || 0) + ' dk odaklandım · Vespır';
+/* Paylaşımda varsayılan davet mesajı */
+const SHARE_INVITE = {
+  tr: 'Vespır, gerçekten harika bir odaklanma uygulaması. Odaklanırken çok eğlendim. Hadi, sen de indir',
+  en: 'Vespır is a genuinely great focus app. I had so much fun focusing. Come on, download it too'
+};
+function cardShareMessage() {
+  return (noteEn() ? SHARE_INVITE.en : SHARE_INVITE.tr) + '\n' + location.origin + location.pathname;
 }
 /* ============================================================
    ODAK KARTI (v47) · Duolingo seri kartı dilinde: kalın kontur,
@@ -8775,7 +8777,7 @@ async function shareFocusCard() {
   const file = focusCardFile();
   if (canShareCardFile(file)) {
     try {
-      await navigator.share({ files: [file], text: cardCaption() + ' ' + location.origin + location.pathname });
+      await navigator.share({ files: [file], text: cardShareMessage(), title: 'Vespır' });
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
@@ -8783,43 +8785,94 @@ async function shareFocusCard() {
   }
   shareResultToast(await ensureCardImageForShare());
 }
-function shareFocusCardTo(platform) {
-  if (!cardState.dataUrl) { toast('Kart hazırlanıyor…'); return; }
-  const url = location.origin + location.pathname;
-  const text = cardCaption();
-  const enc = encodeURIComponent;
-  const file = focusCardFile();
 
-  /* Telefonda sistem paylaşım sayfası kartın kendisini taşır.
-     Burada await yok: tıklama aktivasyonu taze kalsın, sayfa hemen açılsın. */
-  if (canShareCardFile(file)) {
-    const pending = navigator.share({ files: [file], text: text + ' ' + url });
-    if (pending && typeof pending.catch === 'function') {
-      pending.catch((err) => {
-        if (!err || err.name !== 'AbortError') downloadFocusCardOnce();
-      });
-    }
+/* --- platformlar --- */
+const SHARE_APPS = {
+  instagram: { name: 'Instagram', scheme: 'instagram://app', web: 'https://www.instagram.com/' },
+  x: { name: 'X', scheme: 'twitter://post', web: 'https://twitter.com/intent/tweet' },
+  whatsapp: { name: 'WhatsApp', scheme: 'whatsapp://send', web: 'https://wa.me/' },
+  telegram: { name: 'Telegram', scheme: 'tg://msg_url', web: 'https://t.me/share/url' },
+  facebook: { name: 'Facebook', scheme: 'fb://', web: 'https://www.facebook.com/sharer/sharer.php' }
+};
+function cardTouchDevice() {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+}
+function shareAppUrl(platform) {
+  const app = SHARE_APPS[platform];
+  if (!app) return '';
+  const enc = encodeURIComponent;
+  const url = location.origin + location.pathname;
+  const message = cardShareMessage();
+  if (platform === 'x') return app.web + '?text=' + enc(message) + '&url=' + enc(url);
+  if (platform === 'whatsapp') return app.web + '?text=' + enc(message);
+  if (platform === 'telegram') return app.web + '?url=' + enc(url) + '&text=' + enc(message);
+  if (platform === 'facebook') return app.web + '?u=' + enc(url);
+  return app.web;
+}
+/* Uygulama cihazda yüklü değilse uyarır: Android'de uygulama şeması
+   denenir, açılmazsa mesaj gösterilip tarayıcı sürümü açılır. */
+function openShareApp(platform) {
+  const app = SHARE_APPS[platform];
+  const web = shareAppUrl(platform);
+  if (!app || !web) return;
+  if (!/Android/i.test(navigator.userAgent)) {
+    window.open(web, '_blank', 'noopener,noreferrer');
     return;
   }
+  let left = false;
+  const mark = () => { left = true; };
+  document.addEventListener('visibilitychange', mark, { once: true });
+  window.addEventListener('blur', mark, { once: true });
+  const link = document.createElement('a');
+  link.href = app.scheme;
+  link.rel = 'noopener';
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  try { link.click(); } catch (e) {}
+  link.remove();
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', mark);
+    window.removeEventListener('blur', mark);
+    if (left || document.hidden) return;
+    toast(app.name + ' bu cihazda yüklü görünmüyor. Tarayıcı sürümünü açıyorum.');
+    const win = window.open(web, '_blank', 'noopener,noreferrer');
+    if (!win) location.href = web;
+  }, 1600);
+}
+function shareFocusCardTo(platform) {
+  const app = SHARE_APPS[platform];
+  if (!app) return;
+  if (!cardState.dataUrl) { toast('Kart hazırlanıyor…'); return; }
 
-  const targets = {
-    instagram: 'https://www.instagram.com/',
-    x: 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url),
-    whatsapp: 'https://wa.me/?text=' + enc(text + ' ' + url),
-    telegram: 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text),
-    facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)
-  };
-  const target = targets[platform];
-  if (!target) return;
+  const file = focusCardFile();
+  const message = cardShareMessage();
 
-  /* Pencere tam tıklama anında açılır: arada bekleyen bir await olmadığı için
-     tarayıcı açılır pencere engelini tetikleyemez. */
-  const win = window.open(target, '_blank', 'noopener,noreferrer');
+  /* Telefonda sistem paylaşım sayfası kartın kendisini taşır: WhatsApp ya da
+     Instagram sohbetine odak kartı görseli + varsayılan mesaj birlikte gider. */
+  if (cardTouchDevice() && canShareCardFile(file)) {
+    try {
+      const pending = navigator.share({ files: [file], text: message, title: 'Vespır' });
+      if (pending && typeof pending.catch === 'function') {
+        pending.catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          copyFocusCardImage().then((ok) => shareResultToast(ok ? 'copied' : 'downloaded'));
+        });
+      }
+      return;
+    } catch (e) {}
+  }
 
-  /* Kart yalnızca panoya kopyalanamazsa ve kart başına en fazla bir kez indirilir. */
-  ensureCardImageForShare().then(shareResultToast);
-
-  if (!win) toast('Paylaşım penceresi engellendi; kart panoya kopyalandı.');
+  /* Masaüstü: kart panoya kopyalanır (kopyalanamazsa kart başına bir kez
+     indirilir), paylaşım penceresi tam tıklama anında açılır ve varsayılan
+     mesaj hazır gelir; kart sohbete yapıştırılır. */
+  const copied = copyFocusCardImage();
+  openShareApp(platform);
+  copied.then((ok) => {
+    if (ok) { toast(app.name + ' açıldı. Kart panoya kopyalandı; sohbete yapıştır.'); return; }
+    downloadFocusCardOnce();
+    toast(app.name + ' açıldı. Kart indirildi; sohbete ekleyebilirsin.');
+  });
 }
 
 /* --- bağlama --- */

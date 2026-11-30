@@ -8,6 +8,20 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v49: {
+      tr: [
+        'Platform butonları artık gerçekten çalışıyor: kart panoya kopyalanıyor (kopyalanamazsa bir kez indiriliyor), paylaşım penceresi tıklama anında açılıyor, mesaj hazır geliyor.',
+        'WhatsApp’ta link yerine odak kartı gidiyor: telefonda sistem paylaşım sayfası kartı görsel olarak ekliyor; masaüstünde kart panoya kopyalanıp sohbete yapıştırılıyor.',
+        'Uygulama cihazda yoksa uyarı veriliyor: örneğin Instagram yüklü değilse “Instagram bu cihazda yüklü görünmüyor” denip tarayıcı sürümü açılıyor.',
+        'Varsayılan paylaşım mesajı: “Vespır, gerçekten harika bir odaklanma uygulaması. Odaklanırken çok eğlendim. Hadi, sen de indir”.'
+      ],
+      en: [
+        'The platform buttons now really work: the card goes to the clipboard (downloaded once if copying fails), the share window opens on the tap itself and the message is pre-filled.',
+        'WhatsApp gets the focus card instead of a bare link: on phones the system share sheet attaches the image, on desktop the card is copied and pasted into the chat.',
+        'You are warned when the app is missing: if Instagram is not installed you see “Instagram doesn’t look installed on this device” and the browser version opens.',
+        'The default share message: “Vespır is a genuinely great focus app. I had so much fun focusing. Come on, download it too”.'
+      ]
+    },
     v48: {
       tr: [
         'Baştan sona kontrol: sayaç başlat/duraklat/sıfırla, mola geçişi, odak notu (kalem, yazı, sayfa ekleme, sayfa başına yazı/çizim), odak kartı ve paylaşım, tema/dil/ayar panelleri, güncelleme ekranı ve uygulama daveti çalışıyor.',
