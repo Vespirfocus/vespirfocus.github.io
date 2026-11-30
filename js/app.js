@@ -5759,7 +5759,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v45';
+const APP_VERSION = 'v46';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -8462,6 +8462,61 @@ function cardCaption() {
     ? S.cat.name + ' and I focused ' + (d.minutes || 0) + ' min today · Vespır'
     : S.cat.name + ' ile bugün ' + (d.minutes || 0) + ' dk odaklandım · Vespır';
 }
+/* Rastgele ama tekrarlanabilir: aynı veri hep aynı kartı üretsin. */
+function cardSeed(seed) {
+  let s = Math.abs(Math.round(seed)) % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+function cardSparkle(ctx, x, y, r, color) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.quadraticCurveTo(x, y, x, y + r);
+  ctx.quadraticCurveTo(x, y, x - r, y);
+  ctx.quadraticCurveTo(x, y, x, y - r);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+function cardPaw(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y + r * .5, r * .66, r * .54, 0, 0, Math.PI * 2);
+  ctx.fill();
+  [[-.6, -.28], [0, -.56], [.6, -.28]].forEach(([dx, dy]) => {
+    ctx.beginPath();
+    ctx.ellipse(x + dx * r, y + dy * r, r * .25, r * .32, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+function cardWrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  let line = '';
+  let rows = 0;
+  for (let i = 0; i < words.length; i += 1) {
+    const test = line ? line + ' ' + words[i] : words[i];
+    if (line && ctx.measureText(test).width > maxWidth) {
+      ctx.fillText(line, x, y + rows * lineHeight);
+      rows += 1;
+      line = words[i];
+    } else {
+      line = test;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, x, y + rows * lineHeight);
+    rows += 1;
+  }
+  return rows;
+}
+function cardMotivation(minutes) {
+  const en = noteEn();
+  if (minutes >= 120) return en ? 'A real focus marathon. The cat took notes.' : 'Tam bir odak maratonu. Kedi not aldı.';
+  if (minutes >= 60) return en ? 'A proper focus day. Even the cat is impressed.' : 'Ciddi bir odak günü. Kedi bile etkilendi.';
+  if (minutes >= 25) return en ? 'One good session at a time.' : 'Bir iyi seans daha, tamamdır.';
+  if (minutes > 0) return en ? 'A small start still counts.' : 'Küçük bir başlangıç da sayılır.';
+  return en ? 'Tomorrow is a fresh page.' : 'Yarın yepyeni bir sayfa.';
+}
 async function buildFocusCard(data) {
   const W = 1080, H = 1440;
   const canvas = document.createElement('canvas');
@@ -8470,83 +8525,132 @@ async function buildFocusCard(data) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas');
   const p = cardPalette();
+  const en = noteEn();
+  const minutes = Math.max(0, Math.round(data && data.minutes ? data.minutes : 0));
+  const sessions = Math.max(0, Math.round(data && data.sessions ? data.sessions : 0));
+  const cx = W / 2;
+  ctx.textAlign = 'center';
 
+  /* arka plan */
   const base = ctx.createLinearGradient(0, 0, W, H);
   base.addColorStop(0, p.bg0);
-  base.addColorStop(.55, p.bg2 || p.bg0);
+  base.addColorStop(.52, p.bg2 || p.bg0);
   base.addColorStop(1, p.accent2);
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, W, H);
 
-  const glowA = ctx.createRadialGradient(W * .18, H * .1, 0, W * .18, H * .1, W * .95);
-  glowA.addColorStop(0, cardColorAlpha(p.accent, .62));
-  glowA.addColorStop(1, cardColorAlpha(p.accent, 0));
-  ctx.fillStyle = glowA;
-  ctx.fillRect(0, 0, W, H);
+  const softGlow = (x, y, r, color, alpha) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, cardColorAlpha(color, alpha));
+    g.addColorStop(1, cardColorAlpha(color, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  };
+  softGlow(W * .16, H * .06, W * .92, p.accent, .58);
+  softGlow(W * .94, H * .76, W * .82, p.accent3, .46);
+  softGlow(W * .08, H * .96, W * .72, p.accent2, .38);
 
-  const glowB = ctx.createRadialGradient(W * .9, H * .82, 0, W * .9, H * .82, W * .8);
-  glowB.addColorStop(0, cardColorAlpha(p.accent3, .5));
-  glowB.addColorStop(1, cardColorAlpha(p.accent3, 0));
-  ctx.fillStyle = glowB;
-  ctx.fillRect(0, 0, W, H);
+  /* konfeti ve ışıltılar */
+  const rnd = cardSeed(minutes * 97 + sessions * 31 + 7);
+  for (let i = 0; i < 34; i += 1) {
+    const x = rnd() * W;
+    const y = rnd() * H;
+    const size = 3 + rnd() * 9;
+    ctx.globalAlpha = .12 + rnd() * .3;
+    ctx.fillStyle = i % 4 === 0 ? p.accent3 : (i % 4 === 1 ? p.accent : '#ffffff');
+    ctx.beginPath();
+    ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  [[104, 206, 30], [978, 262, 20], [148, 1132, 22], [944, 1196, 32], [cx, 74, 16], [76, 664, 14], [1004, 722, 18]]
+    .forEach(([x, y, r], i) => cardSparkle(ctx, x, y, r, cardColorAlpha(i % 2 ? p.accent3 : '#ffffff', .6)));
 
-  const panelFill = p.light ? 'rgba(255,255,255,.62)' : 'rgba(255,255,255,.085)';
-  const panelLine = p.light ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.22)';
-  cardRoundRect(ctx, 66, 90, W - 132, H - 180, 78);
-  ctx.fillStyle = panelFill;
+  /* cam panel */
+  cardRoundRect(ctx, 52, 70, W - 104, H - 140, 84);
+  const panel = ctx.createLinearGradient(52, 70, W - 52, H - 70);
+  panel.addColorStop(0, p.light ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.16)');
+  panel.addColorStop(.55, p.light ? 'rgba(255,255,255,.78)' : 'rgba(255,255,255,.1)');
+  panel.addColorStop(1, p.light ? 'rgba(255,255,255,.66)' : 'rgba(255,255,255,.06)');
+  ctx.fillStyle = panel;
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = panelLine;
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = p.light ? 'rgba(255,255,255,.96)' : 'rgba(255,255,255,.3)';
   ctx.stroke();
 
-  ctx.textAlign = 'center';
-  ctx.font = '700 30px ' + CARD_FONT;
-  ctx.fillStyle = cardColorAlpha(p.accent, .95);
-  ctx.fillText(noteEn() ? 'VESPIR FOCUS CARD' : 'VESPIR ODAK KARTI', W / 2, 196);
+  /* başlık ve tarih */
+  ctx.font = '800 28px ' + CARD_FONT;
+  ctx.fillStyle = cardColorAlpha(p.accent, .98);
+  ctx.fillText(en ? 'VESPIR · FOCUS CARD' : 'VESPIR · ODAK KARTI', cx, 178);
+  ctx.font = '600 26px ' + CARD_FONT;
+  ctx.fillStyle = cardColorAlpha(p.ink, .58);
+  ctx.fillText(cardDateText(data && data.at), cx, 220);
 
-  const cx = W / 2, cy = 520, radius = 214;
-  const halo = ctx.createRadialGradient(cx, cy, radius * .2, cx, cy, radius);
-  halo.addColorStop(0, cardColorAlpha(p.accent, p.light ? .32 : .42));
-  halo.addColorStop(1, cardColorAlpha(p.accent, .04));
+  /* kedi */
+  const catY = 470, catR = 178;
+  const halo = ctx.createRadialGradient(cx, catY, catR * .22, cx, catY, catR * 1.04);
+  halo.addColorStop(0, cardColorAlpha(p.accent, p.light ? .34 : .46));
+  halo.addColorStop(.7, cardColorAlpha(p.accent2, .17));
+  halo.addColorStop(1, cardColorAlpha(p.accent2, 0));
   ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.arc(cx, catY, catR * 1.04, 0, Math.PI * 2);
   ctx.fillStyle = halo;
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = cardColorAlpha(p.accent, .5);
+  ctx.beginPath();
+  ctx.arc(cx, catY, catR, 0, Math.PI * 2);
+  ctx.fillStyle = p.light ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.14)';
+  ctx.fill();
+  ctx.save();
+  ctx.setLineDash([12, 16]);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = cardColorAlpha(p.accent, .75);
   ctx.stroke();
-
+  ctx.restore();
   try {
-    const face = await cardSVGImage(brandFaceSVG(), 360);
-    ctx.drawImage(face, cx - 180, cy - 180, 360, 360);
+    const face = await cardSVGImage(brandFaceSVG(), 320);
+    ctx.drawImage(face, cx - 160, catY - 160, 320, 320);
   } catch (e) {}
 
+  ctx.font = '700 54px ' + CARD_FONT;
   ctx.fillStyle = p.ink;
-  ctx.font = '700 68px ' + CARD_FONT;
-  ctx.fillText(S.cat.name, cx, 846);
+  ctx.fillText(S.cat.name, cx, 742);
 
-  const minutes = Math.max(0, Math.round(data && data.minutes ? data.minutes : 0));
-  const sessions = Math.max(0, Math.round(data && data.sessions ? data.sessions : 0));
-  ctx.font = '500 36px ' + CARD_FONT;
+  /* büyük dakika sayısı */
+  const num = String(minutes);
+  ctx.font = '800 ' + (num.length > 3 ? 164 : 208) + 'px ' + CARD_FONT;
+  const numFill = ctx.createLinearGradient(cx - 280, 780, cx + 280, 980);
+  numFill.addColorStop(0, p.accent3);
+  numFill.addColorStop(.5, p.accent);
+  numFill.addColorStop(1, p.accent2);
+  ctx.fillStyle = numFill;
+  ctx.fillText(num, cx, 958);
+  ctx.font = '700 40px ' + CARD_FONT;
   ctx.fillStyle = cardColorAlpha(p.ink, .78);
-  ctx.fillText(noteEn()
-    ? 'I focused ' + minutes + ' min today · ' + sessions + (sessions === 1 ? ' session' : ' sessions')
-    : 'Bugün ' + minutes + ' dk odaklandım · ' + sessions + ' seans', cx, 914);
+  ctx.fillText(en ? 'minutes today' : 'dakika', cx, 1010);
 
-  ctx.beginPath();
-  ctx.moveTo(cx - 250, 984);
-  ctx.lineTo(cx + 250, 984);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = cardColorAlpha(p.ink, .22);
+  /* seans etiketi */
+  const chipText = en ? sessions + (sessions === 1 ? ' session' : ' sessions') : sessions + ' seans';
+  ctx.font = '700 32px ' + CARD_FONT;
+  const chipW = Math.max(250, ctx.measureText(chipText).width + 96);
+  cardRoundRect(ctx, cx - chipW / 2, 1046, chipW, 70, 35);
+  ctx.fillStyle = cardColorAlpha(p.accent, .18);
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = cardColorAlpha(p.accent, .5);
   ctx.stroke();
+  ctx.fillStyle = cardColorAlpha(p.accent, 1);
+  ctx.fillText(chipText, cx, 1093);
 
-  ctx.font = '500 30px ' + CARD_FONT;
-  ctx.fillStyle = cardColorAlpha(p.ink, .62);
-  ctx.fillText(cardDateText(data && data.at), cx, 1044);
+  /* esprili satır */
+  ctx.font = '500 32px ' + CARD_FONT;
+  ctx.fillStyle = cardColorAlpha(p.ink, .82);
+  cardWrapText(ctx, cardMotivation(minutes), cx, 1178, 780, 46);
 
-  ctx.font = '600 30px ' + CARD_FONT;
-  ctx.fillStyle = cardColorAlpha(p.accent, .95);
-  ctx.fillText(CARD_SIGN, cx, 1268);
+  /* patiler ve imza */
+  [-1, 0, 1].forEach((k) => cardPaw(ctx, cx + k * 48, 1262, 13, cardColorAlpha(p.accent, k === 0 ? .85 : .48)));
+  ctx.font = '600 28px ' + CARD_FONT;
+  ctx.fillStyle = cardColorAlpha(p.ink, .55);
+  ctx.fillText(CARD_SIGN, cx, 1322);
 
   const dataUrl = canvas.toDataURL('image/png');
   const blob = await new Promise((resolve) => {
@@ -8610,41 +8714,85 @@ function downloadFocusCard() {
   a.remove();
   return true;
 }
+async function focusCardFile() {
+  if (!cardState.blob || typeof File !== 'function') return null;
+  try {
+    return new File([cardState.blob], 'vespir-odak-karti.png', { type: 'image/png' });
+  } catch (e) {
+    return null;
+  }
+}
+function canShareCardFile(file) {
+  return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+}
+async function copyFocusCardImage() {
+  try {
+    if (!cardState.blob || !navigator.clipboard || typeof ClipboardItem === 'undefined') return false;
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardState.blob })]);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 async function shareFocusCard() {
   if (!cardState.dataUrl) { toast('Kart hazırlanıyor…'); return; }
-  let file = null;
-  try {
-    if (cardState.blob && typeof File === 'function') {
-      file = new File([cardState.blob], 'vespir-odak-karti.png', { type: 'image/png' });
-    }
-  } catch (e) { file = null; }
-  if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+  const file = focusCardFile();
+  if (canShareCardFile(file)) {
     try {
-      await navigator.share({ files: [file], text: cardCaption() });
+      await navigator.share({ files: [file], text: cardCaption() + ' ' + location.origin + location.pathname });
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
     }
   }
   downloadFocusCard();
-  toast('Kart indirildi. Instagram, X, WhatsApp, Telegram ve Facebook üzerinde hikâyene eklenebilir.');
+  const copied = await copyFocusCardImage();
+  toast(copied
+    ? 'Kart kopyalandı ve indirildi. Hikâyene ya da gönderine yapıştırabilirsin.'
+    : 'Kart indirildi. Hikâyene ya da gönderine ekleyebilirsin.');
 }
-function shareFocusCardTo(platform) {
+async function shareFocusCardTo(platform) {
+  if (!cardState.dataUrl) { toast('Kart hazırlanıyor…'); return; }
   const url = location.origin + location.pathname;
   const text = cardCaption();
   const enc = encodeURIComponent;
-  let target = '';
+  const file = focusCardFile();
+
+  /* Görseli gerçekten paylaşan tek yol: sistem paylaşım sayfası (görsel ekli gider). */
+  if (canShareCardFile(file)) {
+    try {
+      await navigator.share({ files: [file], text: text + ' ' + url });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
   if (platform === 'instagram') {
-    downloadFocusCard();
-    toast('Kart indirildi. Instagram hikâyene ekleyebilirsin.');
+    const copied = await copyFocusCardImage();
+    window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+    toast(copied
+      ? 'Kart kopyalandı. Instagram’da hikâyene yapıştır.'
+      : 'Kart indirildi. Instagram’da hikâyene ekleyebilirsin.');
     return;
   }
+
+  let target = '';
   if (platform === 'x') target = 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url);
   else if (platform === 'whatsapp') target = 'https://wa.me/?text=' + enc(text + ' ' + url);
   else if (platform === 'telegram') target = 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text);
   else if (platform === 'facebook') target = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url);
   if (!target) return;
-  window.open(target, '_blank', 'noopener,noreferrer');
+
+  /* Masaüstünde bu siteler bağlantıyla paylaşır: kart da indirilip kopyalanır ki elle eklensin. */
+  const win = window.open(target, '_blank', 'noopener,noreferrer');
+  downloadFocusCard();
+  copyFocusCardImage().then((copied) => {
+    toast(copied
+      ? 'Kart kopyalandı; paylaşım penceresine yapıştırabilirsin.'
+      : 'Kart indirildi; paylaşım penceresine ekleyebilirsin.');
+  });
+  if (!win) toast('Paylaşım penceresi engellendi; kartı indirdim, elle paylaşabilirsin.');
 }
 
 /* --- bağlama --- */

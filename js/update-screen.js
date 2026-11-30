@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v46: {
+      tr: [
+        'Odak kartı yenilendi: renkli konfetili, eğlenceli bir tasarım; büyük dakika sayısı, kedi, seans etiketi ve güne göre değişen esprili bir satır.',
+        'Kart artık görsel olarak paylaşılıyor: telefonda sistem paylaşım sayfası kartın PNG’sini ekli gönderiyor, masaüstünde kart kopyalanıp indirilerek paylaşım penceresi açılıyor.',
+        'Paylaşım listesi sadeleşti: Instagram, X, WhatsApp, Telegram ve Facebook kaldı; LinkedIn ve Reddit kaldırıldı.'
+      ],
+      en: [
+        'A new focus card: colourful confetti, a big minutes number, your cat, a session chip and a playful line that changes with your day.',
+        'The card is now shared as an image: on phones the system share sheet sends the PNG itself, on desktop the card is copied and downloaded while the share window opens.',
+        'The platform list is shorter: Instagram, X, WhatsApp, Telegram and Facebook stay; LinkedIn and Reddit are gone.'
+      ]
+    },
     v44: {
       tr: [
         'Odak sırasında açılan not paneli: kalem, silgi, yazı, renk seçimi ve aşağı kaydırılan sayfalar. Notlar odak bitince silinir.',
