@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v53: {
+      tr: [
+        'Odak kartı tek ekrana sığdı: önizleme görseli ekran yüksekliğine göre küçülüyor, Paylaş/İndir/Kapat düğmeleri ve Instagram, X, WhatsApp, Telegram, Facebook çipleri altta hep görünür. Kaydırmak gerekmiyor.',
+        'Kasma için somut hafifletme: büyük cam panellerin bulanıklığı 10px’ten 7px’e indi (paneller zaten neredeyse opak, görüntü aynı kalıyor) ve cihaz kare atlamaya başladığında otomatik hafif mod artık ~5 saniyede devreye giriyor, ~12 saniye bekletmiyor.',
+        'Hafif modda kedinin üzerindeki onlarca gölge filtresi kapanıyor; nefes alma, kuyruk, kulak ve göz animasyonları aynen oynamaya devam ediyor.'
+      ],
+      en: [
+        'The focus card fits on one screen: the preview shrinks with the viewport height, so Share/Download/Close and the Instagram, X, WhatsApp, Telegram and Facebook chips are always visible at the bottom. No scrolling needed.',
+        'Concrete work on stutter: the large glass panels now blur at 7px instead of 10px (they are nearly opaque anyway, so the look is unchanged), and the automatic light mode now kicks in in about 5 seconds instead of 12 when frames start dropping.',
+        'In light mode the dozens of shadow filters over the cat are switched off, while the breathing, tail, ear and eye animations keep running exactly as before.'
+      ]
+    },
     v52: {
       tr: [
         'Odak kartı önizlemesi yeniden dikdörtgen: daire kuralı kartı kapsamıyor. Yuvarlaklık yalnızca Hakkında fotoğrafı, hesap simgesi ve iletişim ikonlarında geçerli.',

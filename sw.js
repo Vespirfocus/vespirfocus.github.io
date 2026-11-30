@@ -1,8 +1,8 @@
 /* Vespır çevrimdışı kabuğu.
    Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v52);
    sayfa, kendi sürümünden yüksek bir önbellek görürse kendini yeniler. */
-const CACHE_NAME = 'vespir-offline-v52';
-const V = '?v=52';
+const CACHE_NAME = 'vespir-offline-v53';
+const V = '?v=53';
 const STATIC_ASSETS = [
   './',
   './index.html',

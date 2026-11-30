@@ -7291,3 +7291,60 @@ video {
   box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--accent) 85%, transparent) !important;
 }
 /* Odak kartı önizlemesi dikdörtgen kalır: bu bloktaki img kuralından muaftır. */
+
+/* ============ v53 · ODAK KARTI TEK EKRAN ============ */
+/* Kart penceresi açıldığında hiçbir şey kaydırmadan her şey görünür: önizleme
+görseli ekran yüksekliğine göre küçülür, platform çipleri ve düğmeler altta
+sabit kalır. Kaydırma yalnızca çok kısa ekranlarda son çare olarak kalır. */
+.focus-card { padding: 10px; }
+.focus-card-card { width: min(420px, calc(100vw - 20px)); max-height: calc(100svh - 20px); }
+.focus-card .about-head { padding: 13px 16px 7px; }
+.focus-card .about-head h2 { font-size: 18px; }
+.focus-card-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 8px;
+  padding: 0 14px calc(11px + env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+}
+.focus-card-shot {
+  width: auto;
+  max-width: 100%;
+  max-height: min(50svh, 380px);
+  margin: 0 auto;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.focus-card-hint { font-size: 10.5px; line-height: 1.35; }
+.focus-card-actions .btn { height: 40px; font-size: 12px; }
+.focus-card-platforms { gap: 5px; justify-content: center; }
+.focus-card-platforms > span { flex-basis: 100%; text-align: center; font-size: 9.5px; }
+.plat { height: 26px; padding: 0 8px; gap: 4px; font-size: 10px; }
+@media (max-height: 640px) {
+  .focus-card-shot { max-height: 42svh; }
+  .focus-card .about-head { padding-top: 10px; }
+  .focus-card-actions .btn { height: 36px; }
+}
+
+/* ============ v53 · KASMA HAFİFLETMESİ ============ */
+/* 1. Panel yüzeyleri zaten ~%94 opak; arkadaki animasyonlu dünya görünmüyor
+      ama tarayıcı her karede tam kart alanını yeniden bulanıklaştırıyordu.
+      Bulanık yarıçapı 10px'ten 7px'e indi: görüntü aynı, kare başına iş az.
+      !important YOK: mobilde bilerek kapatılan bulanıklığı geri açmasın. */
+.timer-card, .settings-panel, .about-card, .update-card, .intro-card,
+.account-card, .contact-card, .privacy-card, .focus-card-card, .note-panel,
+.focus-invite-panel {
+  -webkit-backdrop-filter: blur(7px) saturate(142%);
+  backdrop-filter: blur(7px) saturate(142%);
+}
+/* 2. Otomatik hafif mod: kedi sahnesindeki onlarca drop-shadow filtresi ağır
+      cihazlarda her karede yeniden rasterlaşıyordu. Bu modda süs filtreleri
+      kapanır; animasyonlar (nefes, kuyruk, kulak) aynen oynamaya devam eder. */
+html[data-perf="low"] .cat-wrap *,
+html[data-perf="low"] .cat-stage *,
+html[data-perf="low"] .hw-tree,
+html[data-perf="low"] .brand-mark::after,
+html[data-perf="low"] .cycle-dot { filter: none !important; }
+html[data-perf="low"] .focus-card-backdrop,
+html[data-perf="low"] .about-backdrop,
+html[data-perf="low"] .update-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

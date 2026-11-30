@@ -5759,7 +5759,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v52';
+const APP_VERSION = 'v53';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -9018,19 +9018,22 @@ if (document.readyState === 'loading') {
          yavaş tazeleyen ekranı haksız yere "düşük güç" sayardı. */
       const ideal = Math.max(7, gaps[Math.floor(gaps.length * .1)] || 16);
       const p75 = gaps[Math.floor(gaps.length * .75)] || ideal;
-      if (p75 > ideal * 1.9) { slow += 1; fast = 0; }
-      else if (p75 <= ideal * 1.35) { fast += 1; slow = 0; }
+      /* v53: eşik 1.9'dan 1.6'ya indi ve iki ölçüm yeterli. Önceden hafif mod
+         ~12 saniyede devreye giriyordu; kasmadan şikâyet eden cihaz o süreyi
+         boşa yaşıyordu. Şimdi ~5 saniyede rahatlıyor, düzelince geri dönüyor. */
+      if (p75 > ideal * 1.6) { slow += 1; fast = 0; }
+      else if (p75 <= ideal * 1.25) { fast += 1; slow = 0; }
       else { slow = 0; fast = 0; }
       if (slow >= 2 && root.dataset.perf !== 'low') {
         root.dataset.perf = 'low';
         slow = 0;
-      } else if (fast >= 3 && root.dataset.perf === 'low') {
+      } else if (fast >= 4 && root.dataset.perf === 'low') {
         root.dataset.perf = 'auto';
         fast = 0;
       }
-      setTimeout(cycle, 4000);
+      setTimeout(cycle, 2200);
     });
   }
 
-  setTimeout(cycle, 2600);
+  setTimeout(cycle, 1500);
 }());
