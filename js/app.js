@@ -5759,16 +5759,10 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v47';
+const APP_VERSION = 'v48';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
-  const minEl = $('#statMin');
-  const sessionsEl = $('#statSessions');
-  const cyclesEl = $('#statCycles');
-  if (minEl) minEl.textContent = String(min);
-  if (sessionsEl) sessionsEl.textContent = String(S.stats.sessions);
-  if (cyclesEl) cyclesEl.textContent = String(Math.floor(S.stats.sessions / 4));
   const versionEl = $('#appVersion');
   if (versionEl) versionEl.textContent = APP_VERSION;
   const todayChip = $('#todayFocusChip');
@@ -8966,9 +8960,13 @@ if (document.readyState === 'loading') {
     if (document.hidden) { setTimeout(cycle, 3000); return; }
     sample((gaps) => {
       gaps.sort((a, b) => a - b);
-      const median = gaps[Math.floor(gaps.length / 2)] || 16;
-      if (median > 22) { slow += 1; fast = 0; }
-      else if (median < 13) { fast += 1; slow = 0; }
+      /* Ekranın kendi tazeleme aralığı en hızlı kareden tahmin edilir: 60 Hz ~16,7 ms,
+         120 Hz ~8,3 ms, 30 Hz ~33 ms. Eşikler buna göre ölçekleniyor; sabit bir eşik
+         yavaş tazeleyen ekranı haksız yere "düşük güç" sayardı. */
+      const ideal = Math.max(7, gaps[Math.floor(gaps.length * .1)] || 16);
+      const p75 = gaps[Math.floor(gaps.length * .75)] || ideal;
+      if (p75 > ideal * 1.9) { slow += 1; fast = 0; }
+      else if (p75 <= ideal * 1.35) { fast += 1; slow = 0; }
       else { slow = 0; fast = 0; }
       if (slow >= 2 && root.dataset.perf !== 'low') {
         root.dataset.perf = 'low';

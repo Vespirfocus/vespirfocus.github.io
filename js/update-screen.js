@@ -8,6 +8,16 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v48: {
+      tr: [
+        'Baştan sona kontrol: sayaç başlat/duraklat/sıfırla, mola geçişi, odak notu (kalem, yazı, sayfa ekleme, sayfa başına yazı/çizim), odak kartı ve paylaşım, tema/dil/ayar panelleri, güncelleme ekranı ve uygulama daveti çalışıyor.',
+        'Kullanılmayan eski istatistik kodları temizlendi; kare hızı gözcüsü artık ekranın kendi tazeleme hızına uyum sağlıyor, yavaş tazeleyen ekranlar boşuna “düşük güç moduna” düşmüyor.'
+      ],
+      en: [
+        'Checked end to end: start/pause/reset, the break transition, the focus note (pen, typing, adding pages, per-page text and drawing), the focus card and sharing, theme/language/settings panels, the update screen and the install invite all work.',
+        'Old unused stats code was removed, and the frame-health watcher now scales to the display’s own refresh rate so slower panels are no longer flagged as low power by mistake.'
+      ]
+    },
     v47: {
       tr: [
         'Odak kartı Duolingo seri kartı dilinde yenilendi: kalın konturlu krem sticker, dev dakika sayısı, kedi rozeti, konfeti ve bilgi etiketleri.',
