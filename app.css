@@ -4460,7 +4460,7 @@ html[data-mode="dark"] .notify-status.warn b { color: #ffc07a; }
   position: absolute; inset: 0; opacity: 0; transition: opacity .42s var(--soft);
   background: var(--scrim);
   background: color-mix(in srgb, var(--scrim) 88%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(112%); backdrop-filter: blur(16px) saturate(112%);
+  -webkit-backdrop-filter: blur(10px) saturate(112%); backdrop-filter: blur(10px) saturate(112%);
 }
 .about.open .about-backdrop { opacity: 1; }
 .about-card {
@@ -6131,8 +6131,8 @@ html[data-hidden="1"] *::after { animation-play-state: paused !important; }
   padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   background: color-mix(in srgb, var(--glass-3, rgba(30, 16, 32, .82)), transparent 12%);
-  backdrop-filter: blur(26px) saturate(170%);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(10px) saturate(170%);
+  -webkit-backdrop-filter: blur(10px) saturate(170%);
   border: 1px solid color-mix(in srgb, var(--line, rgba(255,255,255,.22)), transparent 35%);
   color: var(--ink, #f2f9ff);
   font-family: var(--font, system-ui, sans-serif);
@@ -6236,7 +6236,7 @@ html[data-mode="light"] #bottomNav .nav-moon { display: none; }
 .update-backdrop {
   position: absolute; inset: 0;
   background: color-mix(in srgb, var(--scrim) 86%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(118%); backdrop-filter: blur(18px) saturate(118%);
+  -webkit-backdrop-filter: blur(10px) saturate(118%); backdrop-filter: blur(10px) saturate(118%);
 }
 .update-card {
   position: relative; width: min(520px, calc(100vw - 24px)); max-height: min(86svh, 720px);
@@ -6289,8 +6289,8 @@ html[data-mode="light"] #bottomNav .nav-moon { display: none; }
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 64%),
     var(--panel);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
   border: 1px solid var(--panel-line);
   box-shadow: 0 -8px 30px -26px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .22);
   color: var(--ink-2);
@@ -6507,8 +6507,8 @@ html.ios-glass #bottomNav {
     0 0 26px -12px color-mix(in srgb, var(--accent) 34%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, .78),
     inset 0 -1px 0 rgba(255, 255, 255, .18);
-  -webkit-backdrop-filter: blur(26px) saturate(190%);
-  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(10px) saturate(190%);
+  backdrop-filter: blur(10px) saturate(190%);
   contain: paint;
 }
 html.ios-glass[data-mode="dark"] #bottomNav {
@@ -6740,8 +6740,8 @@ html.ios-glass .ring-today {
     0 18px 34px -28px rgba(6, 10, 20, .55),
     inset 0 1px 0 rgba(255, 255, 255, .78),
     inset 0 -1px 0 rgba(255, 255, 255, .2);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
   cursor: pointer;
   transition: transform .5s var(--lg-spring), box-shadow .3s ease;
 }
@@ -6873,8 +6873,8 @@ html.ios-glass .settings-foot {
   padding: 9px 18px calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--lg-rim-soft);
   background: color-mix(in srgb, var(--panel) 88%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
   box-shadow: 0 -18px 30px -26px rgba(6, 10, 20, .5);
 }
 html.ios-glass .settings-foot .link-danger {
@@ -7072,7 +7072,7 @@ body.card-open { overflow: hidden; }
 .focus-card-backdrop {
   position: absolute; inset: 0; opacity: 0; transition: opacity .42s var(--soft);
   background: var(--scrim);
-  -webkit-backdrop-filter: blur(16px) saturate(112%); backdrop-filter: blur(16px) saturate(112%);
+  -webkit-backdrop-filter: blur(10px) saturate(112%); backdrop-filter: blur(10px) saturate(112%);
 }
 .focus-card.open .focus-card-backdrop { opacity: 1; }
 .focus-card-card {
@@ -7186,3 +7186,67 @@ body.card-open { overflow: hidden; }
 @supports not (text-box: trim-both cap alphabetic) {
   .time { transform: translateY(.035em); }
 }
+
+
+/* ============================================================
+   AKICILIK (v47) · Arayüz hiç kasmaz
+   Hiçbir animasyon silinmedi. Yalnızca her karede yeniden hesaplanan
+   boyama işleri (cam bulanıklığı, ekstra blur, çakışan katmanlar) azaltıldı;
+   görünmeyen sahnelerin animasyonları duraklatıldı ve yavaş cihazda
+   cam katmanı otomatik olarak kapatılıyor.
+   ============================================================ */
+
+/* 1. Sekme arkada kaldığında hiçbir animasyon çizilmez (CPU + pil). */
+html.page-hidden *,
+html.page-hidden *::before,
+html.page-hidden *::after { animation-play-state: paused !important; }
+
+/* 2. Tam ekran bir panel açıkken arkasındaki sahne görünmediği için kedi,
+      atmosfer ve parıltı animasyonları duraklar; panel kapanınca kaldığı
+      yerden devam eder. Böylece panelin camı her karede yeniden bulanıklaşmaz. */
+body.sheet-open .cat-mount *,
+body.about-open .cat-mount *,
+body.contact-open .cat-mount *,
+body.account-open .cat-mount *,
+body.privacy-open .cat-mount *,
+body.card-open .cat-mount *,
+body.install-invite-open .cat-mount *,
+body.sheet-open #particles *,
+body.about-open #particles *,
+body.contact-open #particles *,
+body.account-open #particles *,
+body.privacy-open #particles *,
+body.card-open #particles *,
+body.install-invite-open #particles * { animation-play-state: paused !important; }
+
+/* 3. Kedinin animasyonlu parçaları kendi katmanında kalsın: her karede
+      komşularını yeniden çizdirmesinler. */
+.cat-wrap,
+.cat-halo,
+.cat-shadow,
+.tail { will-change: transform; backface-visibility: hidden; }
+.cat-wrap .head,
+.cat-wrap .body,
+.cat-wrap .ear,
+.cat-wrap .paw,
+.cat-wrap .face,
+.cat-wrap .whiskers { backface-visibility: hidden; }
+
+/* 4. Gölge zaten yumuşak bir degrade: üstüne blur katmanı gereksiz. */
+.cat-shadow { filter: none !important; }
+
+/* 5. Yavaş cihaz: cam bulanıklıkları kapanır, süs filtreleri kalkar.
+      Animasyonlar aynen oynar; cihaz toparlanınca otomatik geri gelir. */
+html[data-perf="low"] *,
+html[data-perf="low"] *::before,
+html[data-perf="low"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-perf="low"] #bottomNav {
+  background: color-mix(in srgb, var(--bg-1) 94%, transparent) !important;
+}
+html[data-perf="low"] .cat-halo,
+html[data-perf="low"] .cat-shadow,
+html[data-perf="low"] .card-sheen,
+html[data-perf="low"] .preview-shine { filter: none !important; }

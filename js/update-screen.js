@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v47: {
+      tr: [
+        'Odak kartı Duolingo seri kartı dilinde yenilendi: kalın konturlu krem sticker, dev dakika sayısı, kedi rozeti, konfeti ve bilgi etiketleri.',
+        'Kart paylaşımı düzeltildi: platform penceresi tam tıklama anında açılıyor (tarayıcı engelleyemiyor) ve kart artık her basışta yeniden indirilmiyor; panoya kopyalanıyor, yalnızca kopyalanamazsa bir kez indiriliyor.',
+        'Arayüz akıcılığı: cam bulanıklıkları sınırlandı, tam ekran panel açıkken sahne animasyonları duraklıyor, cihaz zorlanırsa ağır boyama katmanları otomatik kapanıyor. Animasyonların hiçbiri kaldırılmadı.'
+      ],
+      en: [
+        'The focus card now speaks Duolingo streak-card: a thick-outlined cream sticker, huge minutes number, cat badge, confetti and info chips.',
+        'Sharing is fixed: the platform window opens inside the tap (the browser cannot block it) and the card is no longer downloaded on every press; it goes to the clipboard and is downloaded once only if copying fails.',
+        'Smoother UI: backdrop blur is capped, the scene pauses while a full-screen panel is open, and heavy paint layers switch off automatically when the device struggles. No animation was removed.'
+      ]
+    },
     v46: {
       tr: [
         'Odak kartı yenilendi: renkli konfetili, eğlenceli bir tasarım; büyük dakika sayısı, kedi, seans etiketi ve güne göre değişen esprili bir satır.',

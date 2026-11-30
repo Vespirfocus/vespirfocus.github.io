@@ -1,5 +1,5 @@
-const CACHE_NAME = 'vespir-offline-v5';
-const V = '?v=46';
+const CACHE_NAME = 'vespir-offline-v6';
+const V = '?v=47';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -73,7 +73,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Dosyalar sürüm etiketli (?v=46) olduğu için önbellekten hızlı sunulur.
+  // Dosyalar sürüm etiketli (?v=47) olduğu için önbellekten hızlı sunulur.
   e.respondWith(
     cache
       .then((c) => c.match(request))

@@ -5759,7 +5759,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v46';
+const APP_VERSION = 'v47';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -8387,7 +8387,7 @@ if (notePanel) {
 /* ============================================================
    OTOMATİK ODAK KARTI
    ============================================================ */
-const cardState = { data: null, dataUrl: '', blob: null, building: null, lastFocus: null };
+const cardState = { data: null, dataUrl: '', blob: null, building: null, lastFocus: null, downloaded: false };
 
 function cardColorAlpha(input, alpha) {
   const color = String(input || '').trim();
@@ -8462,7 +8462,13 @@ function cardCaption() {
     ? S.cat.name + ' and I focused ' + (d.minutes || 0) + ' min today · Vespır'
     : S.cat.name + ' ile bugün ' + (d.minutes || 0) + ' dk odaklandım · Vespır';
 }
-/* Rastgele ama tekrarlanabilir: aynı veri hep aynı kartı üretsin. */
+/* ============================================================
+   ODAK KARTI (v47) · Duolingo seri kartı dilinde: kalın kontur,
+   alt dudağı olan krem sticker, dev sayı, konfeti, rozet.
+   ============================================================ */
+const CARD_CREAM = '#FFF7EC';
+const CARD_DARK = '#2C1B3D';
+
 function cardSeed(seed) {
   let s = Math.abs(Math.round(seed)) % 2147483647;
   if (s <= 0) s += 2147483646;
@@ -8509,6 +8515,32 @@ function cardWrapText(ctx, text, x, y, maxWidth, lineHeight) {
   }
   return rows;
 }
+function cardChunky(ctx, text, x, y, size, fill, stroke, strokeW) {
+  ctx.font = '900 ' + size + 'px ' + CARD_FONT;
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  ctx.miterLimit = 2;
+  ctx.lineWidth = strokeW;
+  ctx.strokeStyle = stroke;
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = fill;
+  ctx.fillText(text, x, y);
+}
+function cardStickerPill(ctx, text, x, y, size, fill, textColor, stroke) {
+  ctx.font = '900 ' + size + 'px ' + CARD_FONT;
+  ctx.textAlign = 'center';
+  const w = ctx.measureText(text).width + size * 2.1;
+  const h = size * 1.95;
+  cardRoundRect(ctx, x - w / 2, y - h / 2, w, h, h / 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = stroke;
+  ctx.stroke();
+  ctx.fillStyle = textColor;
+  ctx.fillText(text, x, y + size * .34);
+  return w;
+}
 function cardMotivation(minutes) {
   const en = noteEn();
   if (minutes >= 120) return en ? 'A real focus marathon. The cat took notes.' : 'Tam bir odak maratonu. Kedi not aldı.';
@@ -8517,6 +8549,7 @@ function cardMotivation(minutes) {
   if (minutes > 0) return en ? 'A small start still counts.' : 'Küçük bir başlangıç da sayılır.';
   return en ? 'Tomorrow is a fresh page.' : 'Yarın yepyeni bir sayfa.';
 }
+
 async function buildFocusCard(data) {
   const W = 1080, H = 1440;
   const canvas = document.createElement('canvas');
@@ -8529,128 +8562,120 @@ async function buildFocusCard(data) {
   const minutes = Math.max(0, Math.round(data && data.minutes ? data.minutes : 0));
   const sessions = Math.max(0, Math.round(data && data.sessions ? data.sessions : 0));
   const cx = W / 2;
-  ctx.textAlign = 'center';
 
-  /* arka plan */
-  const base = ctx.createLinearGradient(0, 0, W, H);
-  base.addColorStop(0, p.bg0);
-  base.addColorStop(.52, p.bg2 || p.bg0);
-  base.addColorStop(1, p.accent2);
-  ctx.fillStyle = base;
+  /* --- arka plan: kalın renk bloğu --- */
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, p.accent3 || '#ffb347');
+  bg.addColorStop(.52, p.accent);
+  bg.addColorStop(1, p.accent2);
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  const softGlow = (x, y, r, color, alpha) => {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, cardColorAlpha(color, alpha));
-    g.addColorStop(1, cardColorAlpha(color, 0));
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  };
-  softGlow(W * .16, H * .06, W * .92, p.accent, .58);
-  softGlow(W * .94, H * .76, W * .82, p.accent3, .46);
-  softGlow(W * .08, H * .96, W * .72, p.accent2, .38);
+  ctx.fillStyle = cardColorAlpha(p.accent2, .55);
+  ctx.beginPath();
+  ctx.arc(W * .93, H * .1, 330, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.14)';
+  ctx.beginPath();
+  ctx.arc(W * .06, H * .94, 430, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.22)';
+  ctx.lineWidth = 26;
+  ctx.beginPath();
+  ctx.arc(W * .88, H * .82, 300, 0, Math.PI * 2);
+  ctx.stroke();
 
-  /* konfeti ve ışıltılar */
-  const rnd = cardSeed(minutes * 97 + sessions * 31 + 7);
-  for (let i = 0; i < 34; i += 1) {
-    const x = rnd() * W;
-    const y = rnd() * H;
-    const size = 3 + rnd() * 9;
-    ctx.globalAlpha = .12 + rnd() * .3;
-    ctx.fillStyle = i % 4 === 0 ? p.accent3 : (i % 4 === 1 ? p.accent : '#ffffff');
-    ctx.beginPath();
-    ctx.arc(x, y, size / 2, 0, Math.PI * 2);
-    ctx.fill();
+  /* --- konfeti --- */
+  const rnd = cardSeed(minutes * 131 + sessions * 37 + 11);
+  for (let i = 0; i < 30; i += 1) {
+    const x = 60 + rnd() * (W - 120);
+    const y = 70 + rnd() * (H - 140);
+    const kind = i % 3;
+    if (kind === 0) {
+      ctx.globalAlpha = .55 + rnd() * .45;
+      cardSparkle(ctx, x, y, 10 + rnd() * 20, i % 2 ? 'rgba(255,255,255,.9)' : cardColorAlpha(CARD_DARK, .55));
+    } else {
+      ctx.globalAlpha = .4 + rnd() * .5;
+      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.85)' : cardColorAlpha(CARD_DARK, .45);
+      ctx.beginPath();
+      ctx.arc(x, y, 4 + rnd() * 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.globalAlpha = 1;
-  [[104, 206, 30], [978, 262, 20], [148, 1132, 22], [944, 1196, 32], [cx, 74, 16], [76, 664, 14], [1004, 722, 18]]
-    .forEach(([x, y, r], i) => cardSparkle(ctx, x, y, r, cardColorAlpha(i % 2 ? p.accent3 : '#ffffff', .6)));
 
-  /* cam panel */
-  cardRoundRect(ctx, 52, 70, W - 104, H - 140, 84);
-  const panel = ctx.createLinearGradient(52, 70, W - 52, H - 70);
-  panel.addColorStop(0, p.light ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.16)');
-  panel.addColorStop(.55, p.light ? 'rgba(255,255,255,.78)' : 'rgba(255,255,255,.1)');
-  panel.addColorStop(1, p.light ? 'rgba(255,255,255,.66)' : 'rgba(255,255,255,.06)');
-  ctx.fillStyle = panel;
+  /* --- sticker kart: alt dudak + kalın kontur --- */
+  const cardX = 70, cardY = 250, cardW = W - 140, cardH = 980, cardR = 56;
+  cardRoundRect(ctx, cardX, cardY + 18, cardW, cardH, cardR);
+  ctx.fillStyle = cardColorAlpha(CARD_DARK, .9);
   ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = p.light ? 'rgba(255,255,255,.96)' : 'rgba(255,255,255,.3)';
+  cardRoundRect(ctx, cardX, cardY, cardW, cardH, cardR);
+  ctx.fillStyle = CARD_CREAM;
+  ctx.fill();
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = CARD_DARK;
   ctx.stroke();
 
-  /* başlık ve tarih */
-  ctx.font = '800 28px ' + CARD_FONT;
-  ctx.fillStyle = cardColorAlpha(p.accent, .98);
-  ctx.fillText(en ? 'VESPIR · FOCUS CARD' : 'VESPIR · ODAK KARTI', cx, 178);
-  ctx.font = '600 26px ' + CARD_FONT;
-  ctx.fillStyle = cardColorAlpha(p.ink, .58);
-  ctx.fillText(cardDateText(data && data.at), cx, 220);
-
-  /* kedi */
-  const catY = 470, catR = 178;
-  const halo = ctx.createRadialGradient(cx, catY, catR * .22, cx, catY, catR * 1.04);
-  halo.addColorStop(0, cardColorAlpha(p.accent, p.light ? .34 : .46));
-  halo.addColorStop(.7, cardColorAlpha(p.accent2, .17));
-  halo.addColorStop(1, cardColorAlpha(p.accent2, 0));
-  ctx.beginPath();
-  ctx.arc(cx, catY, catR * 1.04, 0, Math.PI * 2);
-  ctx.fillStyle = halo;
-  ctx.fill();
+  /* --- üstte taşan kedi rozeti --- */
+  const catY = cardY, catR = 148;
   ctx.beginPath();
   ctx.arc(cx, catY, catR, 0, Math.PI * 2);
-  ctx.fillStyle = p.light ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.14)';
+  ctx.fillStyle = CARD_CREAM;
   ctx.fill();
-  ctx.save();
-  ctx.setLineDash([12, 16]);
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = cardColorAlpha(p.accent, .75);
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = CARD_DARK;
   ctx.stroke();
-  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(cx, catY, catR - 20, 0, Math.PI * 2);
+  ctx.fillStyle = cardColorAlpha(p.accent, .2);
+  ctx.fill();
   try {
-    const face = await cardSVGImage(brandFaceSVG(), 320);
-    ctx.drawImage(face, cx - 160, catY - 160, 320, 320);
+    const face = await cardSVGImage(brandFaceSVG(), 230);
+    ctx.drawImage(face, cx - 115, catY - 115, 230, 230);
   } catch (e) {}
 
-  ctx.font = '700 54px ' + CARD_FONT;
-  ctx.fillStyle = p.ink;
-  ctx.fillText(S.cat.name, cx, 742);
-
-  /* büyük dakika sayısı */
-  const num = String(minutes);
-  ctx.font = '800 ' + (num.length > 3 ? 164 : 208) + 'px ' + CARD_FONT;
-  const numFill = ctx.createLinearGradient(cx - 280, 780, cx + 280, 980);
-  numFill.addColorStop(0, p.accent3);
-  numFill.addColorStop(.5, p.accent);
-  numFill.addColorStop(1, p.accent2);
-  ctx.fillStyle = numFill;
-  ctx.fillText(num, cx, 958);
-  ctx.font = '700 40px ' + CARD_FONT;
-  ctx.fillStyle = cardColorAlpha(p.ink, .78);
-  ctx.fillText(en ? 'minutes today' : 'dakika', cx, 1010);
-
-  /* seans etiketi */
-  const chipText = en ? sessions + (sessions === 1 ? ' session' : ' sessions') : sessions + ' seans';
-  ctx.font = '700 32px ' + CARD_FONT;
-  const chipW = Math.max(250, ctx.measureText(chipText).width + 96);
-  cardRoundRect(ctx, cx - chipW / 2, 1046, chipW, 70, 35);
-  ctx.fillStyle = cardColorAlpha(p.accent, .18);
+  /* --- döndürülmüş VESPIR sticker'ı --- */
+  ctx.save();
+  ctx.translate(cardX + 132, cardY - 8);
+  ctx.rotate(-.14);
+  ctx.font = '900 34px ' + CARD_FONT;
+  ctx.textAlign = 'center';
+  const tagW = ctx.measureText('VESPIR').width + 62;
+  cardRoundRect(ctx, -tagW / 2, -34, tagW, 68, 24);
+  ctx.fillStyle = CARD_DARK;
   ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = cardColorAlpha(p.accent, .5);
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = CARD_CREAM;
   ctx.stroke();
-  ctx.fillStyle = cardColorAlpha(p.accent, 1);
-  ctx.fillText(chipText, cx, 1093);
+  ctx.fillStyle = CARD_CREAM;
+  ctx.fillText('VESPIR', 0, 12);
+  ctx.restore();
 
-  /* esprili satır */
-  ctx.font = '500 32px ' + CARD_FONT;
-  ctx.fillStyle = cardColorAlpha(p.ink, .82);
-  cardWrapText(ctx, cardMotivation(minutes), cx, 1178, 780, 46);
+  /* --- gün etiketi --- */
+  cardStickerPill(ctx, en ? 'TODAY' : 'BUGÜN', cx, cardY + 168, 32, cardColorAlpha(p.accent, .22), CARD_DARK, CARD_DARK);
 
-  /* patiler ve imza */
-  [-1, 0, 1].forEach((k) => cardPaw(ctx, cx + k * 48, 1262, 13, cardColorAlpha(p.accent, k === 0 ? .85 : .48)));
-  ctx.font = '600 28px ' + CARD_FONT;
-  ctx.fillStyle = cardColorAlpha(p.ink, .55);
-  ctx.fillText(CARD_SIGN, cx, 1322);
+  /* --- dev sayı --- */
+  const num = String(minutes);
+  const numSize = num.length >= 4 ? 176 : (num.length === 3 ? 224 : 300);
+  cardChunky(ctx, num, cx, cardY + 512, numSize, p.accent, CARD_DARK, numSize * .075);
+  cardChunky(ctx, en ? 'minutes' : 'dakika', cx, cardY + 588, 58, CARD_DARK, CARD_CREAM, 0);
+
+  /* --- iki bilgi etiketi --- */
+  const chipText = en ? sessions + (sessions === 1 ? ' session' : ' sessions') : sessions + ' seans';
+  cardStickerPill(ctx, chipText, cx - 168, cardY + 660, 30, CARD_CREAM, CARD_DARK, CARD_DARK);
+  cardStickerPill(ctx, cardDateText(data && data.at), cx + 200, cardY + 660, 26, CARD_CREAM, CARD_DARK, CARD_DARK);
+
+  /* --- esprili satır --- */
+  ctx.font = '800 40px ' + CARD_FONT;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = CARD_DARK;
+  cardWrapText(ctx, cardMotivation(minutes), cx, cardY + 770, 760, 52);
+
+  /* --- patiler ve imza --- */
+  [-1, 0, 1].forEach((k) => cardPaw(ctx, cx + k * 54, cardY + 862, 15, cardColorAlpha(p.accent, k === 0 ? .95 : .55)));
+  ctx.font = '900 30px ' + CARD_FONT;
+  ctx.fillStyle = cardColorAlpha(CARD_DARK, .85);
+  ctx.fillText(CARD_SIGN, cx, cardY + 925);
 
   const dataUrl = canvas.toDataURL('image/png');
   const blob = await new Promise((resolve) => {
@@ -8665,6 +8690,7 @@ function openFocusCard(data) {
   cardState.data = data || {};
   cardState.dataUrl = '';
   cardState.blob = null;
+  cardState.downloaded = false;
   cardState.lastFocus = document.activeElement;
   modal.classList.add('open');
   modal.removeAttribute('inert');
@@ -8734,6 +8760,22 @@ async function copyFocusCardImage() {
     return false;
   }
 }
+function downloadFocusCardOnce() {
+  if (cardState.downloaded) return false;
+  cardState.downloaded = true;
+  return downloadFocusCard();
+}
+async function ensureCardImageForShare() {
+  const copied = await copyFocusCardImage();
+  if (copied) return 'copied';
+  downloadFocusCardOnce();
+  return 'downloaded';
+}
+function shareResultToast(mode) {
+  toast(mode === 'copied'
+    ? 'Kart panoya kopyalandı; paylaşım penceresine yapıştır.'
+    : 'Kart indirildi; paylaşım penceresine ekleyebilirsin.');
+}
 async function shareFocusCard() {
   if (!cardState.dataUrl) { toast('Kart hazırlanıyor…'); return; }
   const file = focusCardFile();
@@ -8745,54 +8787,45 @@ async function shareFocusCard() {
       if (err && err.name === 'AbortError') return;
     }
   }
-  downloadFocusCard();
-  const copied = await copyFocusCardImage();
-  toast(copied
-    ? 'Kart kopyalandı ve indirildi. Hikâyene ya da gönderine yapıştırabilirsin.'
-    : 'Kart indirildi. Hikâyene ya da gönderine ekleyebilirsin.');
+  shareResultToast(await ensureCardImageForShare());
 }
-async function shareFocusCardTo(platform) {
+function shareFocusCardTo(platform) {
   if (!cardState.dataUrl) { toast('Kart hazırlanıyor…'); return; }
   const url = location.origin + location.pathname;
   const text = cardCaption();
   const enc = encodeURIComponent;
   const file = focusCardFile();
 
-  /* Görseli gerçekten paylaşan tek yol: sistem paylaşım sayfası (görsel ekli gider). */
+  /* Telefonda sistem paylaşım sayfası kartın kendisini taşır.
+     Burada await yok: tıklama aktivasyonu taze kalsın, sayfa hemen açılsın. */
   if (canShareCardFile(file)) {
-    try {
-      await navigator.share({ files: [file], text: text + ' ' + url });
-      return;
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
+    const pending = navigator.share({ files: [file], text: text + ' ' + url });
+    if (pending && typeof pending.catch === 'function') {
+      pending.catch((err) => {
+        if (!err || err.name !== 'AbortError') downloadFocusCardOnce();
+      });
     }
-  }
-
-  if (platform === 'instagram') {
-    const copied = await copyFocusCardImage();
-    window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
-    toast(copied
-      ? 'Kart kopyalandı. Instagram’da hikâyene yapıştır.'
-      : 'Kart indirildi. Instagram’da hikâyene ekleyebilirsin.');
     return;
   }
 
-  let target = '';
-  if (platform === 'x') target = 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url);
-  else if (platform === 'whatsapp') target = 'https://wa.me/?text=' + enc(text + ' ' + url);
-  else if (platform === 'telegram') target = 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text);
-  else if (platform === 'facebook') target = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url);
+  const targets = {
+    instagram: 'https://www.instagram.com/',
+    x: 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url),
+    whatsapp: 'https://wa.me/?text=' + enc(text + ' ' + url),
+    telegram: 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text),
+    facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)
+  };
+  const target = targets[platform];
   if (!target) return;
 
-  /* Masaüstünde bu siteler bağlantıyla paylaşır: kart da indirilip kopyalanır ki elle eklensin. */
+  /* Pencere tam tıklama anında açılır: arada bekleyen bir await olmadığı için
+     tarayıcı açılır pencere engelini tetikleyemez. */
   const win = window.open(target, '_blank', 'noopener,noreferrer');
-  downloadFocusCard();
-  copyFocusCardImage().then((copied) => {
-    toast(copied
-      ? 'Kart kopyalandı; paylaşım penceresine yapıştırabilirsin.'
-      : 'Kart indirildi; paylaşım penceresine ekleyebilirsin.');
-  });
-  if (!win) toast('Paylaşım penceresi engellendi; kartı indirdim, elle paylaşabilirsin.');
+
+  /* Kart yalnızca panoya kopyalanamazsa ve kart başına en fazla bir kez indirilir. */
+  ensureCardImageForShare().then(shareResultToast);
+
+  if (!win) toast('Paylaşım penceresi engellendi; kart panoya kopyalandı.');
 }
 
 /* --- bağlama --- */
@@ -8899,3 +8932,54 @@ if (document.readyState === 'loading') {
 } else {
   initFocusNoteAndCard();
 }
+
+/* ============================================================
+   KARE HIZI GÖZCÜSÜ (v47)
+   Cihaz arayüzü akıcı çizemiyorsa (medyan kare > 22 ms) ağır boyama
+   katmanları hafifletilir: cam bulanıklıkları kapanır, süslemelerin
+   filtresi kalkar. Hiçbir animasyon silinmez; hepsi aynen oynamaya
+   devam eder. Cihaz toparlanınca otomatik olarak geri açılır.
+   ============================================================ */
+(function watchFrameHealth() {
+  const root = document.documentElement;
+  if (root.dataset.perf) return;
+  root.dataset.perf = 'auto';
+  let slow = 0;
+  let fast = 0;
+  let alive = true;
+
+  function sample(done) {
+    const gaps = [];
+    let last = 0;
+    const step = (now) => {
+      if (!alive) return;
+      if (last) gaps.push(now - last);
+      last = now;
+      if (gaps.length < 90) requestAnimationFrame(step);
+      else done(gaps);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function cycle() {
+    if (!alive) return;
+    if (document.hidden) { setTimeout(cycle, 3000); return; }
+    sample((gaps) => {
+      gaps.sort((a, b) => a - b);
+      const median = gaps[Math.floor(gaps.length / 2)] || 16;
+      if (median > 22) { slow += 1; fast = 0; }
+      else if (median < 13) { fast += 1; slow = 0; }
+      else { slow = 0; fast = 0; }
+      if (slow >= 2 && root.dataset.perf !== 'low') {
+        root.dataset.perf = 'low';
+        slow = 0;
+      } else if (fast >= 3 && root.dataset.perf === 'low') {
+        root.dataset.perf = 'auto';
+        fast = 0;
+      }
+      setTimeout(cycle, 4000);
+    });
+  }
+
+  setTimeout(cycle, 2600);
+}());
