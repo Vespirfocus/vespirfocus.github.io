@@ -1,8 +1,9 @@
-const CACHE_NAME = 'vespir-offline-v3';
+const CACHE_NAME = 'vespir-offline-v4';
+const V = '?v=45';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './app.css',
+  './app.css' + V,
   './sw.js',
   './manifest.webmanifest',
   './icon-round-192.png',
@@ -10,13 +11,13 @@ const STATIC_ASSETS = [
   './icon-512.png',
   './icon-apple-180.png',
   './icon-maskable-512.png',
-  './js/boot.js',
-  './js/install-prompt.js',
-  './js/bottom-bar.js',
-  './js/in-app-guard.js',
-  './js/update-screen.js',
-  './js/firebase-auth.js',
-  './js/app.js',
+  './js/boot.js' + V,
+  './js/install-prompt.js' + V,
+  './js/bottom-bar.js' + V,
+  './js/in-app-guard.js' + V,
+  './js/update-screen.js' + V,
+  './js/firebase-auth.js' + V,
+  './js/app.js' + V,
 ];
 
 self.addEventListener('install', (e) => {
@@ -50,12 +51,32 @@ self.addEventListener('fetch', (e) => {
   }
 
   const cache = caches.open(CACHE_NAME);
-  const network = fetch(request).then((r) => {
-    if (r.ok) cache.then((c) => c.put(request, r));
+  const put = (r) => {
+    if (r && r.ok) {
+      const copy = r.clone();
+      cache.then((c) => c.put(request, copy));
+    }
     return r;
-  }).catch(() => null);
+  };
 
+  // Sayfa (HTML) her zaman ağdan gelir: yeni sürüm anında görünür, çevrimdışıyken önbellek devreye girer.
+  if (request.mode === 'navigate' || request.destination === 'document') {
+    e.respondWith(
+      fetch(request)
+        .then(put)
+        .catch(() =>
+          cache
+            .then((c) => c.match(request))
+            .then((m) => m || caches.match('./index.html'))
+        )
+    );
+    return;
+  }
+
+  // Dosyalar sürüm etiketli (?v=45) olduğu için önbellekten hızlı sunulur.
   e.respondWith(
-    cache.then((c) => c.match(request)).then((cached) => cached || network)
+    cache
+      .then((c) => c.match(request))
+      .then((cached) => cached || fetch(request).then(put))
   );
 });
