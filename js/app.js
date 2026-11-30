@@ -8669,13 +8669,13 @@ async function buildFocusCard(data) {
   ctx.font = '800 40px ' + CARD_FONT;
   ctx.textAlign = 'center';
   ctx.fillStyle = CARD_DARK;
-  cardWrapText(ctx, cardMotivation(minutes), cx, cardY + 770, 760, 52);
+  cardWrapText(ctx, cardMotivation(minutes), cx, cardY + 752, 760, 50);
 
   /* --- patiler ve imza --- */
-  [-1, 0, 1].forEach((k) => cardPaw(ctx, cx + k * 54, cardY + 862, 15, cardColorAlpha(p.accent, k === 0 ? .95 : .55)));
+  [-1, 0, 1].forEach((k) => cardPaw(ctx, cx + k * 54, cardY + 878, 15, cardColorAlpha(p.accent, k === 0 ? .95 : .55)));
   ctx.font = '900 30px ' + CARD_FONT;
   ctx.fillStyle = cardColorAlpha(CARD_DARK, .85);
-  ctx.fillText(CARD_SIGN, cx, cardY + 925);
+  ctx.fillText(CARD_SIGN, cx, cardY + 934);
 
   const dataUrl = canvas.toDataURL('image/png');
   const blob = await new Promise((resolve) => {
