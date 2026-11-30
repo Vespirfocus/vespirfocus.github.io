@@ -8,6 +8,16 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v54: {
+      tr: [
+        'Sürüm damgası v54: tüm dosya bağlantıları (?v=54) ve çevrimdışı önbellek adı yenilendi, böylece tarayıcıda eski JS/CSS takılı kalmıyor.',
+        'Kodda davranış değişikliği yok: odak kartının tek ekrana sığması, yuvarlak fotoğraf/ikonlar ve kasma hafifletmeleri v53’teki hâliyle aynen duruyor.'
+      ],
+      en: [
+        'Version stamp v54: every asset link (?v=54) and the offline cache name are refreshed, so stale JS/CSS can no longer stick in the browser.',
+        'No behaviour change in the code: the single-screen focus card, the round photos/icons and the stutter relief from v53 stay exactly as they are.'
+      ]
+    },
     v53: {
       tr: [
         'Odak kartı tek ekrana sığdı: önizleme görseli ekran yüksekliğine göre küçülüyor, Paylaş/İndir/Kapat düğmeleri ve Instagram, X, WhatsApp, Telegram, Facebook çipleri altta hep görünür. Kaydırmak gerekmiyor.',
