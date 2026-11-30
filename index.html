@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#050e16" id="metaTheme">
 <meta name="description" content="Vespır: 3B kedili, Liquid Glass tasarımlı bir odak arkadaşı. Kedi uyur, kitap okur, miyavlar; sen odaklanırsın.">
 <title>Vespır - En İyi Dostun</title>
-<link rel="icon" type="image/png" href="./icon-round-192.png?v=43">
+<link rel="icon" type="image/png" href="./icon-round-192.png?v=45">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" id="appleIcon" sizes="180x180" href="./icon-apple-180.png?v=43">
+<link rel="apple-touch-icon" id="appleIcon" sizes="180x180" href="./icon-apple-180.png?v=45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
@@ -371,13 +371,21 @@
   <div class="celebrate-copy"><small id="celebrateEyebrow">odak tamam</small><b id="celebrateTitle">Harikasın!</b><span id="celebrateSub">Vespır seninle gurur duyuyor.</span>      </div>
       </div>
 <div class="note-panel" id="notePanel" aria-hidden="true" inert>
-  <header class="note-head">
+  <header class="note-head" id="noteHead">
     <div class="note-title"><b>Odak notu</b><span class="note-clock" id="noteClock">25:00</span></div>
     <button class="note-close" id="noteClose" type="button" aria-label="Odak notunu kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <div class="note-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.6 21 20H3Z"/><path d="M12 10.2v4.2"/><circle cx="12" cy="17.4" r=".9" fill="currentColor" stroke="none"/></svg><span>Odak bitince bu notlar silinir.</span></div>
   </header>
+  <div class="note-resize-handles">
+    <div class="note-resize-handle note-resize-se" aria-label="Boyutlandır: Sağ Alt"></div>
+    <div class="note-resize-handle note-resize-ne" aria-label="Boyutlandır: Sol Alt"></div>
+    <div class="note-resize-handle note-resize-nw" aria-label="Boyutlandır: Sol Üst"></div>
+    <div class="note-resize-handle note-resize-sw" aria-label="Boyutlandır: Sağ Üst"></div>
+  </div>
   <div class="note-tools" aria-label="Not araçları">
     <button class="note-tool on" type="button" data-tool="pen" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17Z"/><path d="m14 8 2 2"/></svg><span>Kalem</span></button>
+    <button class="note-tool" type="button" id="noteGrow" aria-label="Not panelini büyült"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h4L19 12"/></svg><span>+</span></button>
+    <button class="note-tool" type="button" id="noteShrink" aria-label="Not panelini küçült"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h4L19 12"/></svg><span>-</span></button>
     <button class="note-tool" type="button" data-tool="eraser" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 4 6 6-8 8H6l-2-2Z"/><path d="M10 8l6 6"/><path d="M4 21h16"/></svg><span>Silgi</span></button>
     <button class="note-tool" type="button" data-tool="text" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14"/><path d="M12 6v13"/></svg><span>Yazı</span></button>
     <span class="note-colors" id="noteColors"></span>
@@ -386,8 +394,12 @@
   </div>
   <div class="note-scroll" id="noteScroll"></div>
   <footer class="note-foot">
-    <button class="note-add" type="button" id="noteAddPage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Sayfa ekle</span></button>
-    <span class="note-count" id="noteCount">1 sayfa</span>
+    <div class="note-nav">
+      <button class="note-nav-btn" type="button" id="notePrev" aria-label="Önceki sayfa" disabled><span aria-hidden="true">‹</span> Önceki</button>
+      <span class="note-count" id="noteCount" aria-live="polite">Sayfa 1 / 1</span>
+      <button class="note-nav-btn" type="button" id="noteNext" aria-label="Sonraki sayfa" disabled>Sonraki <span aria-hidden="true">›</span></button>
+    </div>
+    <button class="note-add" type="button" id="noteAddPage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Yeni Sayfa</span></button>
   </footer>
 </div>
 <div class="focus-card" id="focusCard" aria-hidden="true" inert>
@@ -467,7 +479,7 @@
   <div class="settings-backdrop" id="settingsBackdrop" data-close-settings>      </div>
   <div class="settings-panel glass-strong" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <header class="settings-head">
-      <div><span class="eyebrow">Vespır'ı şekillendir</span><h2 id="settingsTitle">Ayarlar</h2><p>Her şey bu cihazda kalır.</p><div class="settings-meta"><span class="app-version" id="appVersion">v44</span></div>      </div>
+      <div><span class="eyebrow">Vespır'ı şekillendir</span><h2 id="settingsTitle">Ayarlar</h2><p>Her şey bu cihazda kalır.</p><div class="settings-meta"><span class="app-version" id="appVersion">v45</span></div>      </div>
       <button class="settings-close" id="settingsClose" type="button" aria-label="Ayarları kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
     <button class="about-cta contact-cta" id="accountBtn" type="button" data-account>

@@ -3,3 +3,6 @@ shots/
 *.log
 .DS_Store
 Thumbs.db
+node_modules/
+.freebuff/
+freebuff.wrangler.jsonc

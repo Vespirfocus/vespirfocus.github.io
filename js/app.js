@@ -5649,12 +5649,13 @@ function finishPhaseNow() {
       sessions: S.stats.sessions,
       at: completedAt
     };
+    // Odak bittikten sonra kartı hemen göster (kutlama öncesine)
+    openFocusCard(cardData);
     playCue('end');
     buzz([90, 60, 140]);
     const notice = completionNotice('focus', doneMin);
     notifyUser(notice.title, notice.body);
     const celebrateNow = () => {
-      setTimeout(() => openFocusCard(cardData), 900);
       showCelebrate('odak tamam',
       pick(S.lang === 'en' ? ['You’re amazing!', 'Magnificent focus!', 'Paws in the air!'] : ['Harikasın!', 'Muhteşem odak!', 'Patiler havada!']),
       S.lang === 'en'
@@ -5671,7 +5672,8 @@ function finishPhaseNow() {
     if (!rewardStarted) {
       celebrateNow();
       showBubble(pick(['miyav! harikaydın.', 'prr… gurur duyuyorum.', 'mola! patilerim uyuştu.']), { duration: 3000 });
-      setTimeout(() => openFocusCard(cardData), 1400);
+      // Kart zaten açıldığı için gecikme gerekmez
+      // setTimeout(() => openFocusCard(cardData), 1400);
       if (S.autoStart) scheduleAutoStart('break', 2200, 'autoStart');
     }
   } else {
@@ -5757,7 +5759,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v44';
+const APP_VERSION = 'v45';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -7943,22 +7945,25 @@ function noteClampNum(v, lo, hi) {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo;
 }
 function noteBlankPage() { return { text: '', strokes: [] }; }
-function noteCountText(n) {
-  if (noteEn()) return n + (n === 1 ? ' page' : ' pages');
-  return n + ' sayfa';
+function noteCountText() {
+  const total = Math.max(1, noteState.pages.length);
+  const at = Math.min(total, noteState.current + 1);
+  return (noteEn() ? 'Page ' : 'Sayfa ') + at + ' / ' + total;
 }
 
 const noteState = {
   open: false,
   pages: [noteBlankPage()],
+  current: 0,
   tool: 'pen',
   color: NOTE_COLORS[0],
   width: NOTE_WIDTHS[1],
-  active: 0,
   drawing: null,
   clock: 0,
   saveT: 0,
-  lastFocus: null
+  anim: 0,
+  lastFocus: null,
+  hinted: false
 };
 
 /* --- kalıcılık: odak bitene kadar sayfalar localStorage'da durur --- */
@@ -7977,13 +7982,21 @@ function noteLoad() {
           : []
       })).filter((s) => s.points.length) : []
     }));
-    if (pages.length) noteState.pages = pages;
+    if (!pages.length) return;
+    noteState.pages = pages;
+    noteState.current = Math.min(pages.length - 1, Math.max(0, Number(raw.current) || 0));
   } catch (e) {}
 }
 function noteSave() {
   clearTimeout(noteState.saveT);
   noteState.saveT = setTimeout(() => {
-    try { localStorage.setItem(NOTE_KEY, JSON.stringify({ pages: noteState.pages, at: Date.now() })); } catch (e) {}
+    try {
+      localStorage.setItem(NOTE_KEY, JSON.stringify({
+        pages: noteState.pages,
+        current: noteState.current,
+        at: Date.now()
+      }));
+    } catch (e) {}
   }, 300);
 }
 
@@ -8024,12 +8037,11 @@ function notePaintPage(canvas, page) {
   });
 }
 function noteRepaintAll() {
-  $$('#noteScroll .note-canvas').forEach((canvas) => {
-    const idx = Number(canvas.closest('.note-page') && canvas.closest('.note-page').dataset.index);
-    notePaintPage(canvas, noteState.pages[idx]);
-  });
+  const canvas = $('#noteScroll .note-page .note-canvas');
+  if (!canvas) return;
+  notePaintPage(canvas, noteState.pages[noteState.current]);
 }
-function noteBindCanvas(canvas, page, index) {
+function noteBindCanvas(canvas, page) {
   const point = (ev) => {
     const r = canvas.getBoundingClientRect();
     return [noteClampNum((ev.clientX - r.left) / r.width, 0, 1), noteClampNum((ev.clientY - r.top) / r.height, 0, 1)];
@@ -8037,7 +8049,6 @@ function noteBindCanvas(canvas, page, index) {
   canvas.addEventListener('pointerdown', (ev) => {
     if (noteState.tool === 'text') return;
     ev.preventDefault();
-    noteState.active = index;
     const stroke = {
       color: noteState.color,
       width: noteState.width,
@@ -8070,86 +8081,112 @@ function noteBindCanvas(canvas, page, index) {
   canvas.addEventListener('lostpointercapture', end);
 }
 
-/* --- panelin DOM'u --- */
+/* --- tek aktif sayfa --- */
+function noteComposePage(page) {
+  const wrap = document.createElement('section');
+  wrap.className = 'note-page';
+
+  const text = document.createElement('textarea');
+  text.className = 'note-text';
+  text.spellcheck = false;
+  text.placeholder = t('Buraya yaz…');
+  text.setAttribute('aria-label', t('Odak notu'));
+  text.value = page.text || '';
+  text.addEventListener('input', () => { page.text = text.value; noteSave(); });
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'note-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  noteBindCanvas(canvas, page);
+
+  wrap.append(text, canvas);
+  return wrap;
+}
 function noteBuild() {
   const scroll = $('#noteScroll');
   if (!scroll) return;
+  if (!noteState.pages.length) noteState.pages = [noteBlankPage()];
+  noteState.current = Math.max(0, Math.min(noteState.current, noteState.pages.length - 1));
   scroll.textContent = '';
-  noteState.pages.forEach((page, index) => {
-    const wrap = document.createElement('section');
-    wrap.className = 'note-page';
-    wrap.dataset.index = String(index);
-
-    const head = document.createElement('div');
-    head.className = 'note-page-head';
-    const label = document.createElement('span');
-    label.textContent = (noteEn() ? 'Page ' : 'Sayfa ') + (index + 1);
-    head.appendChild(label);
-    if (noteState.pages.length > 1) {
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'note-page-del';
-      del.setAttribute('aria-label', t('Sayfayı sil'));
-      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7h12M9 7V5.5h6V7M8 7l.8 13h6.4L16 7"/></svg>';
-      del.addEventListener('click', () => noteDeletePage(index));
-      head.appendChild(del);
-    }
-
-    const paper = document.createElement('div');
-    paper.className = 'note-paper';
-
-    const text = document.createElement('div');
-    text.className = 'note-text';
-    text.contentEditable = 'true';
-    text.spellcheck = false;
-    text.setAttribute('role', 'textbox');
-    text.setAttribute('aria-multiline', 'true');
-    text.setAttribute('aria-label', t('Odak notu') + ' ' + (index + 1));
-    text.dataset.placeholder = t('Buraya yaz…');
-    text.textContent = page.text;
-    text.addEventListener('input', () => { page.text = text.textContent; noteSave(); });
-    text.addEventListener('focus', () => { noteState.active = index; });
-
-    const canvas = document.createElement('canvas');
-    canvas.className = 'note-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    noteBindCanvas(canvas, page, index);
-
-    paper.append(text, canvas);
-    wrap.append(head, paper);
-    scroll.appendChild(wrap);
-  });
+  const el = noteComposePage(noteState.pages[noteState.current]);
+  scroll.appendChild(el);
   requestAnimationFrame(() => {
-    noteRepaintAll();
+    notePaintPage(el.querySelector('.note-canvas'), noteState.pages[noteState.current]);
     noteTickClock();
   });
+  noteCountUpdate();
   noteSyncTools();
 }
+/* sağa-sola yumuşak sayfa çevirme */
+function noteGo(step) {
+  const next = noteState.current + step;
+  if (!step || next < 0 || next >= noteState.pages.length) return;
+  if (noteState.anim) return;
+  const scroll = $('#noteScroll');
+  if (!scroll) return;
 
-function noteDeletePage(index) {
-  if (noteState.pages.length <= 1) return;
-  noteState.pages.splice(index, 1);
-  noteBuild();
-  noteSave();
+  const out = scroll.querySelector('.note-page');
+  const page = noteState.pages[next];
+  const fresh = noteComposePage(page);
+  scroll.appendChild(fresh);
+
+  const width = scroll.clientWidth || 320;
+  const shift = Math.max(110, Math.min(width * .9, 420));
+  const turn = step * 9;
+  const dur = 380;
+  const ease = 'cubic-bezier(.22,.8,.32,1)';
+  try {
+    if (out && typeof out.animate === 'function') {
+      out.animate(
+        [{ transform: 'translateX(0) rotateY(0deg)', opacity: 1 },
+         { transform: 'translateX(' + (-step * shift) + 'px) rotateY(' + (-turn) + 'deg)', opacity: 0 }],
+        { duration: dur, easing: ease, fill: 'both' }
+      );
+      fresh.animate(
+        [{ transform: 'translateX(' + (step * shift) + 'px) rotateY(' + turn + 'deg)', opacity: 0 },
+         { transform: 'translateX(0) rotateY(0deg)', opacity: 1 }],
+        { duration: dur, easing: ease, fill: 'both' }
+      );
+    }
+  } catch (e) {}
+
+  noteState.current = next;
+  noteState.anim = 1;
   noteCountUpdate();
+  requestAnimationFrame(() => {
+    notePaintPage(fresh.querySelector('.note-canvas'), page);
+    if (noteState.tool === 'text') {
+      const ta = fresh.querySelector('.note-text');
+      if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) {} }
+    }
+  });
+  setTimeout(() => {
+    if (out && out.parentNode) out.remove();
+    noteState.anim = 0;
+  }, dur + 40);
 }
 function noteAddPage() {
   noteState.pages.push(noteBlankPage());
-  noteBuild();
   noteSave();
+  if (noteState.anim) {
+    setTimeout(noteAddPage, 120);
+    return;
+  }
+  noteGo(1);
   noteCountUpdate();
-  const scroll = $('#noteScroll');
-  if (scroll) requestAnimationFrame(() => { scroll.scrollTop = scroll.scrollHeight; });
 }
 function noteCountUpdate() {
   const el = $('#noteCount');
-  if (el) el.textContent = noteCountText(noteState.pages.length);
+  if (el) el.textContent = noteCountText();
+  const prev = $('#notePrev'), next = $('#noteNext');
+  if (prev) prev.disabled = noteState.current <= 0;
+  if (next) next.disabled = noteState.current >= noteState.pages.length - 1;
 }
 function noteUndo() {
-  const page = noteState.pages[noteState.active] || noteState.pages[0];
+  const page = noteState.pages[noteState.current];
   if (!page || !page.strokes.length) return;
   page.strokes.pop();
-  noteBuild();
+  noteRepaintAll();
   noteSave();
 }
 
@@ -8207,7 +8244,6 @@ function openNotePanel() {
   panel.removeAttribute('inert');
   panel.setAttribute('aria-hidden', 'false');
   noteBuild();
-  noteCountUpdate();
   noteFitPanel();
   clearInterval(noteState.clock);
   noteState.clock = setInterval(noteTickClock, 500);
@@ -8215,7 +8251,10 @@ function openNotePanel() {
     noteState.hinted = true;
     toast('Odak bitince bu notlar silinir.');
   }
-  setTimeout(() => { const first = $('.note-text'); if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} } }, 220);
+  setTimeout(() => {
+    const first = $('#noteScroll .note-text');
+    if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+  }, 220);
 }
 function closeNotePanel() {
   const panel = $('#notePanel');
@@ -8231,17 +8270,118 @@ function closeNotePanel() {
     try { noteState.lastFocus.focus({ preventScroll: true }); } catch (e) {}
   }
 }
+/* Odak bitince tüm sayfalar ve çizimler silinir. */
 function clearFocusNotes(opts = {}) {
-  const had = noteState.pages.some((p) => p.text.trim() || p.strokes.length);
+  const had = noteState.pages.some((p) => (p.text && p.text.trim()) || (p.strokes && p.strokes.length));
   noteState.pages = [noteBlankPage()];
+  noteState.current = 0;
   noteState.drawing = null;
-  noteState.active = 0;
   clearTimeout(noteState.saveT);
   try { localStorage.removeItem(NOTE_KEY); } catch (e) {}
   closeNotePanel();
   noteBuild();
-  noteCountUpdate();
   if (had && !opts.silent) toast('Odak notları silindi.');
+}
+
+/* Sayfa gezinmesi */
+$$('#notePrev').forEach((btn) => btn.addEventListener('click', () => noteGo(-1)));
+$$('#noteNext').forEach((btn) => btn.addEventListener('click', () => noteGo(1)));
+
+/* ============================================================
+   NOT PANELI SÜRÜKLE / BOYUTLANDIR
+   ============================================================ */
+const notePanel = $('#notePanel');
+if (notePanel) {
+  const head = $('#noteHead');
+  const closeBtn = $('#noteClose');
+  let drag = null;
+  const savePos = () => {
+    try {
+      const rect = notePanel.getBoundingClientRect();
+      localStorage.setItem('notePanelPosition', JSON.stringify({
+        left: rect.left, top: rect.top, width: notePanel.offsetWidth, height: notePanel.offsetHeight
+      }));
+    } catch (e) {}
+  };
+  const onDragMove = (e) => {
+    if (!drag) return;
+    const rect = notePanel.getBoundingClientRect();
+    const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+    const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+    notePanel.style.right = 'auto';
+    notePanel.style.bottom = 'auto';
+    notePanel.style.left = Math.round(Math.min(maxLeft, Math.max(8, drag.left + (e.clientX - drag.x)))) + 'px';
+    notePanel.style.top = Math.round(Math.min(maxTop, Math.max(8, drag.top + (e.clientY - drag.y)))) + 'px';
+  };
+  const onDragEnd = () => {
+    if (!drag) return;
+    drag = null;
+    notePanel.classList.remove('is-dragging');
+    window.removeEventListener('pointermove', onDragMove);
+    window.removeEventListener('pointerup', onDragEnd);
+    window.removeEventListener('pointercancel', onDragEnd);
+    savePos();
+  };
+  /* Sürükleme tüm üst başlık çubuğunda; kapatma butonu hariç. */
+  if (head) {
+    head.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      if (closeBtn && (e.target === closeBtn || closeBtn.contains(e.target))) return;
+      if (e.target.closest('button:not(.note-close)')) return;
+      const rect = notePanel.getBoundingClientRect();
+      drag = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
+      notePanel.classList.add('is-dragging');
+      window.addEventListener('pointermove', onDragMove);
+      window.addEventListener('pointerup', onDragEnd);
+      window.addEventListener('pointercancel', onDragEnd);
+      e.preventDefault();
+    });
+  }
+
+  const resizeHandles = document.querySelectorAll('.note-resize-handle');
+  resizeHandles.forEach((handle) => {
+    handle.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startWidth = notePanel.offsetWidth;
+      const startHeight = notePanel.offsetHeight;
+      const onResizeMove = (ev) => {
+        const maxW = window.innerWidth - 40;
+        const maxH = window.innerHeight - 40;
+        const newWidth = Math.min(maxW, Math.max(220, startWidth + (ev.clientX - startX)));
+        const newHeight = Math.min(maxH, Math.max(220, startHeight + (ev.clientY - startY)));
+        notePanel.style.width = newWidth + 'px';
+        notePanel.style.height = newHeight + 'px';
+      };
+      const onResizeEnd = () => {
+        document.removeEventListener('mousemove', onResizeMove);
+        document.removeEventListener('mouseup', onResizeEnd);
+        savePos();
+        noteRepaintAll();
+      };
+      document.addEventListener('mousemove', onResizeMove);
+      document.addEventListener('mouseup', onResizeEnd);
+    });
+  });
+
+  const noteGrow = $('#noteGrow');
+  const noteShrink = $('#noteShrink');
+  if (noteGrow && noteShrink) {
+    const step = 50;
+    noteGrow.addEventListener('click', () => {
+      notePanel.style.width = (notePanel.offsetWidth + step) + 'px';
+      notePanel.style.height = (notePanel.offsetHeight + step) + 'px';
+      savePos();
+      noteRepaintAll();
+    });
+    noteShrink.addEventListener('click', () => {
+      notePanel.style.width = Math.max(220, notePanel.offsetWidth - step) + 'px';
+      notePanel.style.height = Math.max(220, notePanel.offsetHeight - step) + 'px';
+      savePos();
+      noteRepaintAll();
+    });
+  }
 }
 
 /* ============================================================
@@ -8487,7 +8627,7 @@ async function shareFocusCard() {
     }
   }
   downloadFocusCard();
-  toast('Kart indirildi. Instagram, WhatsApp ve diğer uygulamalarda hikâyene ekleyebilirsin.');
+  toast('Kart indirildi. Instagram, X, WhatsApp, Telegram ve Facebook üzerinde hikâyene eklenebilir.');
 }
 function shareFocusCardTo(platform) {
   const url = location.origin + location.pathname;
@@ -8503,8 +8643,6 @@ function shareFocusCardTo(platform) {
   else if (platform === 'whatsapp') target = 'https://wa.me/?text=' + enc(text + ' ' + url);
   else if (platform === 'telegram') target = 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text);
   else if (platform === 'facebook') target = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url);
-  else if (platform === 'linkedin') target = 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(url);
-  else if (platform === 'reddit') target = 'https://www.reddit.com/submit?url=' + enc(url) + '&title=' + enc(text);
   if (!target) return;
   window.open(target, '_blank', 'noopener,noreferrer');
 }
@@ -8512,6 +8650,23 @@ function shareFocusCardTo(platform) {
 /* --- bağlama --- */
 function initFocusNoteAndCard() {
   noteLoad();
+
+  // Not panel pozisyonunu localStorage'dan geri yükle
+  try {
+    const saved = localStorage.getItem('notePanelPosition');
+    if (saved) {
+      const pos = JSON.parse(saved);
+      const panel = $('#notePanel');
+      if (panel) {
+        panel.style.left = pos.left + 'px';
+        panel.style.top = pos.top + 'px';
+        panel.style.width = pos.width + 'px';
+        panel.style.height = pos.height + 'px';
+        // position: fixed olmalı, left/top inline stylelerle ayarlanır
+        panel.style.position = 'fixed';
+      }
+    }
+  } catch (e) {}
 
   const colors = $('#noteColors');
   if (colors) {

@@ -18,6 +18,18 @@
         'An automatic focus card at the end of a session: a PNG with the theme colours, your cat’s face, today’s minutes and session count. Share it, download it or close it.'
       ]
     },
+    v45: {
+      tr: [
+        'Odak notu artık gerçek bir defter: ekranda tek sayfa görünür, alt çubuktaki ‹ Önceki ve Sonraki › ile yumuşak sayfa çevirme yapılır; her sayfanın yazısı ve çizimi ayrı saklanır, odak bitince hepsi silinir.',
+        'Not penceresi tüm üst başlık çubuğundan sürüklenir (kapatma düğmesi hariç); sürükleme tutamacı kaldırıldı.',
+        'Sayaçtaki rakamlar tam ortalandı; odak kartı görseli çerçevesiz, kırpılmadan tam oturuyor.'
+      ],
+      en: [
+        'The focus note is now a real notebook: one page at a time, with soft page turns from the ‹ Previous and Next › buttons; every page keeps its own writing and drawing, and all of it is deleted when the focus ends.',
+        'The note window drags from the whole title bar (except the close button); the drag handle is gone.',
+        'The timer digits are now properly centred, and the focus card image sits edge to edge without cropping.'
+      ]
+    },
     v43: {
       tr: [
         'Uygulama simgeleri yeşil Vespır simgesiyle yenilendi: ana ekranda, sekmede ve iPhone simgesinde kenarlarda boşluk ya da kırpılma yok.'
