@@ -1,5 +1,8 @@
-const CACHE_NAME = 'vespir-offline-v10';
-const V = '?v=51';
+/* Vespır çevrimdışı kabuğu.
+   Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v52);
+   sayfa, kendi sürümünden yüksek bir önbellek görürse kendini yeniler. */
+const CACHE_NAME = 'vespir-offline-v52';
+const V = '?v=52';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -11,6 +14,7 @@ const STATIC_ASSETS = [
   './icon-512.png',
   './icon-apple-180.png',
   './icon-maskable-512.png',
+  './assets/vespir-noel.webp',
   './js/boot.js' + V,
   './js/install-prompt.js' + V,
   './js/bottom-bar.js' + V,
@@ -22,7 +26,7 @@ const STATIC_ASSETS = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -40,43 +44,71 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
+/* Sayfadan gelen iki mesaj: beklemeden devral ve açılış HTML'ini tazele. */
+self.addEventListener('message', (e) => {
+  const data = (e && e.data) || {};
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+  if (data.type === 'CACHE_SHELL' && typeof data.url === 'string') {
+    e.waitUntil((async () => {
+      try {
+        const res = await fetch(data.url, { cache: 'reload' });
+        if (res && res.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(data.url, res.clone());
+          await cache.put('./index.html', res.clone());
+        }
+      } catch (err) { /* çevrimdışıyken sessizce geç: elimizdeki kabuk yeter */ }
+    })());
+  }
+});
+
 self.addEventListener('fetch', (e) => {
   const { request } = e;
+  if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
 
-  if (request.method !== 'GET') {
-    e.respondWith(fetch(request));
-    return;
-  }
-
-  const cache = caches.open(CACHE_NAME);
-  const put = (r) => {
-    if (r && r.ok) {
-      const copy = r.clone();
-      cache.then((c) => c.put(request, copy));
-    }
-    return r;
-  };
-
-  // Sayfa (HTML) her zaman ağdan gelir: yeni sürüm anında görünür, çevrimdışıyken önbellek devreye girer.
+  /* HTML her zaman ağdan: yeni sürüm anında görünür. Ağ yoksa önbellekteki
+     kabuk devreye girer; böylece çevrimdışı açılışta boş sayfa görünmez. */
   if (request.mode === 'navigate' || request.destination === 'document') {
-    e.respondWith(
-      fetch(request)
-        .then(put)
-        .catch(() =>
-          cache
-            .then((c) => c.match(request))
-            .then((m) => m || caches.match('./index.html'))
-        )
-    );
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const fresh = await fetch(request);
+        if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
+        return fresh;
+      } catch (err) {
+        const cached = (await cache.match(request))
+          || (await cache.match('./index.html'))
+          || (await cache.match('./'));
+        if (cached) return cached;
+        throw err;
+      }
+    })());
     return;
   }
 
-  // Dosyalar sürüm etiketli (?v=48) olduğu için önbellekten hızlı sunulur.
-  e.respondWith(
-    cache
-      .then((c) => c.match(request))
-      .then((cached) => cached || fetch(request).then(put))
-  );
+  /* Kendi alan adımız dışındaki istekler (Firebase, hava durumu) doğrudan ağa
+     gider: önbelleği şişirmez, çevrimdışıyken zaten kodda sessizce geçilir. */
+  if (url.origin !== self.location.origin) return;
+
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    try {
+      const fresh = await fetch(request);
+      if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
+      return fresh;
+    } catch (err) {
+      /* Sürüm etiketi değişmiş olabilir: sorgu dizesini yok sayıp son çare. */
+      const loose = await cache.match(request, { ignoreSearch: true });
+      if (loose) return loose;
+      throw err;
+    }
+  })());
 });

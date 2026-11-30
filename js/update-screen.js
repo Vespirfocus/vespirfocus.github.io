@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v52: {
+      tr: [
+        'Odak kartı önizlemesi yeniden dikdörtgen: daire kuralı kartı kapsamıyor. Yuvarlaklık yalnızca Hakkında fotoğrafı, hesap simgesi ve iletişim ikonlarında geçerli.',
+        'Çevrimdışı düzeltmesi: açılış sayfası ve Hakkında kartındaki kedi fotoğrafı da önbelleğe alınıyor; internet yokken uygulama eksiksiz açılıyor, kırık görsel çıkmıyor.',
+        'Güncelleme hatası düzeltildi: sürüm ve önbellek karşılaştırması bozuktu hiç eşleşmiyordu; artık yeni sürüm geldiğinde eski önbellekte takılı kalmıyorsun ve sayfa kendini bir kez yeniliyor.'
+      ],
+      en: [
+        'The focus card preview is a rectangle again: the circle rule no longer covers the card. Rounding applies only to the About photo, the account icon and the contact icons.',
+        'Offline fix: the app shell and the cat photo in the About card are cached too, so the app opens completely with no broken images without a connection.',
+        'Update bug fixed: the version and cache comparison was broken and never matched; a new release no longer leaves you stuck on the old cache, and the page refreshes itself once.'
+      ]
+    },
     v51: {
       tr: [
         'Bütün görseller tam daire oldu: Hakkında kartındaki kedi fotoğrafı, hesap simgesi, iletişim ikonları ve odak kartı önizlemesi kenarından taşmadan daireye tam oturuyor.',

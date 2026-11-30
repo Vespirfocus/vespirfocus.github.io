@@ -5759,7 +5759,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v51';
+const APP_VERSION = 'v52';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -6112,14 +6112,14 @@ function setupPWA() {
      kurduğunda (vespir-app-vNN) sayfa bunu görür ve kendiliğinden yeni sürüme
      geçer; kullanıcı iki kez yenilemek zorunda kalmaz. Aynı hedef sürüm için
      yalnızca bir kez yenilenir, böylece yenileme döngüsü oluşmaz. */
-  const runningVersion = Number((/^v(d+)$/.exec(APP_VERSION) || [])[1] || 0);
+  const runningVersion = Number((/^v(\d+)$/.exec(APP_VERSION) || [])[1] || 0);
   const switchToNewerVersion = async () => {
     if (timer.running) return;
     let target = 0;
     try {
       const keys = await caches.keys();
       keys.forEach((key) => {
-        const match = /^vespir-app-v(d+)$/.exec(key);
+        const match = /^vespir-(?:offline|app)-v(\d+)$/.exec(key);
         if (!match) return;
         const num = Number(match[1]);
         if (num > runningVersion && num > target) target = num;
