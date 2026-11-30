@@ -7250,3 +7250,54 @@ html[data-perf="low"] .cat-halo,
 html[data-perf="low"] .cat-shadow,
 html[data-perf="low"] .card-sheen,
 html[data-perf="low"] .preview-shine { filter: none !important; }
+
+/* ============ v51 · BÜTÜN RESİMLER TAM DAİRE ============ */
+/* Tek yerden yönetilir: resim, video ve resim yuvası olan her yüzey tam daire.
+   Görsel dairenin kenarına kadar doludur (cover); çevresinde çerçeve, halka,
+   iç gölge çizgisi veya boşluk kalmaz. */
+img,
+picture img,
+video {
+  border: 0 !important;
+  border-radius: 50% !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  object-fit: cover !important;
+  object-position: 50% 50%;
+  overflow: hidden;
+}
+/* Yuvarlak yuvalar: kenar çizgisi/halka yok, taşan içerik kırpılır. */
+.about-cta-ico,
+.contact-cta-ico,
+.account-avatar {
+  border: 0 !important;
+  border-radius: 50% !important;
+  outline: 0 !important;
+  overflow: hidden;
+}
+/* Hakkında satırındaki kedi fotoğrafı: 1px halka gitti, zemini koyu yeşil kaldı. */
+.about-cta-ico-photo {
+  background: #0d3a24 !important;
+  box-shadow: 0 5px 12px -7px rgba(35, 20, 30, .45) !important;
+}
+/* İletişim ikonu: yalnızca dış gölge, kenarında çizgi yok. */
+.contact-cta-ico {
+  box-shadow: 0 5px 12px -8px var(--shadow) !important;
+}
+/* Hesap simgesi: üst kenardaki 1px iç çizgi kaldırıldı, dış parıltı korundu. */
+.account-avatar {
+  box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--accent) 85%, transparent) !important;
+}
+/* Odak kartı önizlemesi de tam daire: kare kırpılır, paylaşılan PNG değişmez. */
+.focus-card-shot {
+  width: 100%;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  object-fit: cover !important;
+  object-position: 50% 50%;
+}

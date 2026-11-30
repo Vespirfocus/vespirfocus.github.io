@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v51: {
+      tr: [
+        'Bütün görseller tam daire oldu: Hakkında kartındaki kedi fotoğrafı, hesap simgesi, iletişim ikonları ve odak kartı önizlemesi kenarından taşmadan daireye tam oturuyor.',
+        'Görsellerin çevresindeki 1 piksellik çerçeve, iç halka ve gölge çizgileri kaldırıldı; fotoğraf dairenin kenarına kadar dolu görünüyor, köşelerde artık boşluk ya da kırpık kenar yok.',
+        'Odak kartı önizlemesi de daire: kare kırpılıyor (üst/alttan biraz kırpılır), paylaşılan PNG kartı ise aynı kalıyor.'
+      ],
+      en: [
+        'Every image is now a true circle: the cat photo in the About card, the account icon, the contact icons and the focus card preview all sit inside the circle without spilling out.',
+        'The 1px frame, inner ring and shadow lines around images are gone, so each photo fills the circle all the way to the edge with no gaps or clipped corners.',
+        'The focus card preview is circular too: it is cropped square (a little off the top and bottom), while the PNG you share stays exactly the same.'
+      ]
+    },
     v50: {
       tr: [
         'Sürüm damgası v50: tüm dosya bağlantıları (?v=50) ve çevrimdışı önbellek adı yenilendi, böylece tarayıcıda eski JS/CSS takılı kalmıyor.',
