@@ -8,6 +8,16 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v50: {
+      tr: [
+        'Sürüm damgası v50: tüm dosya bağlantıları (?v=50) ve çevrimdışı önbellek adı yenilendi, böylece tarayıcıda eski JS/CSS takılı kalmıyor.',
+        'v49’daki paylaşım düzeltmeleri aynen korunuyor: platform butonları çalışıyor, uygulama cihazda yoksa uyarı veriliyor, WhatsApp’a link yerine odak kartı ve varsayılan davet mesajı gidiyor.'
+      ],
+      en: [
+        'Version stamp v50: every asset link (?v=50) and the offline cache name are refreshed, so stale JS/CSS can no longer stick in the browser.',
+        'The v49 sharing fixes stay exactly as they are: the platform buttons work, you are warned when the app is missing, and WhatsApp gets the focus card plus the default invite message instead of a bare link.'
+      ]
+    },
     v49: {
       tr: [
         'Platform butonları artık gerçekten çalışıyor: kart panoya kopyalanıyor (kopyalanamazsa bir kez indiriliyor), paylaşım penceresi tıklama anında açılıyor, mesaj hazır geliyor.',

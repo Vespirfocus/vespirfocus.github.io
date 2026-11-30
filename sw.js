@@ -1,5 +1,5 @@
-const CACHE_NAME = 'vespir-offline-v8';
-const V = '?v=49';
+const CACHE_NAME = 'vespir-offline-v9';
+const V = '?v=50';
 const STATIC_ASSETS = [
   './',
   './index.html',
