@@ -5842,7 +5842,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v62';
+const APP_VERSION = 'v63';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -6219,6 +6219,61 @@ function setupPWA() {
   };
   setTimeout(switchToNewerVersion, 1200);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) switchToNewerVersion(); });
+  /* v63: Yeni sürüm açık sayfaya kendiliğinden düşer.
+     Sayfa açık kaldığı sürece sw.js'deki sürüm numarası düzenli yoklanır
+     (60 sn'de bir, ayrıca sekmeye dönüşte ve internet gelince). Yayında daha
+     yeni bir sürüm varsa service worker tazelenir ve sayfa kendini yeniler;
+     kullanıcı F5 atmak zorunda kalmaz. Odak sayacı çalışırken yenileme
+     yapılmaz, sayaç durunca bir sonraki yoklamada kendiliğinden uygulanır. */
+  (function autoUpdateWatcher() {
+    const current = Number((/^v(\d+)$/.exec(APP_VERSION) || [])[1] || 0);
+    let checking = false;
+    let reloading = false;
+    async function remoteVersion() {
+      const res = await fetch('./sw.js?ts=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return 0;
+      const match = /CACHE_NAME\s*=\s*['"]vespir-offline-v(\d+)['"]/.exec(await res.text());
+      return match ? Number(match[1]) : 0;
+    }
+    function applyUpdate(target) {
+      if (reloading) return;
+      reloading = true;
+      let applied = 0;
+      try { applied = Number(sessionStorage.getItem('vespir.autoUpdate') || 0); } catch (e) {}
+      /* Aynı sürüme iki kez yenilenip döngüye girmeyi engelle. */
+      if (applied >= target) { reloading = false; return; }
+      try { sessionStorage.setItem('vespir.autoUpdate', String(target)); } catch (e) {}
+      toast('Yeni sürüm hazır, Vespır güncelleniyor…', 1600);
+      try {
+        const reg = navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : null;
+        if (reg) {
+          reg.then((r) => {
+            if (!r) return;
+            const pending = r.update();
+            if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+          }).catch(() => {});
+        }
+      } catch (e) {}
+      setTimeout(() => { try { location.reload(); } catch (e) { reloading = false; } }, 900);
+    }
+    async function tick() {
+      if (reloading || checking || document.visibilityState !== 'visible') return;
+      if (typeof timer !== 'undefined' && timer && timer.running) return;
+      checking = true;
+      try {
+        const target = await remoteVersion();
+        if (target > current) applyUpdate(target);
+      } catch (e) {
+        /* çevrimdışıyken sessizce geç */
+      } finally {
+        checking = false;
+      }
+    }
+    setTimeout(tick, 4000);
+    setInterval(tick, 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
+    window.addEventListener('online', tick);
+  }());
   /* Durum sekmeye dönünce tazelenir: teklif sonradan gelse de kart çalışır. */
   window.addEventListener('focus', updatePwaUI);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updatePwaUI(); });

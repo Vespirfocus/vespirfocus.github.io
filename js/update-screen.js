@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v63: {
+      tr: [
+        'Yeni sürüm yayına girdiği anda açık sayfaya kendiliğinden geliyor: güncelleme için artık F5 atmak veya sayfayı yenilemek gerekmiyor.',
+        'Vespır açıkken sürüm dakikada bir yoklanıyor; yayında daha yeni sürüm varsa sayfa kısa bir bilgi yazısıyla kendini yeniliyor.',
+        'Sekmeye geri dönüldüğünde ve internet bağlantısı geri geldiğinde güncelleme hemen denetleniyor.',
+        'Odak sayacı çalışırken yenileme yapılmıyor; aktif bir odak bölünmüyor, sayaç durunca yeni sürüm kendiliğinden yükleniyor.',
+        'Sürüm damgaları v63 ve çevrimdışı önbellek adı yenilendi; tarayıcı eski dosyaları takılı bırakmıyor.'
+      ],
+      en: [
+        'A new release reaches the open page the moment it is published: no need to press F5 or reload anymore.',
+        'While Vespır is open the version is checked once a minute; if a newer release exists the page refreshes itself with a short notice.',
+        'Returning to the tab or coming back online triggers an immediate check as well.',
+        'No refresh happens while the focus timer is running, so an active session is never interrupted; the new version loads once the timer stops.',
+        'Version stamps are v63 and the offline cache name is refreshed, so the browser no longer keeps stale files.'
+      ]
+    },
     v62: {
       tr: [
         'Vespır açıkken ekran artık kapanmıyor ve kararmıyor: uygulama görünür olduğu sürece ekran uyanık tutuluyor.',
