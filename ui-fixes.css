@@ -382,3 +382,29 @@ html[data-theme="midnight"][data-mode="dark"] .theme-card.active .theme-check {
   background: linear-gradient(140deg, #ff5648, #c90000);
   box-shadow: 0 10px 22px -14px rgba(201, 0, 0, .72);
 }
+
+/* ============================================================
+   13) AÇIK MOD · VURGU YAZILARI
+   Açık temalarda vurgu rengi açık zeminin üstünde kalıyordu:
+   etkin sekme, çip, ırk/kıyafet kartı ve ses seçeneği yazıları
+   neredeyse okunmuyordu (kontrast 1.9–3.4). Açık modda vurgu
+   yazıları koyulaştırılmış türevle çizilir; koyu modda görünüm
+   birebir aynı kalır. Renkler tema değişkenlerinden türetilir.
+   ============================================================ */
+html[data-mode="light"] {
+  --accent-ink: color-mix(in srgb, var(--accent) 52%, #101014);
+}
+html[data-mode="light"] .tab-btn.active,
+html[data-mode="light"] .chip.active,
+html[data-mode="light"] .goal-card .chip.active,
+html[data-mode="light"] .preset.active,
+html[data-mode="light"] .breed-card.active,
+html[data-mode="light"] .outfit-card.active,
+html[data-mode="light"] .sound-option.active,
+html[data-mode="light"] .mini-btn.accent,
+html[data-mode="light"] .contact-go,
+html[data-mode="light"] .contact-copy-btn,
+html[data-mode="light"] .cat-note .today-min,
+html[data-mode="light"] .news-title {
+  color: var(--accent-ink);
+}

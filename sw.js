@@ -1,8 +1,8 @@
 /* Vespır çevrimdışı kabuğu.
-   Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v60);
+   Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v61);
    sayfa, kendi sürümünden yüksek bir önbellek görürse kendini yeniler. */
-const CACHE_NAME = 'vespir-offline-v60';
-const V = '?v=60';
+const CACHE_NAME = 'vespir-offline-v61';
+const V = '?v=61';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -36,9 +36,11 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
+      /* 'vespir-prefs' güncellemeyle silinmez: arka plan mesaj tercihleri
+         (son mesaj zamanı, hava uyarısı işaretleri) kaybolmasın. */
       Promise.all(
         keys
-          .filter((k) => k !== CACHE_NAME)
+          .filter((k) => k !== CACHE_NAME && k !== 'vespir-prefs')
           .map((k) => caches.delete(k))
       )
     )

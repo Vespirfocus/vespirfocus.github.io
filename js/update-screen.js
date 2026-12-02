@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v61: {
+      tr: [
+        'Odak kartı paylaşımındaki hata giderildi: telefonda “Paylaş”a basınca sistem paylaşım sayfası kartın görselini artık gerçekten ekliyor. Önce yalnızca “kart indirildi” diyordu.',
+        'Açık temalarda etkin sekme, çip, ırk ve kıyafet kartı ile ses seçeneği yazıları koyulaştırıldı; açık zemin üstünde okunur kontrasta çıktı.',
+        'Odak başlarken kendiliğinden çıkan “ortam sesi ayarı sorulsun mu?” onay penceresi kaldırıldı; onu açan hiçbir düğme yoktu, boşuna soruyordu.',
+        'Güncelleme sırasında çevrimdışı önbellek temizlenirken mesaj tercihleri korunuyor; yeni sürüme geçince gereksiz bir mesaj gelmiyor.',
+        'Sürüm damgaları v61 ve çevrimdışı önbellek adı yenilendi; tarayıcı eski dosyaları takılı bırakmıyor.'
+      ],
+      en: [
+        'Fixed sharing the focus card: on phones the system share sheet now really attaches the card image; before it only said “card downloaded”.',
+        'In light themes the active tab, chip, breed/outfit card and sound option labels are darker and readable on their light backgrounds.',
+        'Removed the stray “ask about ambient sound?” confirm dialog that appeared when a focus started; no control ever turned it on.',
+        'Updating no longer wipes the message preferences cache, so a new version doesn’t trigger a spurious message.',
+        'Version stamps are v61 and the offline cache name is refreshed, so the browser no longer keeps stale files.'
+      ]
+    },
     v60: {
       tr: [
         'Siyah temada düğme yazıları okunmuyordu: “Paylaş” dâhil vurgu zeminli bütün düğmeler artık zemine göre koyu yazı kullanıyor.',

@@ -5490,17 +5490,7 @@ function persistTimer(intentional = false) {
 }
 function startTimer() {
   /* Ödül sahnesi bitmeden yeni seans başlamaz. */
-  if (rewardActive || resetting || timer.running) return;  /* Her odakta sor: ayar aktifse ve kullanıcı henüz karar vermediyse */
-  if (document.documentElement.dataset.askBroken === "1") {
-    var choice = localStorage.getItem("vespir.askBrokenChoice") || "";
-    if (choice === "") {
-      if (confirm("Odak başladığında ortam sesi ayarı sorulsun mu? Seçeneği hatırlamak için 'Evet' seçebilirsiniz.")) {
-        localStorage.setItem("vespir.askBrokenChoice", "1");
-      } else {
-        localStorage.setItem("vespir.askBrokenChoice", "0");
-      }
-    }
-  }
+  if (rewardActive || resetting || timer.running) return;
   stopAutoStart();
   const scrollY = window.scrollY;
   const before = $('#catStage').dataset.phase !== timer.phase ? flipBegin() : null;
@@ -5852,7 +5842,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v60';
+const APP_VERSION = 'v61';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -8898,7 +8888,10 @@ function downloadFocusCard() {
   a.remove();
   return true;
 }
-async function focusCardFile() {
+/* Dosya kurulumu senkron olmalı: paylaşım çağrıları dönen değeri doğrudan
+   File olarak kullanıyor (async kaldığında Promise gidiyor ve sistem paylaşım
+   sayfası kartın görselini hiç alamıyordu). */
+function focusCardFile() {
   if (!cardState.blob || typeof File !== 'function') return null;
   try {
     return new File([cardState.blob], 'vespir-odak-karti.png', { type: 'image/png' });

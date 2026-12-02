@@ -20,13 +20,6 @@
       try { broken = localStorage.getItem('vespir.brokenScreen') || ''; } catch (eB) {}
       document.documentElement.dataset.brokenScreen = broken === '1' ? '1' : '0';
     } catch (eL) {}
-    /* Odakta ortam sesi sorulma kontrolü: her odakta sorulsun ama seçilmişse
-       ortam sesi kapatılana kadar sorulmasın */
-    try {
-      var askBroken = '';
-      try { askBroken = localStorage.getItem('vespir.askBroken') || ''; } catch (eA) {}
-      document.documentElement.dataset.askBroken = askBroken === '1' ? '1' : '0';
-    } catch (eL) {}
     try {
       var raw = localStorage.getItem('vespir.v1');
       if (!raw) return;
