@@ -8,6 +8,20 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v64: {
+      tr: [
+        'Odak kartının altındaki platform kısayolları (Instagram, X, WhatsApp, Telegram, Facebook) kaldırıldı; kartın altında yalnızca Paylaş, İndir ve Kapat düğmeleri kaldı.',
+        'Paylaş düğmesi telefonda doğrudan sistem paylaşım sayfasını açıyor; kartı istediğin uygulamaya oradan gönderebilirsin.',
+        'Kart alanı kısaldığı için önizleme görseli ve düğmeler küçük ekranlarda daha rahat sığıyor.',
+        'Sürüm damgaları v64 ve çevrimdışı önbellek adı yenilendi; tarayıcı eski dosyaları takılı bırakmıyor.'
+      ],
+      en: [
+        'The platform shortcuts under the focus card (Instagram, X, WhatsApp, Telegram, Facebook) are gone; only Share, Download and Close remain below the card.',
+        'On phones the Share button opens the system share sheet directly, so you can send the card to any app from there.',
+        'With the shorter card, the preview image and buttons fit more comfortably on small screens.',
+        'Version stamps are v64 and the offline cache name is refreshed, so the browser no longer keeps stale files.'
+      ]
+    },
     v63: {
       tr: [
         'Yeni sürüm yayına girdiği anda açık sayfaya kendiliğinden geliyor: güncelleme için artık F5 atmak veya sayfayı yenilemek gerekmiyor.',

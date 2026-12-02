@@ -7104,15 +7104,6 @@ body.card-open { overflow: hidden; }
 .focus-card-actions .btn.primary { border-radius: 999px; }
 .btn.text { height: 44px; border-radius: 999px; padding: 0 14px; font-size: 12.5px; color: var(--ink-2); }
 .btn.text:hover { color: var(--ink); background: var(--glass-3); }
-.focus-card-platforms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.focus-card-platforms > span { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
-.plat {
-  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px;
-  border-radius: 999px; font-size: 10.5px; font-weight: 650; color: var(--ink-2);
-  background: var(--pill-bg); border: 1px solid var(--line); transition: .22s;
-}
-.plat:hover { color: var(--ink); background: var(--glass-3); transform: translateY(-1px); }
-.plat i { width: 6px; height: 6px; border-radius: 50%; background: var(--plat, var(--accent)); }
 @media (max-width: 420px) {
   .focus-card-body { padding: 0 14px 14px; }
   .focus-card-actions .btn { font-size: 11.5px; }
@@ -7321,14 +7312,6 @@ sabit kalır. Kaydırma yalnızca çok kısa ekranlarda son çare olarak kalır.
 }
 .focus-card-hint { font-size: 10.5px; line-height: 1.35; }
 .focus-card-actions .btn { height: 40px; font-size: 12px; }
-.focus-card-platforms { gap: 5px; justify-content: center; }
-.focus-card-platforms > span { flex-basis: 100%; text-align: center; font-size: 9.5px; }
-.plat { height: 26px; padding: 0 8px; gap: 4px; font-size: 10px; }
-@media (max-height: 640px) {
-  .focus-card-shot { max-height: 42svh; }
-  .focus-card .about-head { padding-top: 10px; }
-  .focus-card-actions .btn { height: 36px; }
-}
 
 /* ============ v53 · KASMA HAFİFLETMESİ ============ */
 /* 1. Panel yüzeyleri zaten ~%94 opak; arkadaki animasyonlu dünya görünmüyor
