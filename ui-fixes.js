@@ -1,4 +1,4 @@
-/* Vespır · arayüz düzeltmeleri v59 (app.js'ten sonra yüklenir) */
+/* Vespır · arayüz düzeltmeleri v60 (app.js'ten sonra yüklenir) */
 (function () {
   'use strict';
   var panel = document.getElementById('notePanel');

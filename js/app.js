@@ -134,6 +134,18 @@ const OUTFITS = {
   dress:     { label: 'Fırfırlı Elbise',   kind: 'dress',     a: '#e884a8', b: '#c85c83', t: '#ffe3ef', d: '#ffd0e2', thin: true },
   noelKazak: { label: 'Noel Kazağı',       kind: 'noelKazak', a: '#b93a44', b: '#8d222c', t: '#f6efe4', d: '#f4e9d8' }
 };
+/* Dolap sadeleşti: günlük parçalar ve bayram kıyafetleri kaldı.
+   Noel ve Cadılar Bayramı parçaları hiçbir zaman silinmez. */
+const WARDROBE = ['none', 'shirt', 'sweater', 'hoodie', 'raincoat', 'pajama', 'jersey', 'dress', 'santa', 'noelKazak', 'witch', 'skeleton'];
+/* Cadılar Bayramı ile ilgili her şey 31 Ekim 2027'ye kadar kilitli:
+   tema, kıyafetler ve aksesuarlar açılmaz. */
+const HALLOWEEN_UNLOCK_AT = new Date(2027, 9, 31, 0, 0, 0).getTime();
+const HALLOWEEN_OUTFITS = ['witch', 'skeleton'];
+const HALLOWEEN_ACCESSORIES = ['witchhat', 'pumpkin'];
+const HALLOWEEN_LOCK_TAG = '31 Ekim 2027’de açılır';
+const HALLOWEEN_LOCK_HINT = 'Cadılar Bayramı 31 Ekim 2027’de açılıyor. O zamana kadar kilitli.';
+function halloweenLocked() { return Date.now() < HALLOWEEN_UNLOCK_AT; }
+const LOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
 const OLD_BREED_COLORS = {
   tekir: ['#d99a5b', '#fff4e6', '#8cc65a', '#a8672e', '#4b3a30'],
   sarman: ['#f0a24a', '#fff1dc', '#e8b84a', '#c97728', '#6d4a30'],
@@ -363,6 +375,8 @@ function loadSettings() {
   if (s.cat.gender === 'notr' || !GENDERS[s.cat.gender]) s.cat.gender = 'kiz';
   if (!BREEDS[s.cat.breed]) s.cat.breed = 'tekir';
   if (!OUTFITS[s.cat.outfit]) s.cat.outfit = 'none';
+  /* Dolapta olmayan eski parçalar güvenli görünüme döner. */
+  if (!WARDROBE.includes(s.cat.outfit)) s.cat.outfit = 'none';
   const savedCat = saved.cat || {};
   if (Array.isArray(savedCat.accessories)) {
     s.cat.accessories = Array.from(new Set(savedCat.accessories.filter((k) => k !== 'none' && ACCESSORIES[k])));
@@ -370,6 +384,12 @@ function loadSettings() {
     s.cat.accessories = savedCat.accessory !== 'none' && ACCESSORIES[savedCat.accessory] ? [savedCat.accessory] : [];
   } else if (!Array.isArray(s.cat.accessories)) {
     s.cat.accessories = ['bell'];
+  }
+  /* Cadılar Bayramı 31 Ekim 2027'ye kadar kilitli: kayıtlı bayram seçimleri kapanır. */
+  if (halloweenLocked()) {
+    if (s.theme === 'halloween') s.theme = base.theme;
+    if (HALLOWEEN_OUTFITS.includes(s.cat.outfit)) s.cat.outfit = 'none';
+    if (Array.isArray(s.cat.accessories)) s.cat.accessories = s.cat.accessories.filter((k) => !HALLOWEEN_ACCESSORIES.includes(k));
   }
   delete s.cat.accessory;
   const oldPalette = OLD_BREED_COLORS[s.cat.breed];
@@ -621,6 +641,16 @@ const EN = {
   'Sakura': 'Sakura', 'Gece Mavisi': 'Midnight Blue', 'Orman': 'Forest', 'Gün Batımı': 'Sunset',
   'Lavanta': 'Lavender', 'Okyanus': 'Ocean', 'Şeftali': 'Peach', 'Nane': 'Mint', 'Kakao': 'Cocoa',
   'Galaksi': 'Galaxy', 'Noel': 'Christmas', 'Cadılar Bayramı': 'Halloween',
+  'kilitli': 'locked', '31 Ekim 2027’de açılır': 'Opens 31 Oct 2027',
+  'Cadılar Bayramı 31 Ekim 2027’de açılıyor. O zamana kadar kilitli.': 'Halloween opens on 31 October 2027 and stays locked until then.',
+  'Görünüm': 'Appearance', 'Kimlik': 'Identity', 'Ad, cinsiyet, boyut': 'Name, gender, size',
+  'Cins ve renkler': 'Breed and colors', 'Dolap': 'Wardrobe', 'Tasma, kıyafet, aksesuar': 'Collar, outfit, accessory',
+  'Dil, mod ve tema': 'Language, mode, theme', 'Deneyim': 'Experience',
+  'Kısayollar, titreşim, performans': 'Shortcuts, haptics, performance',
+  'Bugünkü ilerleme': 'Today’s progress', 'Otomatik başlatma ve saatlik zil': 'Auto-start and hourly chime',
+  'Bildirimler ve mesajlar': 'Notifications and messages', 'Hatırlatma izinleri': 'Reminder permissions',
+  'Ortam sesi': 'Ambient sound', 'Yağmur, kafe, ateş · genel ses': 'Rain, café, fire · master volume',
+  'Bildirim sesleri': 'Alert sounds', 'Başlangıç, bitiş ve zil': 'Start, end and chime',
   'tatlı & kalpli': 'sweet & heartfelt', 'sakin & neon': 'calm & neon', 'doğal & yumuşak': 'natural & soft',
   'sıcak & cesur': 'warm & bold', 'rüya gibi & sakin': 'dreamy & calm', 'ferah & derin': 'airy & deep',
   'yumuşak & tatlı': 'soft & sweet', 'taze & huzurlu': 'fresh & peaceful', 'sıcak & kitap kokulu': 'warm & book-scented',
@@ -1218,6 +1248,8 @@ function setRippleColors(ripple, pal) {
   ripple.style.setProperty('--rp-c', pal.c);
 }
 function applyTheme(animate = false, sourceEl = null) {
+  /* Cadılar Bayramı 31 Ekim 2027'ye kadar kilitli: tema hiçbir yoldan açılmaz. */
+  if (halloweenLocked() && S.theme === 'halloween') S.theme = 'midnight';
   /* Renkleri değiştiren çekirdek: tek bir stil hesabında bitsin diye birlikte uygulanır. */
   const runCore = () => {
     const mode = resolveMode();
@@ -5820,7 +5852,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v59';
+const APP_VERSION = 'v60';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -6218,7 +6250,7 @@ function syncAccessories() {
   const list = (S.cat.accessories || []);
   $$('#accessoryGroup [data-accessory]').forEach((b) => {
     const key = b.dataset.accessory;
-    const on = key === 'none' ? list.length === 0 : list.includes(key);
+    const on = key === 'none' ? list.length === 0 : (list.includes(key) && !b.classList.contains('locked'));
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
@@ -6375,12 +6407,23 @@ function buildAccessories() {
   box.innerHTML = '';
   const keys = Object.keys(ACCESSORIES);
   keys.forEach((key) => {
+    const locked = halloweenLocked() && HALLOWEEN_ACCESSORIES.includes(key);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'chip';
+    btn.className = 'chip' + (locked ? ' locked' : '');
     btn.dataset.accessory = key;
     btn.setAttribute('aria-pressed', 'false');
+    if (locked) {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.title = t(HALLOWEEN_LOCK_TAG);
+    }
     btn.textContent = ACCESSORIES[key];
+    if (locked) {
+      const tag = document.createElement('i');
+      tag.className = 'lock-tag';
+      tag.textContent = t('kilitli');
+      btn.appendChild(tag);
+    }
     box.appendChild(btn);
   });
   if (box.dataset.bound) return;
@@ -6389,6 +6432,7 @@ function buildAccessories() {
     const btn = e.target.closest('.chip');
     if (!btn) return;
     const key = btn.dataset.accessory;
+    if (halloweenLocked() && HALLOWEEN_ACCESSORIES.includes(key)) { toast(HALLOWEEN_LOCK_HINT); return; }
     if (key === 'none') {
       S.cat.accessories = [];
     } else {
@@ -6426,14 +6470,19 @@ function buildOutfits() {
   const box = $('#outfitGroup');
   if (!box) return;
   box.innerHTML = '';
-  const keys = Object.keys(OUTFITS);
+  const keys = WARDROBE.filter((key) => OUTFITS[key]);
   keys.forEach((key) => {
     const o = OUTFITS[key];
+    const locked = halloweenLocked() && HALLOWEEN_OUTFITS.includes(key);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'outfit-card';
+    btn.className = 'outfit-card' + (locked ? ' locked' : '');
     btn.dataset.outfit = key;
     btn.setAttribute('aria-pressed', 'false');
+    if (locked) {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.title = t(HALLOWEEN_LOCK_TAG);
+    }
     btn.style.setProperty('--of-a', o.a || '#5b6474');
     btn.style.setProperty('--of-b', o.b || '#3c4350');
     btn.style.setProperty('--of-t', o.t || '#f4f6fa');
@@ -6442,7 +6491,7 @@ function buildOutfits() {
     const thumb = key === 'none'
       ? ''
       : `<span class="outfit" data-kind="${o.kind}" style="--of-a:${o.a || '#5b6474'};--of-b:${o.b || '#3c4350'};--of-t:${o.t || '#f4f6fa'};--of-d:${o.d || '#d7b45e'}"><i class="of-body"></i><i class="of-collar"></i><b class="of-badge"></b><span class="of-extra"></span><span class="of-extra2"></span></span>`;
-    btn.innerHTML = `<span class="outfit-thumb" aria-hidden="true">${thumb}</span><span>${o.label}</span>`;
+    btn.innerHTML = `<span class="outfit-thumb" aria-hidden="true">${thumb}</span><span>${o.label}${locked ? '<i class="lock-tag">' + t('kilitli') + '</i>' : ''}</span>`;
     box.appendChild(btn);
   });
   if (box.dataset.bound) return;
@@ -6451,6 +6500,7 @@ function buildOutfits() {
     const btn = e.target.closest('.outfit-card');
     if (!btn) return;
     const key = btn.dataset.outfit;
+    if (halloweenLocked() && HALLOWEEN_OUTFITS.includes(key)) { toast(HALLOWEEN_LOCK_HINT); return; }
     if (S.cat.outfit === key) return;
     S.cat.outfit = key;
     syncOutfits();
@@ -6474,7 +6524,7 @@ function buildOutfits() {
 }
 function syncOutfits() {
   $$('#outfitGroup [data-outfit]').forEach((b) => {
-    const on = b.dataset.outfit === S.cat.outfit;
+    const on = b.dataset.outfit === S.cat.outfit && !b.classList.contains('locked');
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
@@ -6499,14 +6549,19 @@ function buildThemeGrid() {
   box.innerHTML = '';
   const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>';
   Object.keys(THEMES).forEach((key) => {
-    const t = THEMES[key];
+    const theme = THEMES[key];
+    const locked = halloweenLocked() && key === 'halloween';
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'theme-card';
+    btn.className = 'theme-card' + (locked ? ' locked' : '');
     btn.dataset.themeCard = key;
+    if (locked) {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.title = t(HALLOWEEN_LOCK_TAG);
+    }
     btn.innerHTML = `<span class="theme-swatch" data-preview="${key}"></span>
-      <span class="theme-info"><span><b>${t.label}</b><small>${t.tag}</small></span>
-      <div class="theme-check">${checkIcon}      </div></span>`;
+      <span class="theme-info"><span><b>${theme.label}</b><small>${locked ? t(HALLOWEEN_LOCK_TAG) : theme.tag}</small></span>
+      <div class="theme-check">${locked ? LOCK_ICON : checkIcon}      </div></span>`;
     box.appendChild(btn);
   });
   if (box.dataset.bound) return;
@@ -6515,6 +6570,7 @@ function buildThemeGrid() {
     const card = e.target.closest('.theme-card');
     if (!card) return;
     const key = card.dataset.themeCard;
+    if (halloweenLocked() && key === 'halloween') { toast(HALLOWEEN_LOCK_HINT); return; }
     if (S.theme === key) return;
     S.theme = key;
     applyTheme(true, card);
@@ -6995,7 +7051,7 @@ function toggleScheme() {
 function randomizeCat() {
   const genders = Object.keys(GENDERS);
   const breeds = Object.keys(BREEDS);
-  const accs = Object.keys(ACCESSORIES).filter((k) => k !== 'none');
+  const accs = Object.keys(ACCESSORIES).filter((k) => k !== 'none' && !(halloweenLocked() && HALLOWEEN_ACCESSORIES.includes(k)));
   S.cat.gender = pick(genders);
   const breed = pick(breeds);
   S.cat.breed = breed;
@@ -7006,7 +7062,7 @@ function randomizeCat() {
   S.cat.patch = b.patch;
   S.cat.patch2 = b.patch2;
   S.cat.accessories = accs.sort(() => Math.random() - .5).slice(0, randInt(1, 2));
-  S.cat.outfit = pick(Object.keys(OUTFITS).filter((k) => k !== 'none'));
+  S.cat.outfit = pick(WARDROBE.filter((k) => k !== 'none' && !(halloweenLocked() && HALLOWEEN_OUTFITS.includes(k))));
   S.cat.collar = pick(COLLAR_SWATCHES);
   S.cat.collarOn = Math.random() < .85;
   updateCatVisuals();

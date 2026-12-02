@@ -1,4 +1,4 @@
-/* Vespır · arayüz düzeltmeleri v59 (app.css'ten sonra yüklenir) */
+/* Vespır · arayüz düzeltmeleri v60 (app.css'ten sonra yüklenir) */
 
 /* ============================================================
    1) LIQUID GLASS TAMAMEN KAPALI
@@ -273,3 +273,112 @@ html:not(.ios-glass) #bottomNav {
   color: var(--ink-3);
 }
 #accountRefresh { margin-top: 12px; }
+
+/* ============================================================
+   9) SİYAH TEMA · YAZI OKUNURLUĞU
+   Tema vurgusu açık renk olduğunda (siyah tema) düğme yazıları
+   beyaz kutu üstünde beyaz kalıyordu. Vurgu zeminli yüzeyler artık
+   --on-accent rengini kullanır. iOS cam kuralının ezdiği güncelleme
+   düğmesi burada da düzeltilir.
+   ============================================================ */
+html.ios-glass .update-btn {
+  color: var(--on-accent) !important;
+  text-shadow: none !important;
+}
+html[data-theme="midnight"][data-mode="dark"] .btn.primary,
+html[data-theme="midnight"][data-mode="dark"] .btn.primary span,
+html[data-theme="midnight"][data-mode="dark"] .update-btn,
+html[data-theme="midnight"][data-mode="dark"] .celebrate-ico,
+html[data-theme="midnight"][data-mode="dark"] .theme-card.active .theme-check {
+  color: #0b0b0e !important;
+  text-shadow: none !important;
+}
+
+/* ============================================================
+   10) AYARLAR · KATLANIR GRUPLAR
+   Uzun ayar listeleri başlıklara bölündü; kart açıldığında kısa kalır.
+   ============================================================ */
+.settings-scroll > .pane > .sgroup {
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--glass) 40%, transparent);
+  overflow: hidden;
+}
+.settings-panel .sgroup > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 15px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.settings-panel .sgroup > summary::-webkit-details-marker { display: none; }
+.settings-panel .sgroup > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-right: 1px;
+  border-right: 1.7px solid var(--ink-3);
+  border-bottom: 1.7px solid var(--ink-3);
+  transform: rotate(-45deg);
+  transition: transform .22s var(--ease);
+}
+.settings-panel .sgroup[open] > summary::before { transform: rotate(45deg); }
+.settings-panel .sgroup > summary:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.settings-panel .sgroup > summary small {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink-3);
+  letter-spacing: .01em;
+  text-align: right;
+  line-height: 1.3;
+}
+.settings-panel .sgroup-body { padding: 0 15px 12px; }
+.settings-panel .sgroup-body > .field-label:first-child { margin-top: 2px; }
+.settings-panel .sgroup-body > .pwa-card:last-child { margin-bottom: 2px; }
+
+/* ============================================================
+   11) DOLAP · KİLİTLİ BAYRAM PARÇALARI
+   Cadılar Bayramı teması, kıyafetleri ve aksesuarları 31 Ekim 2027'ye
+   kadar kilitli; parçalar silinmez, yalnızca soluk ve kapalı görünür.
+   ============================================================ */
+.theme-card.locked,
+.outfit-card.locked {
+  opacity: .58;
+}
+.theme-card.locked .theme-swatch,
+.outfit-card.locked .outfit-thumb { filter: grayscale(1); }
+.theme-card.locked .theme-check {
+  opacity: 1;
+  transform: none;
+  color: var(--ink-3);
+  background: var(--pill-bg);
+}
+.theme-card.locked .theme-check svg { width: 10px; height: 10px; }
+.chip.locked { opacity: .55; }
+.lock-tag {
+  margin-left: 4px;
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: .02em;
+  opacity: .8;
+}
+
+/* ============================================================
+   12) İLETİŞİM · YOUTUBE KANALI
+   ============================================================ */
+.contact-youtube { margin-top: 10px; }
+.contact-youtube .contact-ico {
+  background: linear-gradient(140deg, #ff5648, #c90000);
+  box-shadow: 0 10px 22px -14px rgba(201, 0, 0, .72);
+}

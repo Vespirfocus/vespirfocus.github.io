@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v60: {
+      tr: [
+        'Siyah temada düğme yazıları okunmuyordu: “Paylaş” dâhil vurgu zeminli bütün düğmeler artık zemine göre koyu yazı kullanıyor.',
+        'Ayarlar baştan düzenlendi: her sekme birkaç katlanır başlığa bölündü, açılışta yalnızca en çok kullanılanlar görünüyor. Hiçbir özellik kaldırılmadı.',
+        'Kıyafet dolabı sadeleşti: günlük parçalar ve bayram kıyafetleri kaldı; Noel ile Cadılar Bayramı parçalarının hiçbiri silinmedi.',
+        'Cadılar Bayramı teması, kıyafetleri ve aksesuarları 31 Ekim 2027’ye kadar kilitlendi; o gün kendiliğinden açılacak.',
+        'İletişim sayfasına Vespır’ın YouTube kanalı eklendi.'
+      ],
+      en: [
+        'Button labels were unreadable in the black theme: the accent-filled buttons, “Share” included, now use dark ink that fits their background.',
+        'Settings were rebuilt: each tab is split into a few collapsible groups, so only the most used options show at first. No feature was removed.',
+        'The outfit wardrobe is slimmer: everyday pieces and festive outfits stay, and none of the Christmas or Halloween pieces were deleted.',
+        'The Halloween theme, outfits and accessories are locked until 31 October 2027 and will open by themselves on that day.',
+        'Vespır’s YouTube channel was added to the contact page.'
+      ]
+    },
     v59: {
       tr: [
         'Arayüz artık siyah: “Gece Mavisi” teması nötr siyah-beyaz palete çevrildi, ekranda mavi kalan hiçbir yüzey yok.',

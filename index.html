@@ -20,18 +20,18 @@
 <meta name="twitter:description" content="3B kedili bir odak arkadaşı.">
 <meta name="twitter:image" content="https://vespirfocus.github.io/icon-512.png">
 <title>Vespır - En İyi Dostun</title>
-<link rel="icon" type="image/png" href="./icon-round-192.png?v=59">
+<link rel="icon" type="image/png" href="./icon-round-192.png?v=60">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" id="appleIcon" sizes="180x180" href="./icon-apple-180.png?v=59">
+<link rel="apple-touch-icon" id="appleIcon" sizes="180x180" href="./icon-apple-180.png?v=60">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vespır">
-<script src="./js/install-prompt.js?v=59"></script>
-<script src="./js/boot.js?v=59"></script>
-<link rel="stylesheet" href="./app.css?v=59">
-<link rel="stylesheet" href="./ui-fixes.css?v=59">
+<script src="./js/install-prompt.js?v=60"></script>
+<script src="./js/boot.js?v=60"></script>
+<link rel="stylesheet" href="./app.css?v=60">
+<link rel="stylesheet" href="./ui-fixes.css?v=60">
 
 
 </head>
@@ -490,7 +490,7 @@
   <div class="settings-backdrop" id="settingsBackdrop" data-close-settings>      </div>
   <div class="settings-panel glass-strong" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <header class="settings-head">
-      <div><span class="eyebrow">Vespır'ı şekillendir</span><h2 id="settingsTitle">Ayarlar</h2><p>Her şey bu cihazda kalır.</p><div class="settings-meta"><span class="app-version" id="appVersion">v59</span></div>      </div>
+      <div><h2 id="settingsTitle">Ayarlar</h2><div class="settings-meta"><span class="app-version" id="appVersion">v60</span></div>      </div>
       <button class="settings-close" id="settingsClose" type="button" aria-label="Ayarları kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
     <button class="about-cta contact-cta" id="accountBtn" type="button" data-account>
@@ -513,6 +513,9 @@
           <div class="preview-caption"><b id="previewName">Vespır</b><span id="previewMeta">Tekir · Dişi · Zil</span>      </div>
           <div class="preview-actions"><button class="btn ghost surprise" id="randomCatBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Sürpriz görünüm</button>      </div>
               </div>
+        <details class="sgroup" open>
+        <summary><span>Kimlik</span><small>Ad, cinsiyet, boyut</small></summary>
+        <div class="sgroup-body">
         <label class="field-label" for="catNameInput">Adı <small>tasmada da görünür</small></label>
         <input class="input" id="catNameInput" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Vespır">
         <div class="field-label">Cinsiyet      </div>
@@ -523,6 +526,11 @@
           <input id="catScaleRange" type="range" min="80" max="120" step="5" value="100" aria-label="Kedi boyu yüzdesi">
           <output id="catScaleVal" for="catScaleRange">100%</output>
               </div>
+        </div>
+        </details>
+        <details class="sgroup">
+        <summary><span>Görünüm</span><small>Cins ve renkler</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Cinsi      </div>
         <div class="breed-grid" id="breedGroup">      </div>
         <p class="note">Tekir ve Sarman desen, diğerleri ırk. Renkler gerçek tüy ve göz tonlarından.</p>
@@ -532,6 +540,11 @@
         <div class="swatches" id="bellySwatches">      </div>
         <div class="field-label">Göz rengi      </div>
         <div class="swatches" id="eyeSwatches">      </div>
+        </div>
+        </details>
+        <details class="sgroup">
+        <summary><span>Dolap</span><small>Tasma, kıyafet, aksesuar</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Tasma      </div>
         <label class="toggle-row" style="padding-top:0">
           <span><b>Tasma takılı</b><small>İsmini ve zilini taşısın.</small></span>
@@ -544,6 +557,11 @@
         <div class="field-label">Aksesuarlar <small>birden fazla seçebilirsin</small>      </div>
         <div class="chips" id="accessoryGroup">      </div>
         <p class="note">Tema değişse de kıyafet ve aksesuarların korunur.</p>
+        </div>
+        </details>
+        <details class="sgroup">
+        <summary><span>Uygulama</span><small>Ana ekrana ekle</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Uygulama <small>Vespır'ı cebine al</small>      </div>
         <div class="pwa-card">
           <div class="pwa-copy">
@@ -552,8 +570,13 @@
                 </div>
           <button class="mini-btn accent" id="installBtn2" type="button">Ana ekrana ekle</button>
               </div>
+        </div>
+        </details>
       </section>
       <section class="pane" data-pane="look">
+        <details class="sgroup" open>
+        <summary><span>Görünüm</span><small>Dil, mod ve tema</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Dil <small>language</small>      </div>
         <div class="seg lang-seg" id="langGroup" aria-label="Uygulama dili">
           <button type="button" data-lang="tr" class="active" aria-pressed="true"><span>Türkçe</span><small>TR</small></button>
@@ -565,6 +588,11 @@
         <div class="field-label">Temalar <small>her biri ayrı bir dünya</small>      </div>
         <div class="theme-grid" id="themeGrid">      </div>
         <p class="note">Tema değişince dünya yumuşak bir ışıkla yenilenir; kedi renkleri ayrı kalır.</p>
+        </div>
+        </details>
+        <details class="sgroup">
+        <summary><span>Deneyim</span><small>Kısayollar, titreşim, performans</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Kısayollar <small>hızlı kontrol</small>      </div>
         <div class="set-card shortcut-card">
           <div class="shortcut-row sk"><span>Başlat / duraklat</span><kbd>Boşluk</kbd>      </div>
@@ -582,8 +610,13 @@
             <span class="switch"><input type="checkbox" id="perfModeToggle"><i></i></span>
           </label>
               </div>
+        </div>
+        </details>
       </section>
       <section class="pane" data-pane="time">
+        <details class="sgroup" open>
+        <summary><span>Günlük hedef</span><small>Bugünkü ilerleme</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Günlük hedef <small>kendine nazik bir hedef</small>      </div>
         <div class="goal-card">
           <div class="goal-top"><b id="goalNow">0<small>/120 dk</small></b><span id="goalPct">%0<br>tamamlandı</span>      </div>
@@ -612,6 +645,11 @@
                   </div>
                 </div>
               </div>
+        </div>
+        </details>
+        <details class="sgroup">
+        <summary><span>Akış</span><small>Otomatik başlatma ve saatlik zil</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Akış <small>kendi ritmini kur</small>      </div>
         <div class="set-card">
           <label class="toggle-row">
@@ -627,6 +665,11 @@
             <span class="switch"><input type="checkbox" id="hourlyToggle"><i></i></span>
           </label>
               </div>
+        </div>
+        </details>
+        <details class="sgroup">
+        <summary><span>Bildirimler ve mesajlar</span><small>Hatırlatma izinleri</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Bildirimler <small>başka sekmedeyken de haber ver</small>      </div>
         <div class="set-card">
           <label class="toggle-row">
@@ -644,8 +687,13 @@
           </label>
           <div class="notify-status" id="msgStatus">      </div>
               </div>
+        </div>
+        </details>
       </section>
       <section class="pane" data-pane="sound">
+        <details class="sgroup" open>
+        <summary><span>Ortam sesi</span><small>Yağmur, kafe, ateş · genel ses</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Ortam <small>kendi sahneni kur</small></div>
         <div class="mixer-card" id="mixerCard">
           <div class="mixer-head">
@@ -670,6 +718,11 @@
         </div>
                 <div class="field-label">Genel ses <small>cihaz sesinin üzerine eklenir</small></div>
         <div class="range-row"><label for="volRange">Ses düzeyi</label><input id="volRange" type="range" min="0" max="100" step="1" value="70"><output id="volVal">70%</output>      </div>
+        </div>
+        </details>
+        <details class="sgroup">
+        <summary><span>Bildirim sesleri</span><small>Başlangıç, bitiş ve zil</small></summary>
+        <div class="sgroup-body">
         <div class="field-label">Başlangıç sesi      </div>
         <div class="sound-slot">
           <div class="sound-slot-head">
@@ -709,6 +762,8 @@
           <button class="chip" id="chimeBtn" type="button">Saatlik zili dinle</button>
               </div>
         <p class="note" style="margin-top:12px">Sesler cihazında üretilir. Özel sesler en fazla 30 sn, cihazdan çıkmaz.</p>
+        </div>
+        </details>
       </section>
       <section class="pane about-pane" data-pane="about">
         <div class="field-label">Hakkımızda <small>Vespır'ın hikâyesi ve sözleşmeler</small>      </div>
@@ -778,6 +833,11 @@
         <span class="contact-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.1" cy="6.9" r="1.1" fill="currentColor" stroke="none"/></svg></span>
         <span class="contact-meta"><small>Instagram</small><b>@vespir.tr</b></span>
         <span class="contact-go">Sayfaya git <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
+      </a>
+      <a class="contact-instagram contact-youtube" href="https://www.youtube.com/channel/UCgDwWbTuJpe3OgfTmZVni7Q" target="_blank" rel="noopener noreferrer" aria-label="Vespır YouTube kanalını yeni sekmede aç">
+        <span class="contact-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="5.4" width="18.8" height="13.2" rx="4"/><path d="M10.2 9.4 15.2 12l-5 2.6Z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="contact-meta"><small>YouTube</small><b>Vespır kanalı</b></span>
+        <span class="contact-go">Kanala git <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
       </a>
       <div class="contact-mail">
         <span class="contact-mail-copy"><small>E-posta</small><b>vespirfocuslabs@gmail.com</b></span>
@@ -962,15 +1022,16 @@
         <div class="legal-contact">
           <div class="legal-contact-row"><small>E-posta</small><b>vespirfocuslabs@gmail.com</b>      </div>
           <a class="legal-contact-row" href="https://www.instagram.com/vespir.tr/" target="_blank" rel="noopener noreferrer" aria-label="Vespır Instagram sayfasını yeni sekmede aç"><small>Resmi sosyal medya</small><b>@vespir.tr</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></a>
+          <a class="legal-contact-row" href="https://www.youtube.com/channel/UCgDwWbTuJpe3OgfTmZVni7Q" target="_blank" rel="noopener noreferrer" aria-label="Vespır YouTube kanalını yeni sekmede aç"><small>YouTube</small><b>Vespır kanalı</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></a>
               </div>
       </section>
           </div>
   </article>
       </div>
-<script src="./js/app.js?v=59"></script>
-<script src="./ui-fixes.js?v=59"></script>
-<script type="module" src="./js/firebase-auth.js?v=59"></script>
-<script src="./js/in-app-guard.js?v=59"></script>
+<script src="./js/app.js?v=60"></script>
+<script src="./ui-fixes.js?v=60"></script>
+<script type="module" src="./js/firebase-auth.js?v=60"></script>
+<script src="./js/in-app-guard.js?v=60"></script>
 <!-- Liquid Glass alt bar - yalnızca iOS/Apple cihazlarda, resimdeki gibi -->
 <nav id="bottomNav" aria-label="Ana gezinme">
   <button class="item active" id="navOdak" aria-label="Odaklan" type="button">
@@ -987,7 +1048,7 @@
   </button>
 </nav>
 
-<script src="./js/update-screen.js?v=59"></script>
-<script src="./js/bottom-bar.js?v=59"></script>
+<script src="./js/update-screen.js?v=60"></script>
+<script src="./js/bottom-bar.js?v=60"></script>
 </body>
 </html>
