@@ -1,7 +1,9 @@
 (function () {
     try {
-      var isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      document.documentElement.classList.toggle('ios-glass', isAppleTouch);
+      /* Liquid Glass alt bar yalnızca iPhone: iPad ve Mac bu sınıfı almaz,
+         alt bar da bu cihazlarda hiç oluşturulmaz. */
+      var isIPhone = /iPhone|iPod/.test(navigator.userAgent);
+      document.documentElement.classList.toggle('ios-glass', isIPhone);
     } catch (eG) {}
     /* Performans modu: html[data-lowfx="1"] ağır arka plan süslemelerini
        kapatır. Varsayılan kapalıdır, kullanıcı isterse açar. */

@@ -29,6 +29,8 @@ const paneIn = document.getElementById('accountSignIn');
 const paneOut = document.getElementById('accountSigned');
 const emailShow = document.getElementById('accountEmailShow');
 const signOutBtn = document.getElementById('accountSignOut');
+const refreshBtn = document.getElementById('accountRefresh');
+const rememberNote = document.getElementById('accountRememberNote');
 const subtitle = document.querySelector('#accountBtn [data-account-sub]');
 const titleEl = document.getElementById('accountTitle');
 let auth = null;
@@ -41,6 +43,37 @@ const en = () => document.documentElement.dataset.lang === 'en';
    kullaniciya nedenini ve ne yapabilecegini yaziyoruz. */
 const PENDING_REDIRECT_KEY = 'vespir.auth.pending';
 const PENDING_REDIRECT_TTL = 10 * 60 * 1000;
+/* Son hesabı cihazda sakla. iPhone ana ekran uygulamasında Google oturumu
+   Apple tarafından saklanamıyor (WKWebView'de OAuth engelli), bu yüzden
+   uygulama her açılışta “giriş yok” görünüyordu. E-posta yerelde kalır;
+   panel onu “bu cihazda hatırlanıyor” notuyla gösterir. */
+const REMEMBER_KEY = 'vespir.auth.last';
+function saveRemembered(u) {
+  if (!u || !u.email) return;
+  try { localStorage.setItem(REMEMBER_KEY, JSON.stringify({ email: u.email, name: u.displayName || '', at: Date.now() })); } catch (e) {}
+}
+function readRemembered() {
+  try {
+    const r = JSON.parse(localStorage.getItem(REMEMBER_KEY) || 'null');
+    return r && r.email ? r : null;
+  } catch (e) { return null; }
+}
+function clearRemembered() { try { localStorage.removeItem(REMEMBER_KEY); } catch (e) {} }
+/* Kurulu iPhone uygulamasında Google girişi Apple tarafından engellenir:
+   akışı başlatmak kullanıcıyı Safari'ye atıp boşuna oturum kaybettirir. */
+function isIOSStandalone() {
+  try {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+    if (!ios) return false;
+    return window.navigator.standalone === true
+      || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  } catch (e) { return false; }
+}
+function standaloneMsg() {
+  return en()
+    ? 'Apple blocks Google sign-in inside an iPhone home-screen app. Your account stays remembered here; to refresh the Google session, open Vespır in Safari once.'
+    : 'Apple, iPhone ana ekran uygulamasında Google girişini engelliyor. Hesabın burada hatırlanıyor; Google oturumunu yenilemek için Vespır’ı bir kez Safari’de aç.';
+}
 function markPendingRedirect() { try { localStorage.setItem(PENDING_REDIRECT_KEY, String(Date.now())); } catch (e) {} }
 function clearPendingRedirect() { try { localStorage.removeItem(PENDING_REDIRECT_KEY); } catch (e) {} }
 function pendingRedirectAge() {
@@ -110,12 +143,16 @@ function setBusy(on) {
 }
 function paintUser(next) {
   user = next || null;
-  const signed = !!user;
+  if (user) saveRemembered(user);
+  /* Firebase oturumu yoksa son hesap yerelden gösterilir: uygulama kapanıp
+     açıldığında hesap paneli “giriş yap”a dönmez. */
+  const remembered = user ? null : readRemembered();
+  const signed = !!user || !!remembered;
   if (paneIn) paneIn.hidden = signed;
   if (paneOut) paneOut.hidden = !signed;
   if (titleEl) titleEl.textContent = signed ? (en() ? 'Your account' : 'Hesabın') : (en() ? 'Sign in' : 'Giriş');
   if (signed) {
-    const email = user.email || '';
+    const email = (user && user.email) || (remembered && remembered.email) || '';
     if (emailShow) emailShow.textContent = email;
     if (subtitle) subtitle.textContent = (en() ? 'Welcome ' : 'Hoş geldin ') + email;
     setStatus('', '');
@@ -124,7 +161,23 @@ function paintUser(next) {
     if (subtitle) subtitle.textContent = en() ? 'Sign in with Google' : 'Google ile giriş';
     if (emailShow) emailShow.textContent = '';
     setOutStatus('', '');
+    if (isIOSStandalone()) setStatus(standaloneMsg(), '');
+    else setStatus('', '');
   }
+  if (rememberNote) {
+    const onlyRemembered = signed && !user;
+    rememberNote.hidden = !onlyRemembered;
+    if (onlyRemembered) {
+      rememberNote.textContent = isIOSStandalone()
+        ? (en()
+          ? 'Remembered on this device. An iPhone home-screen app cannot keep the Google session, so this is the last account you used.'
+          : 'Bu cihazda hatırlanıyor. iPhone ana ekran uygulaması Google oturumunu saklayamıyor; bu, son kullandığın hesap.')
+        : (en()
+          ? 'Remembered on this device. Sign in again to refresh the Google session.'
+          : 'Bu cihazda hatırlanıyor. Google oturumunu yenilemek için tekrar giriş yap.');
+    }
+  }
+  if (refreshBtn) refreshBtn.hidden = !(signed && !user);
 }
 // Dil değişince hesap metinlerini yeniden çiz
 document.addEventListener('vespir:lang', () => {
@@ -218,6 +271,9 @@ function useRedirectSignIn() {
 if (googleBtn) googleBtn.addEventListener('click', async () => {
   if (busy) return;
   if (isFile) { setStatus(en() ? 'To sign in with Google, open Vespır over HTTPS or localhost. Sign-in doesn’t work from a local HTML file.' : 'Google ile giriş için Vespır’ı HTTPS veya localhost üzerinden aç. Doğrudan HTML dosyasından giriş yapılamaz.', 'err'); return; }
+  /* iPhone ana ekran uygulamasında Google akışı Apple tarafından engellenir:
+     kullanıcıyı Safari'ye atıp oturumu boşuna kaybettirmeyelim. */
+  if (isIOSStandalone()) { setStatus(standaloneMsg(), 'err'); return; }
   setBusy(true);
   googleLabel.textContent = en() ? 'Opening Google…' : 'Google açılıyor…';
   setStatus(en() ? 'Loading sign-in service…' : 'Giriş servisi yükleniyor…', '');
@@ -272,13 +328,25 @@ if (googleBtn) googleBtn.addEventListener('click', async () => {
   }
 });
 if (noteEl && isFile) paintAccountNote();
+/* Açılışta son hesabı hemen göster; Firebase biraz sonra doğrular. */
+paintUser(null);
+/* “Google ile yenile” düğmesi aynı giriş akışını açar. */
+if (refreshBtn && googleBtn) refreshBtn.addEventListener('click', () => googleBtn.click());
 /* Açılışta oturumu geri yükle: F5 / yenileme sonrası giriş görünür kalır. */
 if (!isFile) loadFirebase().catch(() => {});
 if (signOutBtn) signOutBtn.addEventListener('click', async () => {
-  if (busy || !fb || !auth) { setStatus(en() ? 'Sign-in service not loaded.' : 'Giriş servisi yüklenmedi.', 'err'); return; }
+  if (busy) return;
+  if (!fb || !auth) {
+    /* Servis yüklenmemişse de yerelde hatırlanan hesap silinir. */
+    clearRemembered();
+    paintUser(null);
+    setStatus(en() ? 'Signed out on this device.' : 'Bu cihazdan çıkış yapıldı.', 'ok');
+    return;
+  }
   setBusy(true);
   try {
     await fb.signOut(auth);
+    clearRemembered();
     paintUser(null);
     setStatus(en() ? 'Signed out. See you soon!' : 'Çıkış yapıldı. Görüşürüz!', 'ok');
   } catch (err) {

@@ -1,4 +1,4 @@
-/* Vespır · arayüz düzeltmeleri v58 (app.css'ten sonra yüklenir) */
+/* Vespır · arayüz düzeltmeleri v59 (app.css'ten sonra yüklenir) */
 
 /* ============================================================
    1) LIQUID GLASS TAMAMEN KAPALI
@@ -103,12 +103,13 @@ body *:not(#bottomNav)::after,
 
 /* ============================================================
    4) "UYGULAMA OLARAK EKLEYELİM Mİ?" EKRANI
-   Mavi kapak gitti; ekran düz zemin, tek sütun ve kaydırılabilir.
+   Tema rengi ne olursa olsun siyah zemin, tek sütun, taşmayan kart.
+   Düğmeler tek renk: birincil beyaz, ikincil çerçevesiz.
    ============================================================ */
 .focus-invite {
   position: fixed;
   inset: 0;
-  background: var(--bg-0) !important;
+  background: #070708 !important;
   background-image: none !important;
   display: flex;
   flex-direction: column;
@@ -118,8 +119,9 @@ body *:not(#bottomNav)::after,
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(16px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
+  color: #f4f4f6;
 }
 .focus-invite-panel {
   display: flex !important;
@@ -127,40 +129,64 @@ body *:not(#bottomNav)::after,
   align-items: stretch;
   grid-template-columns: none !important;
   width: 100%;
-  max-width: 440px;
-  margin: auto 0;
-  gap: 8px;
+  max-width: 400px;
+  margin: auto;
+  gap: 6px;
+  padding: 16px 16px 14px;
+  box-sizing: border-box;
   transform: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  background: #101013 !important;
+  border: 1px solid rgba(255, 255, 255, .1) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, .9) !important;
 }
 .focus-invite-cat {
   position: relative;
   width: 100%;
-  height: 150px;
+  height: 124px;
   flex: 0 0 auto;
   overflow: hidden;
+  margin: -8px 0 8px;
 }
-.focus-invite-cat-scale { transform: scale(.5) !important; }
-.focus-invite-copy { text-align: center; }
-.focus-invite-copy h2 { font-size: 26px; line-height: 1.2; margin: 6px 0 10px; }
-.focus-invite-copy p { font-size: 13.5px; line-height: 1.6; margin: 0; }
+.focus-invite-cat-scale { transform: scale(.4) !important; }
+.focus-invite-copy { text-align: center; color: #f4f4f6; }
+.focus-invite-copy .eyebrow { color: #b9bac4; }
+.focus-invite-copy h2 { font-size: 23px; line-height: 1.22; margin: 4px 0 8px; letter-spacing: -.02em; }
+.focus-invite-copy p { font-size: 13px; line-height: 1.55; margin: 0; color: #a9aab3; }
 .focus-invite-benefits {
   list-style: none;
   padding: 0;
-  margin: 14px auto;
+  margin: 12px auto;
   max-width: 330px;
   text-align: left;
-  font-size: 12.5px;
+  font-size: 12px;
   gap: 6px;
+  color: #b9bac4;
 }
-.focus-invite-actions { width: 100%; display: flex; flex-direction: column; gap: 10px; }
-.focus-invite-actions .btn { width: 100%; min-height: 48px; }
-.focus-invite-status { min-height: 0 !important; margin: 10px 0 0 !important; font-size: 12px !important; }
+.focus-invite-actions { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.focus-invite-actions .btn { width: 100%; min-height: 46px; border-radius: 14px; }
+.focus-invite-actions .btn.primary {
+  background: #f2f2f5 !important;
+  background-image: none !important;
+  color: #0b0b0e !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  --on-accent: #0b0b0e;
+}
+.focus-invite-actions .btn.text {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #c7c8d0 !important;
+}
+.focus-invite-status { min-height: 0 !important; margin: 8px 0 0 !important; font-size: 11.5px !important; color: #8b8c96 !important; text-align: center; }
 @media (max-height: 700px) {
-  .focus-invite-cat { height: 110px; }
-  .focus-invite-cat-scale { transform: scale(.36) !important; }
-  .focus-invite-copy h2 { font-size: 22px; }
+  .focus-invite-cat { height: 96px; margin-bottom: 4px; }
+  .focus-invite-cat-scale { transform: scale(.32) !important; }
+  .focus-invite-panel { padding: 12px 14px 12px; }
+  .focus-invite-copy h2 { font-size: 20px; }
+  .focus-invite-benefits { margin: 10px auto; font-size: 11.5px; }
 }
 @media (max-height: 560px) {
   .focus-invite-cat { display: none; }
@@ -228,3 +254,22 @@ html:not(.ios-glass) #bottomNav {
   backdrop-filter: none !important;
   background: var(--panel) !important;
 }
+/* Konum izni kartı da cam değil: düz koyu perde. */
+.geo-ask {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ============================================================
+   8) HESAP · BU CİHAZDA HATIRLANAN OTURUM
+   iPhone ana ekran uygulamasında Google oturumu saklanamıyor;
+   son hesap görünür kalır ve açıkça “hatırlanıyor” diye yazılır.
+   ============================================================ */
+.account-remember {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--ink-3);
+}
+#accountRefresh { margin-top: 12px; }

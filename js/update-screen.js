@@ -8,6 +8,20 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v59: {
+      tr: [
+        'Arayüz artık siyah: “Gece Mavisi” teması nötr siyah-beyaz palete çevrildi, ekranda mavi kalan hiçbir yüzey yok.',
+        'Liquid Glass yalnızca iPhone’daki alt barda; iPad, Mac ve bilgisayarda cam efektlerinin tamamı kapalı.',
+        '“Vespır’ı uygulama olarak ekleyelim mi?” ekranı siyah kart olarak yeniden düzenlendi; mavi kapak ve taşan düğmeler gitti.',
+        'Google hesabın artık cihazda hatırlanıyor: uygulamayı kapatıp açtığında hesap paneli son hesabını gösteriyor.'
+      ],
+      en: [
+        'The interface is black now: the “Midnight” theme became a neutral black-and-white palette, so no blue surface is left.',
+        'Liquid Glass is only the bottom bar on iPhone; every glass effect is off on iPad, Mac and desktop.',
+        'The “Add Vespır as an app?” screen was rebuilt as a black card: no blue cover and no overflowing buttons.',
+        'Your Google account is remembered on this device: after closing and reopening the app the account panel still shows your last account.'
+      ]
+    },
     v58: {
       tr: [
         'Cam efekti Apple dışındaki cihazlarda hiçbir yüzeyde açılmıyor; alt bar yalnızca Apple cihazlarda görünüyor.',

@@ -64,7 +64,7 @@ const fmtDuration = (min) => {
 };
 const THEMES = {
   sakura:   { label: 'Sakura',      tag: 'tatlı & kalpli',   particle: 'heart', metaLight: '#fdf3f7', metaDark: '#150c18' },
-  midnight: { label: 'Gece Mavisi', tag: 'sakin & neon',     particle: 'star',  metaLight: '#eef5ff', metaDark: '#040a16' },
+  midnight: { label: 'Siyah',       tag: 'sade & derin',     particle: 'star',  metaLight: '#f7f7f8', metaDark: '#050506' },
   forest:   { label: 'Orman',       tag: 'doğal & yumuşak',  particle: 'leaf',  metaLight: '#f1f7ee', metaDark: '#06110c' },
   sunset:   { label: 'Gün Batımı',  tag: 'sıcak & cesur',    particle: 'dot',   metaLight: '#fff5ec', metaDark: '#130b0a' },
   lavender: { label: 'Lavanta',     tag: 'rüya gibi & sakin', particle: 'star', metaLight: '#f8f4ff', metaDark: '#0c0817' },
@@ -297,9 +297,9 @@ function updateBookIdentity() {
   });
 }
 const DEFAULTS = () => ({
-  v: 5,
-  theme: 'sakura',
-  mode: 'light',
+  v: 6,
+  theme: 'midnight',
+  mode: 'dark',
   lang: 'tr',
   motion: 'high',
   particles: true,
@@ -343,10 +343,11 @@ function loadSettings() {
   s.mixer = Object.assign({}, base.mixer, saved.mixer || {});
   if (!THEMES[s.theme]) s.theme = base.theme;
   if (!['light', 'dark', 'auto'].includes(s.mode)) s.mode = base.mode;
-  /* v5: varsayılan görünüm Sakura teması + aydınlık mod. Noel ve karanlık mod
-     kendiliğinden gelmiyor. Bu kural yalnızca bir kez uygulanır; kullanıcı
-     sonradan temasını/modunu değiştirirse tercihi korunur. */
-  if (!saved.v || Number(saved.v) < 5) {
+  /* v6: varsayılan görünüm siyah tema + karanlık mod. “Gece Mavisi” teması
+     nötr siyah-beyaz palete çevrildi; mavi arayüz isteyen bir ayar kalmadı.
+     Bu kural yalnızca bir kez uygulanır; kullanıcı sonradan temasını/modunu
+     değiştirirse tercihi korunur. */
+  if (!saved.v || Number(saved.v) < 6) {
     s.theme = base.theme;
     s.mode = base.mode;
     /* Performans modu da eski kuraldan kalma açık kayıtla gelmesin. */
@@ -4297,7 +4298,7 @@ function ensureGeoAskStyle() {
   st.id = 'geoAskStyle';
   st.textContent = `
 .geo-ask { position: fixed; inset: 0; z-index: 190; display: grid; place-items: center; padding: 14px; overflow: hidden;
-  background: var(--scrim, rgba(30,12,28,.4)); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); animation: geoFade .28s ease both; }
+  background: var(--scrim, rgba(30,12,28,.4)); -webkit-backdrop-filter: none; backdrop-filter: none; animation: geoFade .28s ease both; }
 .geo-card { width: min(340px, 100%); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow-y: auto; box-sizing: border-box;
   border-radius: 22px; padding: 18px 16px 12px; text-align: center; color: var(--ink);
   background: linear-gradient(160deg, var(--accent-soft), transparent 62%), var(--bg-0, #fff);
@@ -5819,7 +5820,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v58';
+const APP_VERSION = 'v59';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
