@@ -8,6 +8,32 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v58: {
+      tr: [
+        'Cam efekti Apple dışındaki cihazlarda hiçbir yüzeyde açılmıyor; alt bar yalnızca Apple cihazlarda görünüyor.',
+        'Sürüm damgaları v58, çevrimdışı önbellek adı yenilendi; tarayıcı eski dosyaları takılı bırakmıyor.'
+      ],
+      en: [
+        'Glass no longer opens on any surface outside Apple devices, and the bottom bar appears only on Apple.',
+        'Version stamps are v58 and the offline cache name is refreshed, so browsers no longer keep stale files.'
+      ]
+    },
+    v57: {
+      tr: [
+        'Liquid Glass tamamen kalktı: blur ve cam katmanları yalnızca Apple cihazlardaki alt barda kaldı, diğer bütün paneller düz zeminde.',
+        'Odak sıfırlamak artık iki kez onay istiyor; titreşimler daha ritmik, bildirim metinleri her seferinde farklı geliyor.',
+        'Odak notu tek ekrana kare olarak oturuyor, araçlar taşmıyor; not düğmesinin simgesi belge oldu.',
+        'Odak kartı bazen açılmıyordu, düzeltildi. Yatay modda mola, sayaç ve alt bar artık üst üste binmiyor.',
+        'Ayarlar sadeleşti, “Bugün” kartı biraz büyüdü, uygulama daveti ekranındaki mavi kapak gitti.'
+      ],
+      en: [
+        'Liquid Glass is gone: blur and glass layers remain only on the Apple bottom bar; every other surface is flat.',
+        'Resetting a focus now asks twice; the haptics are more rhythmic and each notification reads differently.',
+        'The focus note fits on one screen as a square with tools that no longer overflow, and its button now uses a document icon.',
+        'The focus card sometimes failed to open; fixed. In landscape the break, the timer and the bottom bar no longer overlap.',
+        'Settings are simpler, the Today card is a little bigger, and the blue cover on the install invite is gone.'
+      ]
+    },
     v54: {
       tr: [
         'Sürüm damgası v54: tüm dosya bağlantıları (?v=54) ve çevrimdışı önbellek adı yenilendi, böylece tarayıcıda eski JS/CSS takılı kalmıyor.',

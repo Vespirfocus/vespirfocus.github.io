@@ -1,12 +1,13 @@
 /* Vespır çevrimdışı kabuğu.
-   Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v54);
+   Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v58);
    sayfa, kendi sürümünden yüksek bir önbellek görürse kendini yeniler. */
-const CACHE_NAME = 'vespir-offline-v54';
-const V = '?v=54';
+const CACHE_NAME = 'vespir-offline-v58';
+const V = '?v=58';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './app.css' + V,
+  './ui-fixes.css' + V,
   './sw.js',
   './manifest.webmanifest',
   './icon-round-192.png',
@@ -22,6 +23,7 @@ const STATIC_ASSETS = [
   './js/update-screen.js' + V,
   './js/firebase-auth.js' + V,
   './js/app.js' + V,
+  './ui-fixes.js' + V,
 ];
 
 self.addEventListener('install', (e) => {

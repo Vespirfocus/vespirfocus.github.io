@@ -328,7 +328,7 @@ const DEFAULTS = () => ({
   startSound: 'chime',
   endSound: 'meow',
   welcomed: false,
-  stats: { day: todayKey(), sec: 0, sessions: 0, hourMark: 0 },
+  stats: { day: todayKey(), sec: 0, sessions: 0, hourMark: 0, breaks: 0 },
   streak: { count: 0, last: '' },
   timer: null
 });
@@ -418,7 +418,7 @@ function loadSettings() {
   s.completedSessions = Array.isArray(s.completedSessions)
     ? s.completedSessions.filter((id) => typeof id === 'string' && id.length <= 160).slice(-64) : [];
   if (s.stats.day !== todayKey()) {
-    s.stats = { day: todayKey(), sec: 0, sessions: 0, hourMark: 0 };
+    s.stats = { day: todayKey(), sec: 0, sessions: 0, hourMark: 0, breaks: (s.stats && Number(s.stats.breaks) || 0) };
   }
   if (typeof s.sessionName === 'string') {
     s.sessionName = s.sessionName.trim().slice(0, 28) || 'Derin Odak';
@@ -4135,7 +4135,49 @@ function catAwayNoteLines() {
   return lines;
 }
 /* Odak/mola bitiş bildirimi: tema seçiliyse onun dilini kullanır. */
+/* Aynı bildirim her seferinde aynı cümleyle gelmesin: kısa bir kuyruk eklenir. */
+const NOTICE_TAILS = {
+  tr: {
+    focus: [
+      'Bir yudum su, bir nefes. Patilerim hazır.',
+      'Mola senin; ben burada bekliyorum.',
+      'Gözlerini kapat, üç derin nefes al.',
+      'Kısa bir yürüyüş iyi gelir.',
+      'Omuzlarını gevşet, çeneni aç. Buradayım.'
+    ],
+    break: [
+      'Yeni odak hazır, acele yok.',
+      'Patiler taze; halka seni bekliyor.',
+      'Bir nefes daha, sonra devam.',
+      'Hazır olduğunda başla.',
+      'Kuyruk dik, kulaklar dik. Başlayalım mı?'
+    ]
+  },
+  en: {
+    focus: [
+      'A sip of water, one breath. Paws ready.',
+      'The break is yours; I am right here.',
+      'Close your eyes, take three deep breaths.',
+      'A short walk does wonders.',
+      'Drop your shoulders, unclench your jaw.'
+    ],
+    break: [
+      'A new focus is ready, no rush.',
+      'Fresh paws; the ring is waiting.',
+      'One more breath, then we continue.',
+      'Start whenever you are ready.',
+      'Ears up, tail up. Shall we begin?'
+    ]
+  }
+};
 function completionNotice(kind, doneMin) {
+  const base = completionNoticeCore(kind, doneMin) || { title: 'Vespır', body: '' };
+  const lang = S.lang === 'en' ? 'en' : 'tr';
+  const pool = (NOTICE_TAILS[lang] && NOTICE_TAILS[lang][kind === 'break' ? 'break' : 'focus']) || [];
+  const tail = pool.length ? pool[Math.floor(Math.random() * pool.length)] : '';
+  return { title: base.title, body: base.body ? base.body + ' ' + tail : tail };
+}
+function completionNoticeCore(kind, doneMin) {
   const name = S.cat.name;
   if (S.lang === 'en') {
     if (S.theme === 'noel') {
@@ -5415,7 +5457,17 @@ function persistTimer(intentional = false) {
 }
 function startTimer() {
   /* Ödül sahnesi bitmeden yeni seans başlamaz. */
-  if (rewardActive || resetting || timer.running) return;
+  if (rewardActive || resetting || timer.running) return;  /* Her odakta sor: ayar aktifse ve kullanıcı henüz karar vermediyse */
+  if (document.documentElement.dataset.askBroken === "1") {
+    var choice = localStorage.getItem("vespir.askBrokenChoice") || "";
+    if (choice === "") {
+      if (confirm("Odak başladığında ortam sesi ayarı sorulsun mu? Seçeneği hatırlamak için 'Evet' seçebilirsiniz.")) {
+        localStorage.setItem("vespir.askBrokenChoice", "1");
+      } else {
+        localStorage.setItem("vespir.askBrokenChoice", "0");
+      }
+    }
+  }
   stopAutoStart();
   const scrollY = window.scrollY;
   const before = $('#catStage').dataset.phase !== timer.phase ? flipBegin() : null;
@@ -5490,6 +5542,12 @@ function toggleTimer() {
   else startTimer();
 }
 function resetTimer() {
+  /* Sıfırlama iki aşamalı onay ister: yanlış dokunuşta odak kaybolmasın. */
+  if (timer.running || timer.remaining < timer.total) {
+    const en = S.lang === 'en';
+    if (!confirm(en ? 'Reset this focus session?' : 'Odağı sıfırlamak istiyor musun?')) return;
+    if (!confirm(en ? 'Are you sure? The progress in this session will be cleared.' : 'Emin misin? Bu seansta biriken ilerleme silinecek.')) return;
+  }
   stopAutoStart();
   stopFocusCatch();
   if (rewardActive) stopFocusReward();
@@ -5652,7 +5710,7 @@ function finishPhaseNow() {
     // Odak bittikten sonra kartı hemen göster (kutlama öncesine)
     openFocusCard(cardData);
     playCue('end');
-    buzz([90, 60, 140]);
+    buzz([28, 70, 28, 70, 28, 120, 56]);
     const notice = completionNotice('focus', doneMin);
     notifyUser(notice.title, notice.body);
     const celebrateNow = () => {
@@ -5678,7 +5736,7 @@ function finishPhaseNow() {
     }
   } else {
     playCue('end');
-    buzz([60, 50, 60]);
+    buzz([24, 80, 24]);
     const notice = completionNotice('break', doneMin);
     notifyUser(notice.title, notice.body);
     showCelebrate('mola tamam',
@@ -5686,6 +5744,8 @@ function finishPhaseNow() {
       S.lang === 'en'
         ? `${doneMin}-minute break is over. A new focus is waiting for you.`
         : `${doneMin} dakikalık mola bitti. Yeni odak seni bekliyor.`);
+    S.stats.breaks = Number(S.stats.breaks || 0) + 1;
+    updateStatsUI();
     setPhase('focus', false);
     setCatState('idle');
     showBubble(pick(['miyav! yeni odağa hazırım.', 'prr… taze patiler.', 'hazırım. başlayalım mı?']), { duration: 3000 });
@@ -5759,7 +5819,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v54';
+const APP_VERSION = 'v58';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -5767,6 +5827,8 @@ function updateStatsUI() {
   if (versionEl) versionEl.textContent = APP_VERSION;
   const todayChip = $('#todayFocusChip');
   if (todayChip) todayChip.textContent = (S.lang === 'en' ? 'Today ' : 'Bugün ') + min + (S.lang === 'en' ? ' min focus' : ' dk odak');
+  const breaksEl = $('#goalBreaks');
+  if (breaksEl) breaksEl.textContent = (S.stats.breaks || 0) + (S.lang === 'en' ? ' breaks' : ' mola');
   syncCycleDots();
   updateGoalUI();
 }
@@ -7452,6 +7514,12 @@ function fitStage() {
     const cs = app ? getComputedStyle(app) : null;
     top = (parseFloat(cs ? cs.paddingTop : 0) || 0) + 6;
     bottom = (parseFloat(cs ? cs.paddingBottom : 0) || 0) + 8;
+    /* Apple alt barı içeriği kapatmasın: kart barın üstünde biter. */
+    const nav = document.getElementById('bottomNav');
+    if (nav) {
+      const nr = nav.getBoundingClientRect();
+      if (nr.height > 0 && nr.top > 0) bottom = Math.max(bottom, vh - nr.top + 12);
+    }
   }
   const avail = Math.max(220, vh - top - bottom);
   const scale = Math.max(.4, Math.min(1, avail / Math.max(1, card.offsetHeight)));
@@ -7586,7 +7654,21 @@ async function boot() {
   requestAnimationFrame(fitStage);
   setTimeout(fitStage, 620);
   window.addEventListener('resize', queueFitStage, { passive: true });
-  window.addEventListener('orientationchange', () => setTimeout(fitStage, 220), { passive: true });
+  /* Döndürmede tarayıcı yüksekliği gecikmeli günceller: doğrudan ve üç turda
+     ölçülür. rAF arka planda durabildiği için ilk ölçüm beklenmez. */
+  const resyncStage = () => {
+    fitStage();
+    setTimeout(fitStage, 240);
+    setTimeout(() => { fitStage(); if (noteState.open) noteFitPanel(); }, 560);
+  };
+  window.addEventListener('orientationchange', resyncStage, { passive: true });
+  window.addEventListener('resize', () => {
+    fitStage();
+    if (noteState.open) noteFitPanel();
+    clearTimeout(resyncStage._t);
+    resyncStage._t = setTimeout(fitStage, 220);
+  }, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resyncStage, { passive: true });
   if ('ResizeObserver' in window) {
     try { new ResizeObserver(queueFitStage).observe($('#timerCard')); } catch (e) {}
   }
@@ -8213,21 +8295,35 @@ function noteTickClock() {
 /* Panel, geniş ekranda yana yerleşir; sayacı kısmen örtebileceği dar ekranda
    ise sayaç başlıkta büyük gösterilir ki odak süresi her zaman okunabilsin. */
 function noteFitPanel() {
+  /* Not paneli tek ekrana kare olarak oturur: en ve boy eşit, alt bar ve
+     güvenli alan kadar pay bırakılır. Sürükleme konumu da içeride tutulur. */
   const panel = $('#notePanel');
-  const time = $('#timeDisplay');
   if (!panel) return;
-  panel.style.height = '';
   panel.removeAttribute('data-compact');
-  if (!time || !panel.classList.contains('open')) return;
-  const tr = time.getBoundingClientRect();
-  const pr = panel.getBoundingClientRect();
-  if (!(pr.left < tr.right && pr.right > tr.left)) return;
-  const avail = Math.floor(window.innerHeight - tr.bottom - 14);
-  if (avail >= 300) {
-    panel.style.height = Math.min(avail, Math.round(window.innerHeight * .62)) + 'px';
-    return;
+  if (!panel.classList.contains('open')) return;
+  const vw = window.innerWidth || 360;
+  const vh = window.innerHeight || 640;
+  const nav = document.getElementById('bottomNav');
+  let navSpace = 0;
+  if (nav) {
+    const nr = nav.getBoundingClientRect();
+    if (nr.height > 0 && nr.top > 0 && nr.top < vh) navSpace = Math.max(0, vh - nr.top);
   }
-  panel.dataset.compact = '1';
+  const margin = 10;
+  let side = Math.min(vw - margin * 2, vh - margin * 2 - Math.min(navSpace, 104), 560);
+  side = Math.max(240, Math.floor(side));
+  panel.style.width = side + 'px';
+  panel.style.height = side + 'px';
+  panel.style.right = 'auto';
+  panel.style.bottom = 'auto';
+  let left = parseFloat(panel.style.left);
+  let top = parseFloat(panel.style.top);
+  if (!isFinite(left)) left = Math.round((vw - side) / 2);
+  if (!isFinite(top)) top = Math.round((vh - side) / 2);
+  left = Math.min(Math.max(margin, left), Math.max(margin, vw - side - margin));
+  top = Math.min(Math.max(margin, top), Math.max(margin, vh - side - margin - Math.min(navSpace * .35, 40)));
+  panel.style.left = Math.round(left) + 'px';
+  panel.style.top = Math.round(top) + 'px';
 }
 function openNotePanel() {
   const panel = $('#notePanel');
@@ -8682,16 +8778,25 @@ async function buildFocusCard(data) {
 }
 function openFocusCard(data) {
   const modal = $('#focusCard');
-  if (!modal || typeof brandFaceSVG !== 'function') return;
+  if (!modal) return;
   cardState.data = data || {};
   cardState.dataUrl = '';
   cardState.blob = null;
   cardState.downloaded = false;
   cardState.lastFocus = document.activeElement;
-  modal.classList.add('open');
   modal.removeAttribute('inert');
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('card-open');
+  /* Görünürlük geçişi bazen ilk karede atlanıyordu: sınıf bir kare sonra
+     eklenir ve kısa süre sonra yeniden doğrulanır. Kart her seferinde açılır. */
+  modal.classList.remove('open');
+  const revealCard = () => {
+    if (!modal.isConnected) return;
+    modal.classList.add('open');
+    modal.style.visibility = '';
+  };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(revealCard);
+  setTimeout(revealCard, 60);
   const img = $('#focusCardImg');
   if (img) {
     img.removeAttribute('src');

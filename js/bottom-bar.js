@@ -36,4 +36,19 @@
   });
   /* Dil değişince etiketler sözlükten gelir; burada yalnızca durum tazelenir. */
   document.addEventListener('vespir:lang', () => setActive(nav.querySelector('.item.active') ? nav.querySelector('.item.active').id : 'navOdak'));
+  /* Ayarlar / Hesap panelinden çıkınca alt navigasyonu tekrar Odaklan'a dön. */
+  const syncFromUi = () => {
+    const settings = document.getElementById('settings');
+    const account = document.getElementById('account');
+    if (account && account.classList.contains('open')) setActive('navHesap');
+    else if (settings && settings.classList.contains('open')) setActive('navAyarlar');
+    else setActive('navOdak');
+  };
+  const watchTargets = ['settings', 'account', 'about', 'contact', 'privacy']
+    .map((id) => document.getElementById(id)).filter(Boolean);
+  if (watchTargets.length && 'MutationObserver' in window) {
+    new MutationObserver(syncFromUi)
+      .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+  window.addEventListener('pageshow', syncFromUi);
 })();

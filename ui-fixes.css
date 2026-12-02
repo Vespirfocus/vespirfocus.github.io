@@ -1,0 +1,230 @@
+/* Vespır · arayüz düzeltmeleri v58 (app.css'ten sonra yüklenir) */
+
+/* ============================================================
+   1) LIQUID GLASS TAMAMEN KAPALI
+   Yalnızca Apple cihazlardaki alt bar (#bottomNav) cam kalır.
+   Diğer tüm yüzeyler düz: blur yok, saydam cam katmanı yok.
+   ============================================================ */
+body *:not(#bottomNav),
+body *:not(#bottomNav)::before,
+body *:not(#bottomNav)::after,
+#bottomNav *,
+#bottomNav *::before,
+#bottomNav *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* #bottomNav'ın kendisi bu kuralın dışında: Apple alt barı tek cam yüzey olarak kalır. */
+
+/* Cam yüzeyler artık temanın düz zeminiyle çizilir. */
+.settings-panel,
+.about-card,
+.contact-card,
+.account-card,
+.privacy-card,
+.update-card,
+.intro-card,
+.focus-card-card,
+.focus-invite-panel,
+.note-panel,
+.celebrate,
+.toast {
+  background-image: none !important;
+  background-color: var(--bg-1) !important;
+  box-shadow: 0 22px 60px -40px var(--shadow) !important;
+}
+/* Panel arkalıkları: blur yerine tek düz perde. */
+.focus-card-backdrop,
+.about-backdrop,
+.update-backdrop,
+.focus-card-backdrop,
+.sheet-backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ============================================================
+   2) ODAK NOTU · KARE VE TEK EKRAN
+   Araçlar taşmaz, satır alt satıra geçer, panel kareye oturur.
+   ============================================================ */
+.note-panel {
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  border-radius: 22px;
+}
+.note-tools {
+  overflow: visible !important;
+  flex-wrap: wrap !important;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.note-tools::-webkit-scrollbar { display: none; }
+.note-head { padding: 12px 14px 8px; }
+.note-title b { font-size: 14px; }
+.note-warn { font-size: 10px; padding: 4px 7px; }
+.note-scroll { padding: 6px 12px 10px; }
+.note-page { inset: 6px 12px 10px; }
+.note-page .note-text { padding: 12px 14px 16px; font-size: 13.5px; line-height: 26px; }
+.note-page { background-image: repeating-linear-gradient(to bottom, transparent 0 25px, rgba(94, 88, 116, .14) 25px 26px); }
+.note-foot { padding: 8px 12px 10px; row-gap: 6px; }
+.note-tool { height: 28px; padding: 0 9px; font-size: 10px; }
+.note-tool svg { width: 12px; height: 12px; }
+.note-count { font-size: 11px; }
+@media (max-width: 760px) {
+  .note-panel { left: 8px; right: auto; top: auto; bottom: auto; }
+  .note-panel .note-colors, .note-panel .note-widths { padding-left: 0; }
+}
+
+/* ============================================================
+   3) BUGÜNÜN KARTI · BİRAZ DAHA BÜYÜK
+   ============================================================ */
+.ring-today,
+#catNote {
+  margin: 0 auto 12px;
+  padding: 0;
+  max-width: 94%;
+}
+#catNote .today-min,
+.ring-today .today-min {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  letter-spacing: .015em;
+  background: var(--pill-bg);
+  border: 1px solid var(--line);
+}
+@media (max-width: 390px) {
+  #catNote .today-min { font-size: 12px; padding: 7px 13px; }
+}
+
+/* ============================================================
+   4) "UYGULAMA OLARAK EKLEYELİM Mİ?" EKRANI
+   Mavi kapak gitti; ekran düz zemin, tek sütun ve kaydırılabilir.
+   ============================================================ */
+.focus-invite {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-0) !important;
+  background-image: none !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}
+.focus-invite-panel {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  grid-template-columns: none !important;
+  width: 100%;
+  max-width: 440px;
+  margin: auto 0;
+  gap: 8px;
+  transform: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.focus-invite-cat {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+.focus-invite-cat-scale { transform: scale(.5) !important; }
+.focus-invite-copy { text-align: center; }
+.focus-invite-copy h2 { font-size: 26px; line-height: 1.2; margin: 6px 0 10px; }
+.focus-invite-copy p { font-size: 13.5px; line-height: 1.6; margin: 0; }
+.focus-invite-benefits {
+  list-style: none;
+  padding: 0;
+  margin: 14px auto;
+  max-width: 330px;
+  text-align: left;
+  font-size: 12.5px;
+  gap: 6px;
+}
+.focus-invite-actions { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.focus-invite-actions .btn { width: 100%; min-height: 48px; }
+.focus-invite-status { min-height: 0 !important; margin: 10px 0 0 !important; font-size: 12px !important; }
+@media (max-height: 700px) {
+  .focus-invite-cat { height: 110px; }
+  .focus-invite-cat-scale { transform: scale(.36) !important; }
+  .focus-invite-copy h2 { font-size: 22px; }
+}
+@media (max-height: 560px) {
+  .focus-invite-cat { display: none; }
+}
+
+/* ============================================================
+   5) YATAY MOD · MOLA + SAYAÇ + ALT BAR
+   Kart her zaman barın üstünde kalır; mola/sayaç sıkışmaz.
+   ============================================================ */
+@media (orientation: landscape) and (max-height: 500px) {
+  main.app {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  main.app.focus-active {
+    padding: 10px 14px calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  main.app.focus-active .ring-wrap { width: min(58vh, 300px); margin: 0 auto; }
+  .timer-card { padding: 10px 12px 10px !important; }
+  .timer-head { flex-wrap: nowrap !important; row-gap: 0; }
+  .phase-pill { font-size: 10px; padding: 3px 8px; }
+  .controls { gap: 7px; margin-top: 0; }
+  .controls .btn { height: 40px; }
+  .ring-today, #catNote { margin-bottom: 6px; }
+  #catNote .today-min { padding: 4px 10px; font-size: 10.5px; }
+  .settings-panel,
+  .about-card,
+  .contact-card,
+  .account-card,
+  .privacy-card,
+  .note-panel {
+    max-height: calc(100dvh - 12px);
+  }
+}
+
+/* ============================================================
+   6) AYARLAR · SADELEŞTİRME
+   Açıklama gürültüsü gitti, başlıklar net, aralıklar eşit.
+   ============================================================ */
+.under-hint { display: none !important; }
+.settings-head p,
+.settings-meta { display: none !important; }
+.settings-panel .note { display: none !important; }
+.settings-panel .field-label small { display: none; }
+.settings-panel .field-label {
+  margin: 16px 0 6px;
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  opacity: .8;
+}
+.settings-panel .set-card,
+.settings-panel .goal-card,
+.settings-panel .shortcut-card { padding: 12px 14px; }
+.settings-panel .toggle-row { padding: 9px 0; }
+.settings-panel .toggle-row small { font-size: 11px; opacity: .7; }
+.settings-panel .pane { padding-bottom: 24px; }
+
+/* ============================================================
+   7) ALT BAR CAMI · YALNIZCA APPLE
+   Taban CSS alt barda her cihazda blur açıyordu. Apple dışında bar
+   zaten kaldırılıyor; bu kural camın hiçbir koşulda açılmamasını garantiler.
+   ============================================================ */
+html:not(.ios-glass) #bottomNav {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: var(--panel) !important;
+}
