@@ -5842,7 +5842,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v61';
+const APP_VERSION = 'v62';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -9191,4 +9191,59 @@ if (document.readyState === 'loading') {
   }
 
   setTimeout(cycle, 1500);
+}());
+
+/* v62: Vespır açıkken ekran kapanmaz/kararmaz.
+   Screen Wake Lock API'si destekleniyorsa sayfa görünür olduğu sürece ekran
+   kilidi tutulur. Sekme arka plana düşünce tarayıcı kilidi bırakır; geri
+   dönüldüğünde kendiliğinden yeniden alınır. Tarayıcı ilk istek için kullanıcı
+   etkileşimi isterse ilk dokunuş/tuşta bir kez daha denenir. */
+(function keepScreenAwake() {
+  if (!('wakeLock' in navigator)) return;
+
+  let lock = null;
+  let retryArmed = false;
+
+  function releaseLock() {
+    if (!lock) return;
+    const old = lock;
+    lock = null;
+    try { old.release().catch(() => {}); } catch (_) {}
+  }
+
+  async function acquire() {
+    if (lock || document.visibilityState !== 'visible') return;
+    try {
+      const sentinel = await navigator.wakeLock.request('screen');
+      lock = sentinel;
+      sentinel.addEventListener('release', () => {
+        if (lock === sentinel) lock = null;
+      });
+    } catch (_) {
+      lock = null;
+      armRetry(); // bazı tarayıcılar kullanıcı etkileşimi ister
+    }
+  }
+
+  function armRetry() {
+    if (retryArmed) return;
+    retryArmed = true;
+    const retry = () => {
+      retryArmed = false;
+      document.removeEventListener('pointerdown', retry, true);
+      document.removeEventListener('keydown', retry, true);
+      acquire();
+    };
+    document.addEventListener('pointerdown', retry, true);
+    document.addEventListener('keydown', retry, true);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') acquire();
+    else releaseLock();
+  });
+  window.addEventListener('pageshow', () => { if (document.visibilityState === 'visible') acquire(); });
+  window.addEventListener('pagehide', releaseLock);
+
+  acquire();
 }());

@@ -8,6 +8,20 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v62: {
+      tr: [
+        'Vespır açıkken ekran artık kapanmıyor ve kararmıyor: uygulama görünür olduğu sürece ekran uyanık tutuluyor.',
+        'Sekme arka plana düşüp geri geldiğinde ekran uyanık tutma kendiliğinden yeniden devreye giriyor.',
+        'Telefon veya bilgisayar uygulamayı arka plana alınca pil tasarrufu için bu koruma bırakılıyor; Vespır’a dönünce tekrar açılıyor.',
+        'Sürüm damgaları v62 ve çevrimdışı önbellek adı yenilendi; tarayıcı eski dosyaları takılı bırakmıyor.'
+      ],
+      en: [
+        'The screen no longer turns off or dims while Vespır is open: it stays awake for as long as the app is visible.',
+        'When the tab goes to the background and comes back, the screen wake lock is re-acquired automatically.',
+        'Putting the app in the background releases the lock to save battery; it comes back when you return to Vespır.',
+        'Version stamps are v62 and the offline cache name is refreshed, so the browser no longer keeps stale files.'
+      ]
+    },
     v61: {
       tr: [
         'Odak kartı paylaşımındaki hata giderildi: telefonda “Paylaş”a basınca sistem paylaşım sayfası kartın görselini artık gerçekten ekliyor. Önce yalnızca “kart indirildi” diyordu.',
