@@ -796,6 +796,11 @@ const EN = {
   'Geri bildirim': 'Feedback',
   'Salla ya da dokun; kategorini seç, gönder': 'Shake or tap; pick a category and send',
   'Ne oldu?': 'What happened?',
+  'Cihazını salladın': 'You shook your device',
+  'Geri bildirim gönderiyorsun': 'Sending feedback',
+  'Telefonunu salla': 'Shake your phone',
+  'Cihazını salla ve neler olduğunu gör: geri bildirim ekranı açılır.': 'Shake your device and see what happens: the feedback screen opens.',
+  'Bu ipucunu kapat': 'Close this tip',
   'Geri bildirim ekranını kapat': 'Close the feedback screen',
   'Geri bildirim kategorileri': 'Feedback categories',
   'Kategoriler': 'Categories',
@@ -3714,6 +3719,7 @@ function finishIntro(customize) {
   S.welcomed = true;
   save();
   if (firstTime) celebrateBurst();
+  maybeShakeTip(1400);
   initAudio();
   playSoftChime(.5);
   setTimeout(() => {
@@ -5974,7 +5980,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v68';
+const APP_VERSION = 'v69';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -7241,6 +7247,8 @@ const FEEDBACK_CATS = [
   { id: 'other',   tr: 'Diğer',           en: 'Other' }
 ];
 const feedbackPicked = new Set();
+/* Ekran sallayarak mı açıldı? Başlık buna göre yazılır. */
+let feedbackFromShake = false;
 let feedbackLastFocus = null;
 let feedbackPaintedLang = '';
 const feedbackCatLabel = (cat) => (S.lang === 'en' ? cat.en : cat.tr);
@@ -7264,6 +7272,12 @@ function paintFeedbackCats() {
 }
 function syncFeedbackUi() {
   const ready = feedbackPicked.size > 0;
+  const shakeTitle = $('#feedbackShakeTitle');
+  if (shakeTitle) {
+    shakeTitle.textContent = feedbackFromShake
+      ? (S.lang === 'en' ? 'You shook your device' : 'Cihazını salladın')
+      : (S.lang === 'en' ? 'Sending feedback' : 'Geri bildirim gönderiyorsun');
+  }
   paintFeedbackCats();
   $$('#feedbackCats [data-feedback-cat]').forEach((btn) => {
     const on = feedbackPicked.has(btn.dataset.feedbackCat);
@@ -7290,7 +7304,8 @@ function syncFeedbackUi() {
     hint.classList.toggle('ready', ready);
   }
 }
-function openFeedback() {
+function openFeedback(source) {
+  feedbackFromShake = source === 'shake';
   closeSettings();
   closeAbout();
   closeContact();
@@ -7323,6 +7338,32 @@ function closeFeedback() {
   if (feedbackLastFocus && typeof feedbackLastFocus.focus === 'function') {
     try { feedbackLastFocus.focus({ preventScroll: true }); } catch (e) {}
   }
+}
+/* Sallamayı hiç denememiş kullanıcıya bir kez gösterilen keşif ipucu:
+   “Telefonunu salla ve neler olduğunu gör.” Sallama bir kez çalışınca ya da
+   ipucu kapatılınca bir daha çıkmaz. */
+const SHAKE_TIP_KEY = 'vespir.shakeTip';
+function shakeTipSeen() {
+  try { return localStorage.getItem(SHAKE_TIP_KEY) === '1'; } catch (e) { return true; }
+}
+function hideShakeTip() {
+  const el = $('#shakeTip');
+  if (el) el.hidden = true;
+}
+function markShakeTipSeen() {
+  try { localStorage.setItem(SHAKE_TIP_KEY, '1'); } catch (e) {}
+  hideShakeTip();
+}
+let shakeTipTimer = 0;
+function maybeShakeTip(delay = 0) {
+  clearTimeout(shakeTipTimer);
+  shakeTipTimer = setTimeout(() => {
+    const el = $('#shakeTip');
+    if (!el || shakeTipSeen() || document.hidden) return;
+    if (document.body.classList.contains('update-open')) return;
+    if ($('.geo-ask, #intro.open, #settings.open, #about.open, #contact.open, #account.open, #privacy.open, #feedback.open')) return;
+    el.hidden = false;
+  }, delay);
 }
 function feedbackMessageText() {
   const en = S.lang === 'en';
@@ -7466,7 +7507,9 @@ function sendFeedback() {
     const now = Date.now();
     if (now - lastHit < COOLDOWN) return;
     lastHit = now;
-    openFeedback();
+    openFeedback('shake');
+    /* Sallama bir kez çalıştıysa keşif ipucu bir daha gösterilmez. */
+    markShakeTipSeen();
     buzz([0, 35, 45, 35]);
   }
   function onMotion(ev) {
@@ -7750,6 +7793,8 @@ function bindStaticEvents() {
   if (feedbackSend) feedbackSend.addEventListener('click', sendFeedback);
   const feedbackCopy = $('#feedbackCopy');
   if (feedbackCopy) feedbackCopy.addEventListener('click', copyFeedback);
+  const shakeTipClose = $('#shakeTipClose');
+  if (shakeTipClose) shakeTipClose.addEventListener('click', markShakeTipSeen);
   const feedbackCats = $('#feedbackCats');
   if (feedbackCats) feedbackCats.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-feedback-cat]');
@@ -8363,6 +8408,8 @@ async function boot() {
     }, 700);
   }
   setTimeout(maybeIntro, 560);
+  setTimeout(() => maybeShakeTip(0), 3200);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeShakeTip(1200); });
   const selfTestLater = () => runSelfTest();
   if ('requestIdleCallback' in window) requestIdleCallback(selfTestLater, { timeout: 2400 });
   else setTimeout(selfTestLater, 1400);

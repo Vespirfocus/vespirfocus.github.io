@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v69: {
+      tr: [
+        'Cihazını sallayınca açılan geri bildirim ekranında artık “Cihazını salladın” başlığı var; ekranı düğmeyle açtığında “Geri bildirim gönderiyorsun” yazıyor.',
+        'Sallamayı hiç denememişsen uygulama bir kez “Telefonunu salla” ipucu gösteriyor: cihazını salla ve neler olduğunu gör. Sallayınca geri bildirim ekranı açılır; ipucu kapatılınca ya da sallama bir kez çalışınca bir daha çıkmaz.',
+        'Sürüm damgaları v69 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'The feedback screen opened by shaking now carries a “You shook your device” heading; when you open it with the button it says “Sending feedback”.',
+        'If you have never tried shaking, the app shows a one-time “Shake your phone” tip: shake your device and see what happens. Shaking opens the feedback screen, and the tip never returns once it is closed or shaking has worked once.',
+        'Version stamps are v69 and the offline cache name is refreshed.'
+      ]
+    },
     v68: {
       tr: [
         'Sallama artık daha çok telefonda algılanıyor: hızlı sensörlü cihazlarda kısa sürede biriken hareket ve yön değişimi de sayılıyor, tek büyük sarsıntı da yetiyor. İvme hiç gelmezse yön sensörü devreye giriyor.',
