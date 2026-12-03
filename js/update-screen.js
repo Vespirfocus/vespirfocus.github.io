@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v66: {
+      tr: [
+        'Hava bildirimi artık her gün geliyor: bildirimler açık ve konum izni verilmişse, hava sakin olsa bile günün sıcaklığını ve durumunu söyleyen tek bir özet geliyor; fırtına, kar, sis veya yağmur varsa ayrıntılı uyarı gönderiliyor.',
+        'Hava uyarısı artık “Vespır mesaj göndersin” anahtarına bağlı değil; Bildirimler anahtarı açık ve izin verilmişse mesajlar kapalıyken de hava uyarısı ulaşıyor.',
+        'Açılış kusursuzlaştı: kayıtlı tema tek seferde boyanıyor ve önceki sürümde açık temada görünen koyu kıvılcım kalktı.',
+        'Telefon ve tabletlerde yatay açılışta masaüstü düzeni ilk karede geliyor; önce telefon arayüzü görünüp sonra yer değiştirmiyor.',
+        'Favicon ve Apple simgesi kaynakta eksikti; eklendi, böylece 404 ve boş simge sorunu giderildi. Sürüm damgaları v66 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'Weather notifications now arrive every day: with notifications on and location allowed, a single summary with the day’s temperature and conditions comes even when the weather is calm; storms, snow, fog or rain still get a detailed alert.',
+        'Weather alerts no longer depend on the “Let Vespır send messages” switch; the Notifications switch and permission are enough, even with messages off.',
+        'Startup is seamless: the saved theme is painted in one pass, and the dark flicker that appeared on light themes is gone.',
+        'On phones and tablets the desktop layout is applied on the first frame when opened in landscape, so the phone interface no longer shows and then jumps.',
+        'The favicon and Apple icon were missing from the source; they are added, fixing the 404 and blank icon. Version stamps are v66 and the offline cache name is refreshed.'
+      ]
+    },
     v65: {
       tr: [
         'Titreşimler yeniden yazıldı: odak bitişinde üçlü vuruşlar ve uzun bir kapanış, mola bitişinde iki yumuşak vuruş çalan ritmik bir desen var; artık tekdüze bir uğultu değil.',

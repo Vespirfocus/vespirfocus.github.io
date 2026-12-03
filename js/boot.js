@@ -1,61 +1,59 @@
 (function () {
-    try {
-      /* Liquid Glass alt bar yalnızca iPhone: iPad ve Mac bu sınıfı almaz,
-         alt bar da bu cihazlarda hiç oluşturulmaz. */
-      var isIPhone = /iPhone|iPod/.test(navigator.userAgent);
-      document.documentElement.classList.toggle('ios-glass', isIPhone);
-    } catch (eG) {}
-    /* Performans modu: html[data-lowfx="1"] ağır arka plan süslemelerini
-       kapatır. Varsayılan kapalıdır, kullanıcı isterse açar. */
-    try {
-      var forced = '';
-      try { forced = localStorage.getItem('vespir.lowfx') || ''; } catch (eF) {}
-      /* Performans modu varsayılan olarak KAPALI. Yalnızca kullanıcı kendisi
-         açtıysa ('1') devreye girer; cihaz gücüne göre kendiliğinden açılmaz. */
-      document.documentElement.dataset.lowfx = forced === '1' ? '1' : '0';
-    } catch (eL) {}
-    /* Ekran bozuk modu: görsel kasarı etkinleştir/kapat */
-    try {
-      var broken = '';
-      try { broken = localStorage.getItem('vespir.brokenScreen') || ''; } catch (eB) {}
-      document.documentElement.dataset.brokenScreen = broken === '1' ? '1' : '0';
-    } catch (eL) {}
-    /* Tema renkleri (app.css ile aynı): durum çubuğu ve ilk boyanan zemin
-       kayıtlı temanın rengiyle açılsın, eski tema bir an bile görünmesin. */
-    var THEME_COLORS = {
-      sakura:    { light: '#fdf3f7', dark: '#150c18' },
-      midnight:  { light: '#f7f7f8', dark: '#050506' },
-      forest:    { light: '#f1f7ee', dark: '#06110c' },
-      sunset:    { light: '#fff5ec', dark: '#130b0a' },
-      lavender:  { light: '#f8f4ff', dark: '#0c0817' },
-      ocean:     { light: '#eefbff', dark: '#030d14' },
-      peach:     { light: '#fff8f4', dark: '#170d0a' },
-      mint:      { light: '#f1fdf8', dark: '#04110d' },
-      cocoa:     { light: '#fbf6f1', dark: '#120d0a' },
-      galaxy:    { light: '#f3f1ff', dark: '#07040f' },
-      noel:      { light: '#eef6fb', dark: '#050e16' },
-      halloween: { light: '#f1ecef', dark: '#07050a' }
-    };
-    /* Cadılar Bayramı 31 Ekim 2027'ye kadar kilitli: ilk karede de açılmaz. */
-    var HALLOWEEN_UNLOCK_AT = new Date(2027, 9, 31, 0, 0, 0).getTime();
-    var prefersDark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-    function paintShell() {
-      var html = document.documentElement;
-      var theme = html.dataset.theme || 'midnight';
-      var mode = html.dataset.mode === 'light' ? 'light' : 'dark';
-      var pal = THEME_COLORS[theme] || THEME_COLORS.midnight;
-      var color = mode === 'light' ? pal.light : pal.dark;
-      html.style.colorScheme = mode;
-      html.style.backgroundColor = color;
-      var meta = document.getElementById('metaTheme');
-      if (meta) meta.setAttribute('content', color);
-    }
-    try { paintShell(); } catch (eS) {}
-    try {
-      var raw = localStorage.getItem('vespir.v1');
-      if (!raw) return;
+  var html = document.documentElement;
+  try {
+    /* Liquid Glass alt bar yalnızca iPhone: iPad ve Mac bu sınıfı almaz,
+       alt bar da bu cihazlarda hiç oluşturulmaz. */
+    var isIPhone = /iPhone|iPod/.test(navigator.userAgent);
+    html.classList.toggle('ios-glass', isIPhone);
+  } catch (eG) {}
+  /* Performans modu: html[data-lowfx="1"] ağır arka plan süslemelerini
+     kapatır. Varsayılan kapalıdır, kullanıcı isterse açar. */
+  try {
+    var forced = '';
+    try { forced = localStorage.getItem('vespir.lowfx') || ''; } catch (eF) {}
+    /* Performans modu varsayılan olarak KAPALI. Yalnızca kullanıcı kendisi
+       açtıysa ('1') devreye girer; cihaz gücüne göre kendiliğinden açılmaz. */
+    html.dataset.lowfx = forced === '1' ? '1' : '0';
+  } catch (eL) {}
+  /* Ekran bozuk modu: görsel kasarı etkinleştir/kapat */
+  try {
+    var broken = '';
+    try { broken = localStorage.getItem('vespir.brokenScreen') || ''; } catch (eB) {}
+    html.dataset.brokenScreen = broken === '1' ? '1' : '0';
+  } catch (eL) {}
+  /* Tema renkleri (app.css ile aynı): durum çubuğu ve ilk boyanan zemin
+     kayıtlı temanın rengiyle açılsın, eski tema bir an bile görünmesin. */
+  var THEME_COLORS = {
+    sakura:    { light: '#fdf3f7', dark: '#150c18' },
+    midnight:  { light: '#f7f7f8', dark: '#050506' },
+    forest:    { light: '#f1f7ee', dark: '#06110c' },
+    sunset:    { light: '#fff5ec', dark: '#130b0a' },
+    lavender:  { light: '#f8f4ff', dark: '#0c0817' },
+    ocean:     { light: '#eefbff', dark: '#030d14' },
+    peach:     { light: '#fff8f4', dark: '#170d0a' },
+    mint:      { light: '#f1fdf8', dark: '#04110d' },
+    cocoa:     { light: '#fbf6f1', dark: '#120d0a' },
+    galaxy:    { light: '#f3f1ff', dark: '#07040f' },
+    noel:      { light: '#eef6fb', dark: '#050e16' },
+    halloween: { light: '#f1ecef', dark: '#07050a' }
+  };
+  /* Cadılar Bayramı 31 Ekim 2027'ye kadar kilitli: ilk karede de açılmaz. */
+  var HALLOWEEN_UNLOCK_AT = new Date(2027, 9, 31, 0, 0, 0).getTime();
+  var prefersDark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  function paintShell() {
+    var theme = html.dataset.theme || 'midnight';
+    var mode = html.dataset.mode === 'light' ? 'light' : 'dark';
+    var pal = THEME_COLORS[theme] || THEME_COLORS.midnight;
+    var color = mode === 'light' ? pal.light : pal.dark;
+    html.style.colorScheme = mode;
+    html.style.backgroundColor = color;
+    var meta = document.getElementById('metaTheme');
+    if (meta) meta.setAttribute('content', color);
+  }
+  try {
+    var raw = localStorage.getItem('vespir.v1');
+    if (raw) {
       var d = JSON.parse(raw);
-      var html = document.documentElement;
       if (d.theme && THEME_COLORS[d.theme] && !(d.theme === 'halloween' && Date.now() < HALLOWEEN_UNLOCK_AT)) {
         html.dataset.theme = d.theme;
       }
@@ -71,6 +69,21 @@
         var sc = Number(d.cat.scale);
         if (sc >= .8 && sc <= 1.2) html.style.setProperty('--cat-scale', sc);
       }
-      paintShell();
-    } catch (e) {}
-  })();
+    }
+  } catch (e) {}
+  /* Tek boyama: kayıtlı tema okunduktan sonra. Önceki sürüm burada koyu
+     varsayılanı boyayıp sonra düzeltiyordu; açık temada koyu bir kıvılcım
+     görünüyordu. */
+  try { paintShell(); } catch (eS) {}
+  /* PC dışı cihaz yatay açıldıysa ilk kare masaüstü düzeninde gelsin:
+     CSS yüklenmeden data-layout yazıldığı için telefon arayüzü hiç görünmez. */
+  try {
+    var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    var pc = coarse ? false : !/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(navigator.userAgent || '');
+    if (!pc && window.innerWidth > window.innerHeight && window.innerWidth >= 480) {
+      html.dataset.layout = 'desktop';
+      var fit = (window.innerHeight - 28) / 470;
+      html.style.setProperty('--cat-fit', Math.max(.42, Math.min(1, fit)).toFixed(3));
+    }
+  } catch (eLay) {}
+})();

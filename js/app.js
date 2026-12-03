@@ -1283,7 +1283,7 @@ function applyTheme(animate = false, sourceEl = null) {
        Noel → kış masalları, Cadılar Bayramı → Nekronomikon. */
     updateBookIdentity();
     /* Uygulama kapalıyken gelen bildirimler de yeni temanın simgesini taşısın. */
-    if (typeof S !== 'undefined' && S.catMessages) writeMessagePrefs();
+    if (typeof S !== 'undefined' && (S.notify || S.catMessages)) writeMessagePrefs();
   };
   const ripple = $('#themeRipple');
   if (!animate || !ripple || rippleBusy) { run(); after(); return; }
@@ -4511,7 +4511,7 @@ function updateMsgStatus() {
   const parts = [];
   let tone = '';
   if (!S.catMessages) {
-    parts.push(en ? '<b>Off.</b> Vespır only talks through her own bubbles.' : '<b>Kapalı.</b> Vespır sadece kendi baloncuklarıyla konuşur.');
+    parts.push(en ? '<b>Off.</b> Vespır only talks through her own bubbles. Weather alerts still arrive while notifications are on.' : '<b>Kapalı.</b> Vespır sadece kendi baloncuklarıyla konuşur. Bildirimler açıksa hava uyarısı yine gelir.');
   } else if (!('Notification' in window) || Notification.permission !== 'granted') {
     parts.push(en ? '<b>On inside the app.</b> Notification permission is needed to reach you while you’re away.' : '<b>Uygulama içinde açık.</b> Sen uzaktayken mesaj alabilmen için bildirim izni gerekir.');
   } else {
@@ -4536,7 +4536,10 @@ async function writeMessagePrefs() {
   try {
     const key = new URL(MSG_PREFS_PATH, location.href).href;
     const cache = await caches.open(MSG_PREFS_CACHE);
-    if (!S.catMessages) { await cache.delete(key); return; }
+    /* Hava uyarısı "Vespır mesajları" anahtarından bağımsızdır: bildirimler
+       (S.notify) açıksa konum kaydı da yazılır, arka plan hava uyarısı çalışır. */
+    const notifyOn = !!S.notify || !!S.catMessages;
+    if (!notifyOn) { await cache.delete(key); return; }
     const old = await cache.match(key);
     let umbrellaDay = '';
     let umbrellaCheckedDay = '';
@@ -4551,13 +4554,13 @@ async function writeMessagePrefs() {
     }
     const w = freshWeather();
     const prefs = {
-      enabled: !!S.catMessages,
+      enabled: notifyOn,
       lang: S.lang === 'en' ? 'en' : 'tr',
       name: S.cat.name,
       url: location.origin + location.pathname,
       icon: notifyIcon(),
       badge: NOTIFY_BADGE,
-      lines: catAwayNoteLines(),
+      lines: S.catMessages ? catAwayNoteLines() : [],
       weatherLines: w ? weatherLines(false) : [],
       weatherAt: w ? w.at : 0,
       weatherCondition: w ? weatherAlertKind(w) : '',
@@ -4595,6 +4598,28 @@ function weatherAlertMessage(kind) {
   const m = (en ? eng : tr)[kind];
   return m ? { title: m[0], body: m[1] } : null;
 }
+/* Hava sakin olsa da günde bir kez kısa bir özet gider: uyarı yalnızca
+   fırtına/yağmur gibi uç durumlarda değil, her gün ulaşır. */
+function weatherSummaryMessage(w) {
+  const en = S.lang === 'en';
+  const t = Math.round(w.temp);
+  const k = weatherKind(w.code, w.day);
+  const name = en
+    ? ({ storm: 'storm', snow: 'snow', rain: 'rain', drizzle: 'drizzle', fog: 'fog', cloud: 'cloudy', sun: 'sunny', night: 'clear night' }[k] || 'calm')
+    : ({ storm: 'fırtına', snow: 'kar', rain: 'yağmur', drizzle: 'çisenti', fog: 'sis', cloud: 'parçalı bulutlu', sun: 'güneşli', night: 'açık gece' }[k] || 'sakin');
+  if (en) {
+    const advice = k === 'sun' ? 'A light layer is enough; keep some water nearby.'
+      : k === 'night' ? 'The night is clear and cool; a jacket feels good.'
+        : k === 'cloud' ? 'The sky is soft today; a calm day for focus.'
+          : 'A gentle day outside; take it easy.';
+    return { title: `Today ${t}° · ${name}`, body: advice };
+  }
+  const advice = k === 'sun' ? 'İnce bir kat yeter; yanına su al.'
+    : k === 'night' ? 'Gece açık ve serin; ince bir mont iyi gelir.'
+      : k === 'cloud' ? 'Gökyüzü bugün yumuşak; odaklanmak için sakin bir gün.'
+        : 'Dışarısı sakin; acele etmeden ilerle.';
+  return { title: `Bugün ${t}° · ${name}`, body: advice };
+}
 async function sendWeatherAlert(msg) {
   const opts = {
     body: msg.body, icon: notifyIcon(), badge: NOTIFY_BADGE,
@@ -4614,13 +4639,14 @@ async function sendWeatherAlert(msg) {
 /* Uygulama açıkken hava uyarısı: günde bir kez, 23.00–05.00 arası sessiz.
    Arka plan (periodicSync) çalışmayan tarayıcılarda da uyarı böyle ulaşır. */
 async function maybeWeatherAlert() {
-  if (!S.catMessages || !weatherNow) return false;
+  /* Hava uyarısı "Vespır mesajları" değil bildirim anahtarına bağlıdır:
+     mesajlar kapalıyken de bildirimler açıksa hava uyarısı gelir. */
+  if (!weatherNow || !(S.notify || S.catMessages)) return false;
   if (!('Notification' in window) || Notification.permission !== 'granted') return false;
   if (quietHours()) return false;
   const day = todayKey();
   if (weatherAlertDay === day) return false;
-  const kind = weatherAlertKind(weatherNow);
-  const msg = kind ? weatherAlertMessage(kind) : null;
+  const msg = weatherAlertMessage(weatherAlertKind(weatherNow)) || weatherSummaryMessage(weatherNow);
   if (!msg) return false;
   const ok = await sendWeatherAlert(msg);
   /* Gün işareti yalnızca bildirim gerçekten gösterildiyse yazılır; izin
@@ -4636,16 +4662,24 @@ async function syncPeriodicMessages() {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
   try {
     const reg = await navigator.serviceWorker.getRegistration();
-    if (!reg || !reg.periodicSync) return;
-    const want = S.catMessages && 'Notification' in window && Notification.permission === 'granted';
+    if (!reg) return;
+    const want = (S.notify || S.catMessages) && 'Notification' in window && Notification.permission === 'granted';
     if (want) {
-      const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
-      if (st.state === 'granted') await reg.periodicSync.register('vespir-hello', { minInterval: 3 * 3600 * 1000 });
-      /* periodicSync desteklenmese bile tek seferlik arka plan denemesi yapılsın. */
+      /* periodicSync varsa kaydedilir. İzin sorgusu desteklenmeyen
+         tarayıcılarda hata burada yakalanır; tek seferlik sync denemesi
+         yine de yapılır (önceden bu hata tüm arka plan denemesini iptal ediyordu). */
+      if (reg.periodicSync) {
+        try {
+          const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
+          if (st.state === 'granted') await reg.periodicSync.register('vespir-hello', { minInterval: 3 * 3600 * 1000 });
+        } catch (eP) {}
+      }
       if (reg.sync) { try { await reg.sync.register('vespir-hello'); } catch (eS) {} }
-    } else {
-      const tags = await reg.periodicSync.getTags();
-      if (tags.includes('vespir-hello')) await reg.periodicSync.unregister('vespir-hello');
+    } else if (reg.periodicSync) {
+      try {
+        const tags = await reg.periodicSync.getTags();
+        if (tags.includes('vespir-hello')) await reg.periodicSync.unregister('vespir-hello');
+      } catch (eU) {}
     }
   } catch (e) {}
 }
@@ -5923,7 +5957,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v65';
+const APP_VERSION = 'v66';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -7492,6 +7526,10 @@ function bindStaticEvents() {
       S.notify = false;
     }
     updateNotifyStatus();
+    /* Bildirim anahtarı hava uyarısını da açar/kapatır: arka plan kaydını
+       hemen tazele ki service worker doğru durumu okusun. */
+    syncMessageSchedule();
+    maybeWeatherAlert().catch(() => {});
     save();
   });
   const notifyTestBtn = $('#notifyTestBtn');

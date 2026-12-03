@@ -1,8 +1,8 @@
 /* Vespır çevrimdışı kabuğu.
-   Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v65);
+   Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v66);
    sayfa, kendi sürümünden yüksek bir önbellek görürse kendini yeniler. */
-const CACHE_NAME = 'vespir-offline-v65';
-const V = '?v=65';
+const CACHE_NAME = 'vespir-offline-v66';
+const V = '?v=66';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -137,6 +137,26 @@ function alertKind(w) {
   if (k === 'sun' && Number.isFinite(w.temp) && w.temp >= 28) return 'clear_hot';
   return '';
 }
+/* Uygulamadaki weatherSummaryMessage ile aynı: hava sakin olsa da günde bir
+   kez kısa bir özet gönderilir, böylece hava bildirimi her gün ulaşır. */
+function weatherSummary(w, lang) {
+  const t = Math.round(Number(w.temp));
+  const k = wKind(w.code, w.day);
+  if (lang === 'en') {
+    const name = { storm: 'storm', snow: 'snow', rain: 'rain', drizzle: 'drizzle', fog: 'fog', cloud: 'cloudy', sun: 'sunny', night: 'clear night' }[k] || 'calm';
+    const advice = k === 'sun' ? 'A light layer is enough; keep some water nearby.'
+      : k === 'night' ? 'The night is clear and cool; a jacket feels good.'
+        : k === 'cloud' ? 'The sky is soft today; a calm day for focus.'
+          : 'A gentle day outside; take it easy.';
+    return ['Today ' + t + '\u00b0 \u00b7 ' + name, advice];
+  }
+  const name = { storm: 'f\u0131rt\u0131na', snow: 'kar', rain: 'ya\u011fmur', drizzle: '\u00e7isenti', fog: 'sis', cloud: 'par\u00e7al\u0131 bulutlu', sun: 'g\u00fcne\u015fli', night: 'a\u00e7\u0131k gece' }[k] || 'sakin';
+  const advice = k === 'sun' ? '\u0130nce bir kat yeter; yan\u0131na su al.'
+    : k === 'night' ? 'Gece a\u00e7\u0131k ve serin; ince bir mont iyi gelir.'
+      : k === 'cloud' ? 'G\u00f6ky\u00fcz\u00fc bug\u00fcn yumu\u015fak; odaklanmak i\u00e7in sakin bir g\u00fcn.'
+        : 'D\u0131\u015far\u0131s\u0131 sakin; acele etmeden ilerle.';
+  return ['Bug\u00fcn ' + t + '\u00b0 \u00b7 ' + name, advice];
+}
 async function readPrefs() {
   try {
     const cache = await caches.open(PREFS_CACHE);
@@ -184,11 +204,12 @@ async function backgroundHello() {
   if (geo && Number.isFinite(Number(geo.lat)) && Number.isFinite(Number(geo.lon)) && prefs.umbrellaDay !== today) {
     try {
       const w = await fetchWeather({ lat: Number(geo.lat), lon: Number(geo.lon) });
+      const lang = prefs.lang === 'en' ? 'en' : 'tr';
       const kind = w ? alertKind(w) : '';
-      const copy = kind && WEATHER_ALERTS[kind];
+      const alert = kind && WEATHER_ALERTS[kind];
+      const copy = alert ? alert[lang] : (w ? weatherSummary(w, lang) : null);
       if (copy) {
-        const lang = prefs.lang === 'en' ? 'en' : 'tr';
-        const ok = await notifyFromPrefs(prefs, copy[lang][0], copy[lang][1], 'vespir-weather');
+        const ok = await notifyFromPrefs(prefs, copy[0], copy[1], 'vespir-weather');
         if (ok) {
           prefs.umbrellaDay = today;
           prefs.lastMsgAt = Date.now();
