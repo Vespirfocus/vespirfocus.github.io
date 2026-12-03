@@ -793,6 +793,18 @@ const EN = {
   'İletişim kanalları': 'Contact channels',
   'Sayfaya git': 'Visit page',
   'Kopyala': 'Copy',
+  'Geri bildirim': 'Feedback',
+  'Salla ya da dokun; kategorini seç, gönder': 'Shake or tap; pick a category and send',
+  'Ne oldu?': 'What happened?',
+  'Geri bildirim ekranını kapat': 'Close the feedback screen',
+  'Geri bildirim kategorileri': 'Feedback categories',
+  'Kategoriler': 'Categories',
+  'en az birini seç': 'pick at least one',
+  'Kendi cümlen': 'Your own note',
+  'isteğe bağlı': 'optional',
+  'Kısaca ne oldu?': 'What happened, briefly?',
+  'Gönder': 'Send',
+  'Gideceği adres': 'Sends to',
   'E-posta': 'Email',
   'Resmi sosyal medya': 'Official social media',
   'mırnav': 'mrrp',
@@ -901,6 +913,7 @@ const TR_ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
 /* Hukuk/iletişim gibi uzun paragraflar: tam metnin başlangıcına göre eşlenir.
    Eşleşen paragrafın iç HTML'i saklanır, dil değişince birebir geri konur. */
 const EN_BLOCKS = [
+  ['Bir hata, istek ya da öneri: önce kategoriyi seç', 'A bug, a request or an idea: pick a category first, then add your own note if you like. “Send” opens your mail app; the selected categories and your note are added to the message.'],
   ['UYGULAMANIN KAPSAMI', 'SCOPE OF THE APPLICATION'],
   ['Vespır, odaklanma sürelerini yönetmek amacıyla', 'Vespır is a browser application built to manage focus periods. It follows a repeating cycle of focus and break intervals; it measures the time spent in that cycle, shows progress against your daily goal and records completed sessions. The cat in the interface is a companion that reflects the timer’s state visually; it does not interfere with the cycle and only makes the current state readable.'],
   ['TASARIM İLKELERİ', 'DESIGN PRINCIPLES'],
@@ -997,7 +1010,7 @@ function canTranslateNode(node) {
 }
 function blockTranslationFor(el) {
   if (!/^(P|LI|H3)$/.test(el.tagName)) return '';
-  if (!el.closest('#aboutScroll, #contactScroll, #privacyScroll, #accountBody')) return '';
+  if (!el.closest('#aboutScroll, #contactScroll, #privacyScroll, #accountBody, #feedbackScroll')) return '';
   if (el.querySelector('a, button, input, textarea, select, svg')) return '';
   const key = (el.textContent || '').replace(/\s+/g, ' ').trim();
   for (let i = 0; i < EN_BLOCKS.length; i++) {
@@ -1113,6 +1126,7 @@ function setLanguage(lang, opts = {}) {
   else if (next === 'tr' && S.sessionName === 'Deep Focus') S.sessionName = 'Derin Odak';
   saveNow();
   refreshLanguageChrome();
+  if ($('#feedback') && $('#feedback').classList.contains('open')) syncFeedbackUi();
   try { document.dispatchEvent(new CustomEvent('vespir:lang')); } catch (e) {}
   /* Arka plan bildirimleri de yeni dilde mesaj üretsin. */
   try { writeMessagePrefs(); } catch (e) {}
@@ -2636,7 +2650,7 @@ window.addEventListener('pointermove', (e) => {
   /* Panel veya karşılama açıkken kedi zaten örtülü: boşuna katman
      dönüşümü yazıp arka planda boyama tetiklemesin. */
   const introEl = cachedEl('#intro');
-  if (document.body.classList.contains('sheet-open') || document.body.classList.contains('about-open') || document.body.classList.contains('contact-open') || document.body.classList.contains('account-open') || document.body.classList.contains('privacy-open') || (introEl && introEl.classList.contains('open'))) return;
+  if (document.body.classList.contains('sheet-open') || document.body.classList.contains('about-open') || document.body.classList.contains('contact-open') || document.body.classList.contains('account-open') || document.body.classList.contains('privacy-open') || document.body.classList.contains('feedback-open') || (introEl && introEl.classList.contains('open'))) return;
   lookX = e.clientX; lookY = e.clientY;
   if (lookRaf) return;
   lookRaf = requestAnimationFrame(() => {
@@ -5957,7 +5971,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v66';
+const APP_VERSION = 'v67';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -6990,6 +7004,7 @@ function openSettings(tab = 'cat') {
   settingsWarmed = true;
   settingsWarmSeq++;
   el.classList.remove('warming', 'warming-off');
+  closeFeedback();
   buildSettingsUI();
   lastFocused = document.activeElement;
   setSettingsTab(tab);
@@ -7019,6 +7034,7 @@ function closeSettings() {
   closeContact();
   closeAccount();
   closePrivacy();
+  closeFeedback();
   el.classList.remove('open');
   el.setAttribute('aria-hidden', 'true');
   el.setAttribute('inert', '');
@@ -7033,6 +7049,7 @@ function openAbout() {
   closeContact();
   closeAccount();
   closePrivacy();
+  closeFeedback();
   const el = $('#about');
   if (!el) return;
   aboutLastFocus = document.activeElement;
@@ -7073,6 +7090,7 @@ function openContact() {
   closeAbout();
   closeAccount();
   closePrivacy();
+  closeFeedback();
   const el = $('#contact');
   if (!el || el.classList.contains('open')) return;
   contactLastFocus = document.activeElement;
@@ -7145,6 +7163,7 @@ function openAccount() {
   closeAbout();
   closeContact();
   closePrivacy();
+  closeFeedback();
   /* Hesap paneli açılırken giriş SDK'sı yüklenir; açılışta indirilmez. */
   try { document.dispatchEvent(new CustomEvent('vespir:account')); } catch (e) {}
   const el = $('#account');
@@ -7178,6 +7197,7 @@ function openPrivacy() {
   closeAbout();
   closeContact();
   closeAccount();
+  closeFeedback();
   const el = $('#privacy');
   if (!el || el.classList.contains('open')) return;
   privacyLastFocus = document.activeElement;
@@ -7203,6 +7223,188 @@ function closePrivacy() {
     try { privacyLastFocus.focus({ preventScroll: true }); } catch (e) {}
   }
 }
+/* “Geri bildirim”: cihazı sallayınca açılır; bir kategori seçilir, kendi cümle
+   yazılır ve “Gönder” e-posta uygulamasını vespirfocuslabs@gmail.com ile açar. */
+const FEEDBACK_MAIL = 'vespirfocuslabs@gmail.com';
+const FEEDBACK_CATS = [
+  { id: 'timer',   tr: 'Sayaç',          en: 'Timer' },
+  { id: 'sound',   tr: 'Ses',            en: 'Sound' },
+  { id: 'notify',  tr: 'Bildirimler',     en: 'Notifications' },
+  { id: 'look',    tr: 'Kedi ve görünüm', en: 'Cat & appearance' },
+  { id: 'theme',   tr: 'Tema',           en: 'Theme' },
+  { id: 'account', tr: 'Hesap ve giriş',  en: 'Account & sign-in' },
+  { id: 'install', tr: 'Kurulum (PWA)',   en: 'Install (PWA)' },
+  { id: 'weather', tr: 'Hava durumu',     en: 'Weather' },
+  { id: 'other',   tr: 'Diğer',           en: 'Other' }
+];
+const feedbackPicked = new Set();
+let feedbackLastFocus = null;
+let feedbackPaintedLang = '';
+const feedbackCatLabel = (cat) => (S.lang === 'en' ? cat.en : cat.tr);
+function paintFeedbackCats() {
+  const box = $('#feedbackCats');
+  if (!box) return;
+  /* Dil değişmedikçe düğümler yeniden kurulmaz: tıklanan çip yerinde kalır,
+     klavye odağı kaybolmaz, yalnızca basılı durumu güncellenir. */
+  if (feedbackPaintedLang === S.lang && box.children.length === FEEDBACK_CATS.length) return;
+  feedbackPaintedLang = S.lang;
+  const frag = document.createDocumentFragment();
+  FEEDBACK_CATS.forEach((cat) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.dataset.feedbackCat = cat.id;
+    btn.textContent = feedbackCatLabel(cat);
+    frag.appendChild(btn);
+  });
+  box.replaceChildren(frag);
+}
+function syncFeedbackUi() {
+  const ready = feedbackPicked.size > 0;
+  paintFeedbackCats();
+  $$('#feedbackCats [data-feedback-cat]').forEach((btn) => {
+    const on = feedbackPicked.has(btn.dataset.feedbackCat);
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const text = $('#feedbackText');
+  if (text) text.disabled = !ready;
+  const send = $('#feedbackSend');
+  if (send) send.disabled = !ready;
+  const hint = $('#feedbackHint');
+  if (hint) {
+    hint.textContent = ready
+      ? (S.lang === 'en' ? 'Send opens your mail app; the selected categories and your note are added to the message.' : 'Gönder, e-posta uygulamanı açar; seçtiğin kategoriler ve cümlen mesaja eklenir.')
+      : (S.lang === 'en' ? 'Pick at least one category to write and send.' : 'Yazmak ve göndermek için önce bir kategori seç.');
+    hint.classList.toggle('ready', ready);
+  }
+}
+function openFeedback() {
+  closeSettings();
+  closeAbout();
+  closeContact();
+  closeAccount();
+  closePrivacy();
+  const el = $('#feedback');
+  if (!el || el.classList.contains('open')) return;
+  feedbackLastFocus = document.activeElement;
+  el.classList.add('open');
+  el.removeAttribute('inert');
+  el.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('feedback-open');
+  const scroll = $('#feedbackScroll');
+  if (scroll) scroll.scrollTop = 0;
+  syncFeedbackUi();
+  setTimeout(() => {
+    const close = $('#feedbackClose');
+    if (close && el.classList.contains('open') && !$('.geo-ask, #intro.open')) { try { close.focus({ preventScroll: true }); } catch (e) {} }
+  }, 200);
+}
+function closeFeedback() {
+  const el = $('#feedback');
+  if (!el || !el.classList.contains('open')) return;
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('inert', '');
+  document.body.classList.remove('feedback-open');
+  if (feedbackLastFocus && typeof feedbackLastFocus.focus === 'function') {
+    try { feedbackLastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+}
+function feedbackMailHref() {
+  const en = S.lang === 'en';
+  const cats = FEEDBACK_CATS.filter((cat) => feedbackPicked.has(cat.id)).map(feedbackCatLabel);
+  const noteEl = $('#feedbackText');
+  const note = noteEl ? String(noteEl.value || '').trim().slice(0, 600) : '';
+  const subject = (en ? 'Vespır feedback · ' : 'Vespır geri bildirim · ') + cats.join(', ');
+  const body = [
+    (en ? 'Vespır feedback' : 'Vespır geri bildirim') + ' · ' + APP_VERSION,
+    '',
+    (en ? 'Categories: ' : 'Kategoriler: ') + cats.join(', '),
+    '',
+    (en ? 'Message:' : 'Mesaj:'),
+    note || (en ? '(not written)' : '(yazılmadı)'),
+    '',
+    '---',
+    (en ? 'Version: ' : 'Sürüm: ') + APP_VERSION,
+    (en ? 'Language: ' : 'Dil: ') + (en ? 'English' : 'Türkçe')
+  ].join('\r\n');
+  return 'mailto:' + FEEDBACK_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function sendFeedback() {
+  if (!feedbackPicked.size) {
+    syncFeedbackUi();
+    toast(S.lang === 'en' ? 'Pick a category first.' : 'Önce bir kategori seç.');
+    return;
+  }
+  const href = feedbackMailHref();
+  toast(S.lang === 'en' ? 'Opening your mail app…' : 'E-posta uygulaması açılıyor…');
+  closeFeedback();
+  try { location.href = href; } catch (e) {}
+}
+/* Cihaz sallanınca geri bildirim ekranı: ivme değişimi eşiği aşarsa açılır.
+   iOS 13+ hareket iznini kullanıcı etkileşiminden ister; izin bir kez sorulur. */
+(function shakeToFeedback() {
+  if (!('DeviceMotionEvent' in window)) return;
+  const PERM_KEY = 'vespir.motionPerm';
+  const THRESHOLD = 17;
+  const COOLDOWN = 2400;
+  let last = { x: 0, y: 0, z: 0 };
+  let lastHit = 0;
+  let started = false;
+  let permAsked = false;
+  function onMotion(ev) {
+    const a = ev.accelerationIncludingGravity || ev.acceleration;
+    if (!a || a.x == null) return;
+    const delta = Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z);
+    last = { x: a.x, y: a.y, z: a.z };
+    if (delta < THRESHOLD) return;
+    const now = Date.now();
+    if (now - lastHit < COOLDOWN) return;
+    lastHit = now;
+    if (document.hidden) return;
+    if ($('.geo-ask, #intro.open, #settings.open, #about.open, #contact.open, #account.open, #privacy.open, #feedback.open')) return;
+    openFeedback();
+    buzz([0, 35, 45, 35]);
+  }
+  function listen() {
+    if (started) return;
+    started = true;
+    window.addEventListener('devicemotion', onMotion, { passive: true });
+  }
+  const ask = DeviceMotionEvent.requestPermission;
+  if (typeof ask !== 'function') { listen(); return; }
+  let stored = '';
+  try { stored = localStorage.getItem(PERM_KEY) || ''; } catch (e) {}
+  if (stored === 'granted') { listen(); return; }
+  if (stored === 'denied') return;
+  const arm = () => {
+    document.removeEventListener('pointerdown', arm, true);
+    document.removeEventListener('keydown', arm, true);
+    if (permAsked) return;
+    permAsked = true;
+    try {
+      ask.call(DeviceMotionEvent).then((result) => {
+        if (result === 'granted') {
+          try { localStorage.setItem(PERM_KEY, 'granted'); } catch (e) {}
+          listen();
+        } else {
+          try { localStorage.setItem(PERM_KEY, 'denied'); } catch (e) {}
+        }
+      }).catch(() => {
+        /* Etkileşim sayılmadıysa bunu kalıcı bir ret olarak yazma:
+           sonraki dokunuşta izin yeniden sorulabilsin. */
+        permAsked = false;
+        document.addEventListener('pointerdown', arm, true);
+        document.addEventListener('keydown', arm, true);
+      });
+    } catch (e) {
+      permAsked = false;
+    }
+  };
+  document.addEventListener('pointerdown', arm, true);
+  document.addEventListener('keydown', arm, true);
+}());
 function toggleScheme() {
   const current = resolveMode();
   S.mode = current === 'dark' ? 'light' : 'dark';
@@ -7365,6 +7567,26 @@ function bindStaticEvents() {
   if (privacyClose) privacyClose.addEventListener('click', closePrivacy);
   const privacyBackdrop = $('#privacyBackdrop');
   if (privacyBackdrop) privacyBackdrop.addEventListener('click', closePrivacy);
+  const feedbackBtn = $('#feedbackBtn');
+  if (feedbackBtn) feedbackBtn.addEventListener('click', openFeedback);
+  const feedbackClose = $('#feedbackClose');
+  if (feedbackClose) feedbackClose.addEventListener('click', closeFeedback);
+  const feedbackCancel = $('#feedbackCancel');
+  if (feedbackCancel) feedbackCancel.addEventListener('click', closeFeedback);
+  const feedbackBackdrop = $('#feedbackBackdrop');
+  if (feedbackBackdrop) feedbackBackdrop.addEventListener('click', closeFeedback);
+  const feedbackSend = $('#feedbackSend');
+  if (feedbackSend) feedbackSend.addEventListener('click', sendFeedback);
+  const feedbackCats = $('#feedbackCats');
+  if (feedbackCats) feedbackCats.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-feedback-cat]');
+    if (!chip) return;
+    const id = chip.dataset.feedbackCat;
+    if (feedbackPicked.has(id)) feedbackPicked.delete(id);
+    else feedbackPicked.add(id);
+    buzz([0, 12]);
+    syncFeedbackUi();
+  });
   const settingsScroll = $('#settingsScroll');
   if (settingsScroll) {
     let scrollEndTimer = 0;
@@ -7620,6 +7842,8 @@ function bindStaticEvents() {
       return;
     }
     if (e.key === 'Escape') {
+      const feedback = $('#feedback');
+      if (feedback && feedback.classList.contains('open')) { closeFeedback(); return; }
       const account = $('#account');
       if (account && account.classList.contains('open')) { closeAccount(); return; }
       const privacy = $('#privacy');
@@ -7632,6 +7856,11 @@ function bindStaticEvents() {
       if (settings && settings.classList.contains('open')) { closeSettings(); return; }
     }
     if (e.key === 'Tab') {
+      const feedback = $('#feedback');
+      if (feedback && feedback.classList.contains('open')) {
+        trapPanelFocus(feedback.querySelector('.about-card') || feedback, e);
+        return;
+      }
       const account = $('#account');
       if (account && account.classList.contains('open')) {
         trapPanelFocus(account.querySelector('.about-card') || account, e);
@@ -7658,6 +7887,8 @@ function bindStaticEvents() {
         return;
       }
     }
+    const feedback = $('#feedback');
+    if (feedback && feedback.classList.contains('open')) return;
     const account = $('#account');
     if (account && account.classList.contains('open')) return;
     const privacy = $('#privacy');

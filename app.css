@@ -4561,6 +4561,31 @@ html[data-mode="dark"] .notify-status.warn b { color: #ffc07a; }
 .contact-item b svg { width: 14px; height: 14px; flex: none; color: var(--accent); }
 .contact-item p { margin: 4px 0 0 21px; font-size: 10.5px; line-height: 1.58; color: var(--ink-3); }
 .contact-sign { margin: 18px 0 0; font-size: 10px; letter-spacing: .04em; color: var(--ink-3); text-align: center; }
+/* ============ GERİ BİLDİRİM (SALLA) ============ */
+.feedback-card { width: min(560px, calc(100vw - 24px)); }
+.feedback-cats { gap: 6px; }
+.feedback-text { width: 100%; height: auto; min-height: 104px; resize: vertical; line-height: 1.6; padding: 12px 14px; border-radius: 16px; font-family: inherit; }
+.feedback-text:disabled { opacity: .55; }
+.feedback-hint { margin: 8px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-3); }
+.feedback-hint.ready { color: var(--accent); }
+.feedback-mail { margin: 14px 0 0; display: flex; flex-direction: column; gap: 2px; padding: 11px 14px; border-radius: 14px; border: 1px dashed var(--line); background: var(--field); }
+.feedback-mail small { font-size: 9px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.feedback-mail b { font-size: 12px; font-weight: 600; color: var(--ink-2); word-break: break-all; user-select: text; -webkit-user-select: text; }
+.feedback-foot { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 24px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.feedback-foot .btn.primary { flex: 1; min-width: 0; height: 48px; font-size: 13.5px; }
+.feedback-foot .btn.primary:disabled { opacity: .38; pointer-events: none; }
+.feedback-foot .btn.text { flex: none; }
+body.feedback-open .ambient::before,
+body.feedback-open .blob,
+body.feedback-open .particle,
+body.feedback-open #catMount .cat-wrap,
+body.feedback-open #catMount .cat-wrap *,
+body.feedback-open #previewCat,
+body.feedback-open #previewCat *,
+body.feedback-open .cat-halo,
+body.feedback-open .card-aurora,
+body.feedback-open .card-sheen,
+body.feedback-open .brand-mark::after { animation-play-state: paused !important; }
 body.contact-open .ambient::before,
 body.contact-open .blob,
 body.contact-open .particle,

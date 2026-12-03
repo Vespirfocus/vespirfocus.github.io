@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v67: {
+      tr: [
+        'Cihazı sallayınca geri bildirim ekranı geliyor: bir kategori seç, istersen kendi cümleni yaz. “Gönder” e-posta uygulamasını açar; seçtiğin kategoriler ve yazdıkların doğrudan vespirfocuslabs@gmail.com adresine eklenir.',
+        'Kategori seçmeden gönderim yapılmıyor; kendi cümlen ancak bir kategori seçilince yazılabiliyor. Ekranı Ayarlar → Hakkımızda bölümündeki “Geri bildirim” düğmesinden de açabilirsin.',
+        'Sürüm damgaları v67 ve çevrimdışı önbellek adı yenilendi; tarayıcı eski dosyaları takılı bırakmıyor.'
+      ],
+      en: [
+        'Shaking the device now brings up a feedback screen: pick a category, add your own note if you like. “Send” opens your mail app, and the selected categories and your note go straight to vespirfocuslabs@gmail.com.',
+        'Sending is blocked until you pick a category, and your own note can only be written once a category is chosen. You can also open the screen from the “Feedback” button in Settings → About.',
+        'Version stamps are v67 and the offline cache name is refreshed, so the browser no longer keeps stale files.'
+      ]
+    },
     v66: {
       tr: [
         'Hava bildirimi artık her gün geliyor: bildirimler açık ve konum izni verilmişse, hava sakin olsa bile günün sıcaklığını ve durumunu söyleyen tek bir özet geliyor; fırtına, kar, sis veya yağmur varsa ayrıntılı uyarı gönderiliyor.',
