@@ -804,6 +804,9 @@ const EN = {
   'isteğe bağlı': 'optional',
   'Kısaca ne oldu?': 'What happened, briefly?',
   'Gönder': 'Send',
+  'Mesajı kopyala': 'Copy message',
+  'Mesaj kopyalandı. Artık e-posta uygulamana yapıştırabilirsin.': 'Message copied. You can paste it into your mail app now.',
+  'Kopyalanamadı. Metni seçip elle kopyalayabilirsin.': 'Couldn’t copy. Select the text and copy it manually.',
   'Gideceği adres': 'Sends to',
   'E-posta': 'Email',
   'Resmi sosyal medya': 'Official social media',
@@ -913,7 +916,7 @@ const TR_ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
 /* Hukuk/iletişim gibi uzun paragraflar: tam metnin başlangıcına göre eşlenir.
    Eşleşen paragrafın iç HTML'i saklanır, dil değişince birebir geri konur. */
 const EN_BLOCKS = [
-  ['Bir hata, istek ya da öneri: önce kategoriyi seç', 'A bug, a request or an idea: pick a category first, then add your own note if you like. “Send” opens your mail app; the selected categories and your note are added to the message.'],
+  ['Bir hata, istek ya da öneri: önce kategoriyi seç', 'A bug, a request or an idea: pick a category first, then add your own note if you like. “Send” opens your mail app; if it doesn’t open, “Copy message” copies the same text so you can paste it into an email to the same address.'],
   ['UYGULAMANIN KAPSAMI', 'SCOPE OF THE APPLICATION'],
   ['Vespır, odaklanma sürelerini yönetmek amacıyla', 'Vespır is a browser application built to manage focus periods. It follows a repeating cycle of focus and break intervals; it measures the time spent in that cycle, shows progress against your daily goal and records completed sessions. The cat in the interface is a companion that reflects the timer’s state visually; it does not interfere with the cycle and only makes the current state readable.'],
   ['TASARIM İLKELERİ', 'DESIGN PRINCIPLES'],
@@ -5971,7 +5974,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v67';
+const APP_VERSION = 'v68';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -7271,6 +7274,14 @@ function syncFeedbackUi() {
   if (text) text.disabled = !ready;
   const send = $('#feedbackSend');
   if (send) send.disabled = !ready;
+  const copy = $('#feedbackCopy');
+  if (copy) copy.disabled = !ready;
+  const fallback = $('#feedbackFallback');
+  if (fallback) {
+    fallback.textContent = S.lang === 'en'
+      ? 'If your mail app doesn’t open, copy the message and send it to ' + FEEDBACK_MAIL + '. If shaking isn’t picked up, use the “Feedback” button in Settings → About.'
+      : 'E-posta uygulaması açılmazsa mesajı kopyalayıp ' + FEEDBACK_MAIL + ' adresine gönderebilirsin. Sallama algılanmazsa Ayarlar → Hakkımızda’daki “Geri bildirim” düğmesini kullan.';
+  }
   const hint = $('#feedbackHint');
   if (hint) {
     hint.textContent = ready
@@ -7292,6 +7303,8 @@ function openFeedback() {
   el.removeAttribute('inert');
   el.setAttribute('aria-hidden', 'false');
   document.body.classList.add('feedback-open');
+  const raw = $('#feedbackRaw');
+  if (raw) { raw.hidden = true; raw.value = ''; }
   const scroll = $('#feedbackScroll');
   if (scroll) scroll.scrollTop = 0;
   syncFeedbackUi();
@@ -7311,13 +7324,12 @@ function closeFeedback() {
     try { feedbackLastFocus.focus({ preventScroll: true }); } catch (e) {}
   }
 }
-function feedbackMailHref() {
+function feedbackMessageText() {
   const en = S.lang === 'en';
   const cats = FEEDBACK_CATS.filter((cat) => feedbackPicked.has(cat.id)).map(feedbackCatLabel);
   const noteEl = $('#feedbackText');
   const note = noteEl ? String(noteEl.value || '').trim().slice(0, 600) : '';
-  const subject = (en ? 'Vespır feedback · ' : 'Vespır geri bildirim · ') + cats.join(', ');
-  const body = [
+  return [
     (en ? 'Vespır feedback' : 'Vespır geri bildirim') + ' · ' + APP_VERSION,
     '',
     (en ? 'Categories: ' : 'Kategoriler: ') + cats.join(', '),
@@ -7329,7 +7341,75 @@ function feedbackMailHref() {
     (en ? 'Version: ' : 'Sürüm: ') + APP_VERSION,
     (en ? 'Language: ' : 'Dil: ') + (en ? 'English' : 'Türkçe')
   ].join('\r\n');
-  return 'mailto:' + FEEDBACK_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function feedbackMailHref() {
+  const en = S.lang === 'en';
+  const cats = FEEDBACK_CATS.filter((cat) => feedbackPicked.has(cat.id)).map(feedbackCatLabel);
+  const subject = (en ? 'Vespır feedback · ' : 'Vespır geri bildirim · ') + cats.join(', ');
+  return 'mailto:' + FEEDBACK_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(feedbackMessageText());
+}
+/* Kopyalama: pano izni yoksa (eski tarayıcı, kısıtlı webview) gizli
+   metin alanı + execCommand yedeği kullanılır; iOS'ta da dokunuş
+   sırasında çalışır. */
+function legacyCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-1000px';
+  ta.style.left = '-1000px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  let ok = false;
+  try {
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy');
+  } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+function showRawFeedback(text) {
+  const raw = $('#feedbackRaw');
+  if (!raw) return false;
+  raw.value = text;
+  raw.hidden = false;
+  try { raw.focus(); raw.select(); raw.setSelectionRange(0, text.length); } catch (e) {}
+  try { raw.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  return true;
+}
+async function copyFeedback() {
+  const en = S.lang === 'en';
+  /* Mail uygulamasından dönüldüğünde pencere odaklı olmayabilir; pano
+     yazımı odak ister. */
+  try { window.focus(); } catch (e) {}
+  if (!feedbackPicked.size) {
+    syncFeedbackUi();
+    toast(en ? 'Pick a category first.' : 'Önce bir kategori seç.');
+    return;
+  }
+  const text = feedbackMessageText();
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch (e) { ok = false; }
+  if (!ok) ok = legacyCopy(text);
+  const raw = $('#feedbackRaw');
+  if (ok) {
+    if (raw) raw.hidden = true;
+    buzz([0, 12]);
+    toast(en ? 'Message copied. You can paste it into your mail app now.' : 'Mesaj kopyalandı. Artık e-posta uygulamana yapıştırabilirsin.');
+  } else if (showRawFeedback(text)) {
+    /* Pano hiç çalışmazsa (kısıtlı webview): metin kaydırma alanında seçili
+       durur, uzun basıp kopyalanabilir. */
+    toast(en ? 'Copy isn’t available here. The message is selected below: long-press and choose “Copy”.' : 'Burada panoya kopyalama kapalı. Mesaj aşağıda seçili: uzun basıp “Kopyala”yı seç.');
+  } else {
+    toast(en ? 'Couldn’t copy. Select the text and copy it manually.' : 'Kopyalanamadı. Metni seçip elle kopyalayabilirsin.');
+  }
 }
 function sendFeedback() {
   if (!feedbackPicked.size) {
@@ -7338,53 +7418,139 @@ function sendFeedback() {
     return;
   }
   const href = feedbackMailHref();
-  toast(S.lang === 'en' ? 'Opening your mail app…' : 'E-posta uygulaması açılıyor…');
-  closeFeedback();
+  toast(S.lang === 'en' ? 'Opening your mail app… if nothing happens, tap “Copy message”.' : 'E-posta uygulaması açılıyor… açılmazsa “Mesajı kopyala”ya dokun.');
+  /* Panel açık kalır: mail uygulaması açılmazsa kullanıcı aynı ekrandan
+     mesajı kopyalayıp elle gönderebilsin. */
   try { location.href = href; } catch (e) {}
 }
-/* Cihaz sallanınca geri bildirim ekranı: ivme değişimi eşiği aşarsa açılır.
-   iOS 13+ hareket iznini kullanıcı etkileşiminden ister; izin bir kez sorulur. */
+/* Cihaz sallanınca geri bildirim ekranı.
+   Telefonlar ivmeyi çok farklı hızlarda bildiriyor: 5 Hz'lik bir sensörde
+   sallama tek örnekte büyük sıçrama, 100 Hz'lik sensörde ise her örnekte
+   küçük değerler üretir. Eski kod yalnızca tek sıçramaya baktığı için
+   yüksek örnekleme hızındaki cihazlarda hiç tetiklenmiyordu. Artık üç yol var:
+   1) güçlü tek sıçrama, 2) kısa pencerede biriken hareket + yön değişimi,
+   3) ivme hiç gelmezse yön sensörü (deviceorientation) yedeği.
+   iOS 13+ hareket iznini kullanıcı etkileşiminden ister; izin alınıncaya
+   kadar her dokunuşta yeniden denenir. */
 (function shakeToFeedback() {
-  if (!('DeviceMotionEvent' in window)) return;
   const PERM_KEY = 'vespir.motionPerm';
-  const THRESHOLD = 17;
-  const COOLDOWN = 2400;
-  let last = { x: 0, y: 0, z: 0 };
+  const SPIKE = 30;        /* tek örnekte ivme değişimi: düşük Hz cihazlar */
+  const IMPULSE = 2.5;     /* pencereye sayılan en küçük hareket */
+  const ENERGY = 36;       /* 900 ms'de biriken hareket: yüksek Hz cihazlar */
+  const WINDOW = 900;
+  const COOLDOWN = 2200;
+  const ORIENT_STEP = 6;   /* yön sensöründe en küçük adım (derece) */
+  const ORIENT_SPIKE = 45; /* tek adımda büyük dönüş (iki kez üst üste) */
+  const ORIENT_ENERGY = 130;
+  let last = null;
+  let lastAt = 0;
+  let impulses = [];
+  let flips = 0;
+  let lastDir = 0;
   let lastHit = 0;
+  let motionSeen = false;
+  let orientSeen = false;
+  let orientLast = null;
+  let orientPeaks = [];
+  let orientJolts = [];
   let started = false;
+  let orientWired = false;
   let permAsked = false;
-  function onMotion(ev) {
-    const a = ev.accelerationIncludingGravity || ev.acceleration;
-    if (!a || a.x == null) return;
-    const delta = Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z);
-    last = { x: a.x, y: a.y, z: a.z };
-    if (delta < THRESHOLD) return;
+  const blocked = () => document.hidden || !!$('.geo-ask, #intro.open, #settings.open, #about.open, #contact.open, #account.open, #privacy.open, #feedback.open');
+  function fire() {
+    impulses = [];
+    flips = 0;
+    orientPeaks = [];
+    orientJolts = [];
+    if (blocked()) return;
     const now = Date.now();
     if (now - lastHit < COOLDOWN) return;
     lastHit = now;
-    if (document.hidden) return;
-    if ($('.geo-ask, #intro.open, #settings.open, #about.open, #contact.open, #account.open, #privacy.open, #feedback.open')) return;
     openFeedback();
     buzz([0, 35, 45, 35]);
+  }
+  function onMotion(ev) {
+    motionSeen = true;
+    const a = ev.accelerationIncludingGravity || ev.acceleration;
+    if (!a) return;
+    const x = Number(a.x), y = Number(a.y), z = Number(a.z);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return;
+    const now = Date.now();
+    /* Uzun aradan sonra gelen ilk örnek eski değerle karşılaştırılırsa
+       telefonu yerinden almak sallama gibi görünür; ilk örnek yalnızca
+       referans olur. */
+    if (!last || now - lastAt > 1500) { last = { x, y, z }; lastAt = now; return; }
+    lastAt = now;
+    const dx = x - last.x;
+    const dy = y - last.y;
+    const dz = z - last.z;
+    last = { x, y, z };
+    const mag = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+    if (mag < IMPULSE) return;
+    if (mag >= SPIKE) { fire(); return; }
+    impulses = impulses.filter((it) => now - it.t <= WINDOW);
+    if (!impulses.length) { flips = 0; lastDir = 0; }
+    impulses.push({ t: now, v: mag });
+    const ax = Math.abs(dx);
+    const ay = Math.abs(dy);
+    const az = Math.abs(dz);
+    const dir = ax >= ay && ax >= az ? Math.sign(dx) : (ay >= az ? Math.sign(dy) : Math.sign(dz));
+    if (dir && lastDir && dir !== lastDir) flips += 1;
+    if (dir) lastDir = dir;
+    const sum = impulses.reduce((acc, it) => acc + it.v, 0);
+    if (sum >= ENERGY && flips >= 2) fire();
+  }
+  /* İvme olayı hiç gelmeyen cihazlarda (bazı Android tarayıcıları ve
+     gömülü webview'ler) yön değişimi sallamayı yakalar. */
+  function onOrient(ev) {
+    orientSeen = true;
+    const g = Number(ev.gamma);
+    const b = Number(ev.beta);
+    if (!Number.isFinite(g) || !Number.isFinite(b)) return;
+    const now = Date.now();
+    if (!orientLast) { orientLast = { g, b }; return; }
+    const d = Math.abs(g - orientLast.g) + Math.abs(b - orientLast.b);
+    orientLast = { g, b };
+    if (d < ORIENT_STEP) return;
+    /* Telefonu yatay/ dikey çevirmek tek büyük adım üretir; sallama ise
+       kısa sürede art arda büyük adımlar üretir. */
+    if (d >= ORIENT_SPIKE) {
+      orientJolts = orientJolts.filter((t) => now - t <= 700);
+      orientJolts.push(now);
+      if (orientJolts.length >= 2) { fire(); return; }
+    }
+    orientPeaks = orientPeaks.filter((it) => now - it.t <= WINDOW);
+    orientPeaks.push({ t: now, v: d });
+    const sum = orientPeaks.reduce((acc, it) => acc + it.v, 0);
+    if (orientPeaks.length >= 3 && sum >= ORIENT_ENERGY) fire();
+  }
+  function wireOrientation() {
+    if (orientWired || motionSeen || orientSeen) return;
+    if (!('DeviceOrientationEvent' in window)) return;
+    orientWired = true;
+    window.addEventListener('deviceorientation', onOrient, { passive: true });
   }
   function listen() {
     if (started) return;
     started = true;
-    window.addEventListener('devicemotion', onMotion, { passive: true });
+    if ('DeviceMotionEvent' in window) window.addEventListener('devicemotion', onMotion, { passive: true });
+    setTimeout(wireOrientation, 5000);
   }
-  const ask = DeviceMotionEvent.requestPermission;
-  if (typeof ask !== 'function') { listen(); return; }
+  if (!('DeviceMotionEvent' in window) && !('DeviceOrientationEvent' in window)) return;
+  const MotionCtor = window.DeviceMotionEvent;
+  const ask = MotionCtor && typeof MotionCtor.requestPermission === 'function' ? MotionCtor.requestPermission.bind(MotionCtor) : null;
+  if (!ask) { listen(); return; }
   let stored = '';
   try { stored = localStorage.getItem(PERM_KEY) || ''; } catch (e) {}
   if (stored === 'granted') { listen(); return; }
-  if (stored === 'denied') return;
   const arm = () => {
     document.removeEventListener('pointerdown', arm, true);
+    document.removeEventListener('touchstart', arm, true);
     document.removeEventListener('keydown', arm, true);
     if (permAsked) return;
     permAsked = true;
     try {
-      ask.call(DeviceMotionEvent).then((result) => {
+      Promise.resolve(ask()).then((result) => {
         if (result === 'granted') {
           try { localStorage.setItem(PERM_KEY, 'granted'); } catch (e) {}
           listen();
@@ -7396,13 +7562,18 @@ function sendFeedback() {
            sonraki dokunuşta izin yeniden sorulabilsin. */
         permAsked = false;
         document.addEventListener('pointerdown', arm, true);
+        document.addEventListener('touchstart', arm, true);
         document.addEventListener('keydown', arm, true);
       });
     } catch (e) {
       permAsked = false;
+      document.addEventListener('pointerdown', arm, true);
+      document.addEventListener('touchstart', arm, true);
+      document.addEventListener('keydown', arm, true);
     }
   };
   document.addEventListener('pointerdown', arm, true);
+  document.addEventListener('touchstart', arm, true);
   document.addEventListener('keydown', arm, true);
 }());
 function toggleScheme() {
@@ -7577,6 +7748,8 @@ function bindStaticEvents() {
   if (feedbackBackdrop) feedbackBackdrop.addEventListener('click', closeFeedback);
   const feedbackSend = $('#feedbackSend');
   if (feedbackSend) feedbackSend.addEventListener('click', sendFeedback);
+  const feedbackCopy = $('#feedbackCopy');
+  if (feedbackCopy) feedbackCopy.addEventListener('click', copyFeedback);
   const feedbackCats = $('#feedbackCats');
   if (feedbackCats) feedbackCats.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-feedback-cat]');

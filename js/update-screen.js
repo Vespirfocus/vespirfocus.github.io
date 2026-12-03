@@ -8,6 +8,20 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v68: {
+      tr: [
+        'Sallama artık daha çok telefonda algılanıyor: hızlı sensörlü cihazlarda kısa sürede biriken hareket ve yön değişimi de sayılıyor, tek büyük sarsıntı da yetiyor. İvme hiç gelmezse yön sensörü devreye giriyor.',
+        'Hareket izni verilene kadar her dokunuşta yeniden soruluyor; bir kez reddedildi diye sallama tamamen kapanmıyor.',
+        'Yeni “Mesajı kopyala” düğmesi: e-posta uygulaması açılmazsa kategori ve yazdıkların panoya kopyalanıyor, vespirfocuslabs@gmail.com adresine yapıştırıp gönderebilirsin.',
+        'Sürüm damgaları v68 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'Shake detection now works on more phones: on fast sensors the motion collected over a short window and direction changes also count. If no accelerometer data arrives at all, the orientation sensor takes over.',
+        'Motion permission is asked again on each tap until it is granted, so a single refusal no longer disables shaking for good.',
+        'New “Copy message” button: if your mail app doesn’t open, your categories and note are copied to the clipboard so you can paste them into an email to vespirfocuslabs@gmail.com.',
+        'Version stamps are v68 and the offline cache name is refreshed.'
+      ]
+    },
     v67: {
       tr: [
         'Cihazı sallayınca geri bildirim ekranı geliyor: bir kategori seç, istersen kendi cümleni yaz. “Gönder” e-posta uygulamasını açar; seçtiğin kategoriler ve yazdıkların doğrudan vespirfocuslabs@gmail.com adresine eklenir.',
