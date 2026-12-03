@@ -767,7 +767,8 @@ main.app input, main.app textarea { user-select: text; -webkit-user-select: text
   isolation: isolate;
   transform-style: preserve-3d;
   transition: border-color .6s;
-  animation: cardIn 1.05s var(--soft) both .1s;
+  /* Açılış hızlı hissettirsin: kart 1,15 sn yerine 0,6 sn'de yerine oturur. */
+  animation: cardIn .6s var(--soft) both;
   /* Kart arkasındaki animasyonlu dünyayı her karede bulanıklaştırmak en
      pahalı işti. Cam hissi opak katman, kenar ışığı ve iç gölgeyle korunuyor. */
   -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -7335,3 +7336,39 @@ html[data-perf="low"] .cycle-dot { filter: none !important; }
 html[data-perf="low"] .focus-card-backdrop,
 html[data-perf="low"] .about-backdrop,
 html[data-perf="low"] .update-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ============================================================
+   YATAY TELEFON / TABLET: MASAÜSTÜ (PC) KOMPOZİSYONU
+   PC dışındaki cihazlarda ekran yataya döndüğünde uygulama masaüstü
+   görünümüne geçer: sayaç ekranın ortasında, Vespır solda durur.
+   Bilgisayarda hiçbir şey değişmez (html[data-layout] boş kalır).
+   ============================================================ */
+html[data-layout="desktop"] main.app {
+  display: block;
+  /* ui-fixes.css'teki yatay mod boşlukları (92px alt boşluk, iPhone alt barı)
+     bu cihazlarda kartı gereksiz küçültüyordu; masaüstü kompozisyonunda
+     kart ekranın ortasına tam oturur. */
+  padding: 62px 12px 12px !important;
+}
+html[data-layout="desktop"] .stage-col {
+  position: absolute;
+  left: 50%;
+  top: var(--stage-top, 50%);
+  transform: translate(-50%, -50%) scale(var(--stage-fit, 1));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+html[data-layout="desktop"] .under-hint { display: flex !important; }
+html[data-layout="desktop"] .cat-stage:not([data-phase="focus"]) {
+  position: fixed;
+  left: clamp(6px, 2.5vw, 40px);
+  top: 50%;
+  width: 320px;
+  height: 402px;
+  transform: translateY(-50%) scale(var(--cat-fit, .8));
+  transform-origin: 0 50%;
+}
+/* Yatay kompakt düzende gizlenen kedi baloncuğu ve tüneği masaüstünde görünür. */
+html[data-layout="desktop"] .cat-stage .cat-bubble { display: block !important; }
+html[data-layout="desktop"] .cat-stage .cat-perch { display: flex !important; }
+html[data-layout="desktop"] .cat-stage .cat-name-pill { display: flex !important; }

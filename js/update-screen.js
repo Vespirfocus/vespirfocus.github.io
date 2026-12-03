@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v65: {
+      tr: [
+        'Titreşimler yeniden yazıldı: odak bitişinde üçlü vuruşlar ve uzun bir kapanış, mola bitişinde iki yumuşak vuruş çalan ritmik bir desen var; artık tekdüze bir uğultu değil.',
+        'Hava bildirimi artık gerçekten geliyor: service worker arka planda havayı kontrol edip günde bir kez şemsiye, mont ya da güneş gözlüğü uyarısı gönderiyor; uygulama açıkken de aynı uyarı bir kez gösteriliyor.',
+        'Açılış düzeltildi ve hızlandı: kayıtlı tema ve sistemin açık/koyu tercihi ilk karede uygulanıyor, durum çubuğu rengi temayla eşleşiyor; giriş SDK’sı ve özel sesler artık açılışı beklemiyor.',
+        'PC dışındaki tüm cihazlarda ekranı yataya çevirdiğinde uygulama masaüstü (PC) arayüzüne dönüyor: sayaç ortada, Vespır solda. Bilgisayarda görünüm aynı kalıyor.',
+        'Sürüm damgaları v65 ve çevrimdışı önbellek adı yenilendi; tarayıcı eski dosyaları takılı bırakmıyor.'
+      ],
+      en: [
+        'Vibrations were rewritten: focus ends with three taps and a long closing buzz, breaks end with two soft taps, all in a rhythm rather than one dull hum.',
+        'Weather notifications now really arrive: the service worker checks the weather in the background and sends one umbrella, coat or sunglasses alert a day; the same alert also appears once while the app is open.',
+        'Startup is fixed and faster: your saved theme and the system light/dark preference are applied on the first frame, the status-bar colour matches the theme, and the sign-in SDK and custom sounds no longer block the launch.',
+        'On every non-PC device, rotating to landscape now switches to the desktop (PC) interface: timer centred, Vespır on the left. On a computer nothing changes.',
+        'Version stamps are v65 and the offline cache name is refreshed, so the browser no longer keeps stale files.'
+      ]
+    },
     v64: {
       tr: [
         'Odak kartının altındaki platform kısayolları (Instagram, X, WhatsApp, Telegram, Facebook) kaldırıldı; kartın altında yalnızca Paylaş, İndir ve Kapat düğmeleri kaldı.',

@@ -332,8 +332,19 @@ if (noteEl && isFile) paintAccountNote();
 paintUser(null);
 /* “Google ile yenile” düğmesi aynı giriş akışını açar. */
 if (refreshBtn && googleBtn) refreshBtn.addEventListener('click', () => googleBtn.click());
-/* Açılışta oturumu geri yükle: F5 / yenileme sonrası giriş görünür kalır. */
-if (!isFile) loadFirebase().catch(() => {});
+/* Firebase SDK'sı (iki büyük modül) açılışta indirilmez: hesap paneli ilk kez
+   açıldığında yüklenir. Böylece açılış hızlanır; hatırlanan hesap yerelde
+   zaten görünür ve oturum panel açılınca doğrulanır. */
+function warmFirebase() {
+  if (isFile) return;
+  loadFirebase().catch(() => {});
+}
+const accountEntry = document.getElementById('accountBtn');
+if (accountEntry) accountEntry.addEventListener('click', warmFirebase);
+document.addEventListener('vespir:account', warmFirebase);
+/* Yönlendirmeli girişten dönüşte panel açılmasa bile sonuç kaybolmasın:
+   işaret varsa kısa süre sonra SDK yüklenip oturum yakalanır. */
+if (!isFile && pendingRedirectAge() >= 0) setTimeout(warmFirebase, 1500);
 if (signOutBtn) signOutBtn.addEventListener('click', async () => {
   if (busy) return;
   if (!fb || !auth) {

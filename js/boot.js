@@ -20,14 +20,49 @@
       try { broken = localStorage.getItem('vespir.brokenScreen') || ''; } catch (eB) {}
       document.documentElement.dataset.brokenScreen = broken === '1' ? '1' : '0';
     } catch (eL) {}
+    /* Tema renkleri (app.css ile aynı): durum çubuğu ve ilk boyanan zemin
+       kayıtlı temanın rengiyle açılsın, eski tema bir an bile görünmesin. */
+    var THEME_COLORS = {
+      sakura:    { light: '#fdf3f7', dark: '#150c18' },
+      midnight:  { light: '#f7f7f8', dark: '#050506' },
+      forest:    { light: '#f1f7ee', dark: '#06110c' },
+      sunset:    { light: '#fff5ec', dark: '#130b0a' },
+      lavender:  { light: '#f8f4ff', dark: '#0c0817' },
+      ocean:     { light: '#eefbff', dark: '#030d14' },
+      peach:     { light: '#fff8f4', dark: '#170d0a' },
+      mint:      { light: '#f1fdf8', dark: '#04110d' },
+      cocoa:     { light: '#fbf6f1', dark: '#120d0a' },
+      galaxy:    { light: '#f3f1ff', dark: '#07040f' },
+      noel:      { light: '#eef6fb', dark: '#050e16' },
+      halloween: { light: '#f1ecef', dark: '#07050a' }
+    };
+    /* Cadılar Bayramı 31 Ekim 2027'ye kadar kilitli: ilk karede de açılmaz. */
+    var HALLOWEEN_UNLOCK_AT = new Date(2027, 9, 31, 0, 0, 0).getTime();
+    var prefersDark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    function paintShell() {
+      var html = document.documentElement;
+      var theme = html.dataset.theme || 'midnight';
+      var mode = html.dataset.mode === 'light' ? 'light' : 'dark';
+      var pal = THEME_COLORS[theme] || THEME_COLORS.midnight;
+      var color = mode === 'light' ? pal.light : pal.dark;
+      html.style.colorScheme = mode;
+      html.style.backgroundColor = color;
+      var meta = document.getElementById('metaTheme');
+      if (meta) meta.setAttribute('content', color);
+    }
+    try { paintShell(); } catch (eS) {}
     try {
       var raw = localStorage.getItem('vespir.v1');
       if (!raw) return;
       var d = JSON.parse(raw);
       var html = document.documentElement;
-      if (d.theme) html.dataset.theme = d.theme;
-      if (d.mode && d.mode !== 'auto') html.dataset.mode = d.mode;
-      else if (d.mode === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) html.dataset.mode = 'dark';
+      if (d.theme && THEME_COLORS[d.theme] && !(d.theme === 'halloween' && Date.now() < HALLOWEEN_UNLOCK_AT)) {
+        html.dataset.theme = d.theme;
+      }
+      /* auto: sistem tercihi neyse o. Önceden sistem açıkken de koyu tema
+         kalıyor, uygulama açılırken bir an eski tema görünüyordu. */
+      if (d.mode === 'light' || d.mode === 'dark') html.dataset.mode = d.mode;
+      else if (d.mode === 'auto') html.dataset.mode = prefersDark ? 'dark' : 'light';
       if (d.lang === 'en') { html.lang = 'en'; html.dataset.lang = 'en'; }
       else { html.lang = 'tr'; html.dataset.lang = 'tr'; }
       if (d.cat) {
@@ -36,5 +71,6 @@
         var sc = Number(d.cat.scale);
         if (sc >= .8 && sc <= 1.2) html.style.setProperty('--cat-scale', sc);
       }
+      paintShell();
     } catch (e) {}
   })();

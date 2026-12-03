@@ -1257,6 +1257,8 @@ function applyTheme(animate = false, sourceEl = null) {
     html.dataset.mode = mode;
     html.dataset.motion = 'high';
     html.style.colorScheme = mode;
+    /* boot.js'in ilk kare için yazdığı zemin rengi de yeni temayla güncellenir. */
+    html.style.backgroundColor = mode === 'dark' ? THEMES[S.theme].metaDark : THEMES[S.theme].metaLight;
     updatePawColor();
     /* Kitap teması renklerle aynı anda değişsin: tema geçişi animasyonlu
        yoldan gelse de Vespır doğru kitabı okur. */
@@ -3783,6 +3785,15 @@ function updateNotifyStatus() {
   el.className = 'notify-status' + (tone ? ' ' + tone : '');
   el.innerHTML = text;
 }
+/* Ritmik titreşim desenleri. navigator.vibrate deseni [duraklama, titreşim,
+   duraklama, titreşim…] biçimindedir; aşağıdaki diziler kısa vuruşlardan oluşan
+   bir ritim kurar: üç kısa vuruş, nefes, tekrar ve uzun bir kapanış. */
+const HAPTIC = {
+  /* Odak bitti: üçlü vuruş · nefes · üçlü vuruş · uzun kapanış */
+  focusEnd: [0, 55, 45, 55, 45, 55, 140, 150, 55, 45, 55, 45, 55, 170, 220],
+  /* Mola bitti: iki yumuşak vuruş · kısa es · tek vuruş */
+  breakEnd: [0, 45, 60, 45, 130, 55, 70, 160]
+};
 function buzz(pattern) {
   if (!S.haptic || !navigator.vibrate) return;
   try { navigator.vibrate(pattern); } catch (e) {}
@@ -3861,6 +3872,11 @@ let msgHiddenAt = 0;
 let lastInviteAt = 0;
 let lastWeatherLineAt = 0;
 let weatherGeo = null; /* yaklaşık (0,1°) koordinat; yalnızca SW'nin hava uyarısı sorgusu için tercih kaydına yazılır */
+/* Gün içinde en fazla bir hava uyarısı: hem uygulama açıkken hem arka planda
+   aynı günü işaretleriz, böylece uyarı iki kez gelmez. */
+const WEATHER_ALERT_KEY = 'vespir.weatherAlertDay';
+let weatherAlertDay = '';
+try { weatherAlertDay = localStorage.getItem(WEATHER_ALERT_KEY) || ''; } catch (e) {}
 function quietHours(now = new Date()) {
   const h = now.getHours();
   return h >= 23 || h < 5;
@@ -4453,6 +4469,7 @@ function updateWeather(force) {
       if (!c || !Number.isFinite(Number(c.weather_code))) return null;
       weatherNow = { code: Number(c.weather_code), temp: Number(c.temperature_2m), day: Number(c.is_day) !== 0, wind: Number(c.wind_speed_10m), at: Date.now() };
       writeMessagePrefs();
+      maybeWeatherAlert().catch(() => {});
       return weatherNow;
     } catch (e) {
       return null;
@@ -4547,11 +4564,73 @@ async function writeMessagePrefs() {
       wet: w ? wetKind(w) : '',
       geo: weatherDenied ? null : (weatherGeo || prevGeo),
       lastMsgAt: S.lastMsgAt || 0,
-      umbrellaDay,
+      umbrellaDay: weatherAlertDay || umbrellaDay,
       umbrellaCheckedDay
     };
     await cache.put(key, new Response(JSON.stringify(prefs), { headers: { 'Content-Type': 'application/json' } }));
   } catch (e) {}
+}
+/* Hava uyarısı metinleri: service worker'ın arka plan havuzuyla aynı türleri
+   kullanır (fırtına, kar, sis, yağmur, çisenti, rüzgâr, sıcak). */
+function weatherAlertMessage(kind) {
+  const en = S.lang === 'en';
+  const tr = {
+    storm: ['Fırtına var', 'Gök gürlüyor. Dışarı çıkacaksan sağlam bir yağmurluk ve şemsiye al.'],
+    snow: ['Kar yağıyor', 'Kar başladı. Kalın giyin, patiler üşümesin.'],
+    fog: ['Sis var', 'Görüş azalmış. Yola çıkacaksan biraz daha dikkatli ol.'],
+    rain: ['Şemsiyeni al', 'Dışarıda yağmur var. Şemsiyeni almayı unutma.'],
+    drizzle: ['İnce bir çisenti var', 'Hafifçe çiseliyor; ince bir yağmurluk işini görür.'],
+    windy: ['Rüzgâr sert', 'Bugün rüzgâr kuvvetli. İnce bir mont almayı düşün.'],
+    clear_hot: ['Hava çok sıcak', 'Güneş yakıyor. Suyunu ve güneş gözlüğünü yanına al.']
+  };
+  const eng = {
+    storm: ['Storm outside', 'Thunder is rolling. If you head out, take a sturdy raincoat and an umbrella.'],
+    snow: ['It’s snowing', 'Snow has started. Dress warmly so your paws stay cozy.'],
+    fog: ['Fog outside', 'Visibility is low. Take a little extra care if you’re heading out.'],
+    rain: ['Take an umbrella', 'It’s raining outside. Don’t forget your umbrella.'],
+    drizzle: ['A light drizzle', 'It’s drizzling; a thin raincoat will do the job.'],
+    windy: ['Strong wind', 'The wind is strong today. A light jacket might help.'],
+    clear_hot: ['Very hot outside', 'The sun is strong. Take your water and sunglasses with you.']
+  };
+  const m = (en ? eng : tr)[kind];
+  return m ? { title: m[0], body: m[1] } : null;
+}
+async function sendWeatherAlert(msg) {
+  const opts = {
+    body: msg.body, icon: notifyIcon(), badge: NOTIFY_BADGE,
+    tag: 'vespir-weather', renotify: true,
+    data: { url: location.origin + location.pathname }
+  };
+  try {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.active) { await reg.showNotification(msg.title, opts); return true; }
+    }
+    const n = new Notification(msg.title, opts);
+    n.onclick = () => { try { window.focus(); } catch (e) {} n.close(); };
+    return true;
+  } catch (e) { return false; }
+}
+/* Uygulama açıkken hava uyarısı: günde bir kez, 23.00–05.00 arası sessiz.
+   Arka plan (periodicSync) çalışmayan tarayıcılarda da uyarı böyle ulaşır. */
+async function maybeWeatherAlert() {
+  if (!S.catMessages || !weatherNow) return false;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  if (quietHours()) return false;
+  const day = todayKey();
+  if (weatherAlertDay === day) return false;
+  const kind = weatherAlertKind(weatherNow);
+  const msg = kind ? weatherAlertMessage(kind) : null;
+  if (!msg) return false;
+  const ok = await sendWeatherAlert(msg);
+  /* Gün işareti yalnızca bildirim gerçekten gösterildiyse yazılır; izin
+     sonradan verilirse uyarı yine denenebilsin. */
+  if (ok) {
+    weatherAlertDay = day;
+    try { localStorage.setItem(WEATHER_ALERT_KEY, day); } catch (e) {}
+    writeMessagePrefs();
+  }
+  return ok;
 }
 async function syncPeriodicMessages() {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
@@ -4562,6 +4641,8 @@ async function syncPeriodicMessages() {
     if (want) {
       const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
       if (st.state === 'granted') await reg.periodicSync.register('vespir-hello', { minInterval: 3 * 3600 * 1000 });
+      /* periodicSync desteklenmese bile tek seferlik arka plan denemesi yapılsın. */
+      if (reg.sync) { try { await reg.sync.register('vespir-hello'); } catch (eS) {} }
     } else {
       const tags = await reg.periodicSync.getTags();
       if (tags.includes('vespir-hello')) await reg.periodicSync.unregister('vespir-hello');
@@ -5733,7 +5814,7 @@ function finishPhaseNow() {
     // Odak bittikten sonra kartı hemen göster (kutlama öncesine)
     openFocusCard(cardData);
     playCue('end');
-    buzz([28, 70, 28, 70, 28, 120, 56]);
+    buzz(HAPTIC.focusEnd);
     const notice = completionNotice('focus', doneMin);
     notifyUser(notice.title, notice.body);
     const celebrateNow = () => {
@@ -5759,7 +5840,7 @@ function finishPhaseNow() {
     }
   } else {
     playCue('end');
-    buzz([24, 80, 24]);
+    buzz(HAPTIC.breakEnd);
     const notice = completionNotice('break', doneMin);
     notifyUser(notice.title, notice.body);
     showCelebrate('mola tamam',
@@ -5842,7 +5923,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v64';
+const APP_VERSION = 'v65';
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -7030,6 +7111,8 @@ function openAccount() {
   closeAbout();
   closeContact();
   closePrivacy();
+  /* Hesap paneli açılırken giriş SDK'sı yüklenir; açılışta indirilmez. */
+  try { document.dispatchEvent(new CustomEvent('vespir:account')); } catch (e) {}
   const el = $('#account');
   if (!el || el.classList.contains('open')) return;
   accountLastFocus = document.activeElement;
@@ -7635,6 +7718,28 @@ function queueFitStage() {
   if (stageFitRaf) cancelAnimationFrame(stageFitRaf);
   stageFitRaf = requestAnimationFrame(() => { stageFitRaf = 0; fitStage(); });
 }
+/* PC dışındaki cihazlar (telefon/tablet) yataya döndüğünde masaüstü
+   kompozisyonuna geçilir: sayaç ekranın ortasında, Vespır solda ve ipucu
+   satırı görünür olur. Bilgisayarda davranış değişmez. */
+const PC_DEVICE = (() => {
+  try {
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) return false;
+    return !/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(navigator.userAgent || '');
+  } catch (e) { return true; }
+})();
+function syncLayoutMode() {
+  const wantDesktop = !PC_DEVICE && innerWidth > innerHeight && innerWidth >= 480;
+  const next = wantDesktop ? 'desktop' : '';
+  if (html.dataset.layout !== next) html.dataset.layout = next;
+  if (wantDesktop) {
+    /* Kedi sahnesi kısa yatay ekrana sığsın: yüksekliğe göre ölçeklenir. */
+    const fit = clamp((innerHeight - 28) / 470, .42, 1);
+    html.style.setProperty('--cat-fit', fit.toFixed(3));
+  } else {
+    html.style.removeProperty('--cat-fit');
+  }
+  queueFitStage();
+}
 function runSelfTest() {
   const issues = [];
   const required = ['#startBtn', '#resetBtn', '#ringProgress', '#catMount .cat-wrap', '#settings', '#themeGrid .theme-card', '#catBubble', '#sessionNameInput', '#quickFocus'];
@@ -7713,8 +7818,9 @@ async function boot() {
     document.documentElement.dataset.lowfx = S.perf ? '1' : '0';
     try { localStorage.setItem('vespir.lowfx', S.perf ? '1' : '0'); } catch (e) {}
   }
-  await restorePersistedSounds();
-  prepareSoundState();
+  /* Özel sesler IndexedDB'den gelir; açılış karesini beklemez.
+     Ses hazır olunca seçim doğrulanır, sahne hemen çizilir. */
+  restorePersistedSounds().then(prepareSoundState).catch(() => prepareSoundState());
   /* Ayar DOM'u ilk açılışta kurulur; boş zamanda önceden hazırlanır.
      Açılış karesinde yüzlerce düğüm oluşturmak yerine sahne hemen çizilir. */
   const buildSettingsLater = () => buildSettingsUI();
@@ -7746,25 +7852,28 @@ async function boot() {
   setTimeout(() => {
     if ('requestIdleCallback' in window) requestIdleCallback(lateBoot, { timeout: 800 });
     else lateBoot();
-  }, 1200);
+  }, 700);
   bindStaticEvents();
   syncSceneEffects();
   /* Seçili dil düğmesi açılışta da işaretli olsun; İngilizce kayıtlıysa arayüz de çevrilsin. */
   syncLangButtons();
   if (S.lang === 'en') refreshLanguageChrome();
+  syncLayoutMode();
   fitStage();
   requestAnimationFrame(fitStage);
   setTimeout(fitStage, 620);
-  window.addEventListener('resize', queueFitStage, { passive: true });
+  window.addEventListener('resize', syncLayoutMode, { passive: true });
   /* Döndürmede tarayıcı yüksekliği gecikmeli günceller: doğrudan ve üç turda
      ölçülür. rAF arka planda durabildiği için ilk ölçüm beklenmez. */
   const resyncStage = () => {
+    syncLayoutMode();
     fitStage();
     setTimeout(fitStage, 240);
     setTimeout(() => { fitStage(); if (noteState.open) noteFitPanel(); }, 560);
   };
   window.addEventListener('orientationchange', resyncStage, { passive: true });
   window.addEventListener('resize', () => {
+    syncLayoutMode();
     fitStage();
     if (noteState.open) noteFitPanel();
     clearTimeout(resyncStage._t);

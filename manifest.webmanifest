@@ -12,9 +12,9 @@
     "standalone"
   ],
   "prefer_related_applications": false,
-  "orientation": "portrait-primary",
-  "background_color": "#050e16",
-  "theme_color": "#050e16",
+  "orientation": "any",
+  "background_color": "#050506",
+  "theme_color": "#050506",
   "categories": [
     "productivity",
     "lifestyle"
