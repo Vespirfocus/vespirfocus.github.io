@@ -8,6 +8,26 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v70: {
+      tr: [
+        'Sallama artık en ufak sarsıntıda açılmıyor: iki güçlü sarsıntı ya da kısa sürede biriken belirgin hareket gerekiyor. “Telefonunu salla” ipucu da yalnızca dokunmatik telefon ve tabletlerde çıkıyor.',
+        'Odaklanırken sayaç kartının üstünde her temaya özel bir süs şeridi beliriyor (Noel ışıkları, Sakura çiçekleri, yıldızlar, yapraklar…).',
+        'Vespır\'ın arkasında artık 2B bir oda var: TV, koltuk, pencere, lamba, halı. Her odak turunda odanın renkleri değişiyor; Vespır bazen camı kırıyor, bazen koltukları tırmalıyor.',
+        'Ayarlar → Zaman bölümüne istatistikler eklendi: bu hafta, bu ay ve son 3 ayın odak süreleri, seans sayıları ve günlük ortalaması. Girişliyken ayarlar ve istatistikler Google hesabına kaydedilir, aynı hesapla girince geri gelir.',
+        'Bildirimler artık günde tam 5 kez geliyor: 09.30, 12.30, 15.30, 18.30, 21.00. Uygulama kapalıyken de arka plan eşitlemesiyle gelmeye çalışır.',
+        'Hava bilgisi Open-Meteo yerine MET Norway (api.met.no) kaynağından alınıyor. “Ses düzeyi” ayarı kaldırıldı; “Mesajı kopyala” düğmesi yenilendi; site adı yerine her yerde Vespır yazıyor.',
+        'Yatay ekran, katlanabilir cihazlar, küçük telefonlar ve çentikli ekranlar için uyumluluk düzeltmeleri; PWA açıldığında güncelleme denetimi güçlendirildi. Yazım yanlışları düzeltildi (ör. “Çan” sesi) ve Vespır Google aramasında daha kolay bulunsun diye sayfa verileri eklendi.'
+      ],
+      en: [
+        'Shaking no longer opens the screen on the tiniest bump: it takes two strong jolts or clear motion collected over a short window. The “Shake your phone” tip now appears only on touch phones and tablets.',
+        'While focusing, a theme-specific ornament strip appears above the timer card (Christmas lights, Sakura blossoms, stars, leaves…).',
+        'There is now a 2D room behind Vespır: TV, couch, window, lamp, rug. Its colours change every focus round, and Vespır sometimes breaks the window or scratches the couch.',
+        'Settings → Time now has statistics: focus time, sessions and daily average for this week, this month and the last 3 months. When signed in, settings and stats are saved to your Google account and restored on any device with the same account.',
+        'Notifications now arrive exactly five times a day: 09:30, 12:30, 15:30, 18:30, 21:00. Background sync also tries while the app is closed.',
+        'Weather now comes from MET Norway (api.met.no) instead of Open-Meteo. The “Volume level” setting was removed, the “Copy message” button was redesigned, and the app is called Vespır everywhere instead of the longer site name.',
+        'Fixes for landscape screens, foldables, small phones and notched displays; PWA update checks are stronger when opened as an app. Typos fixed (e.g. the “Chime” sound) and page data added so Vespır is easier to find on Google.'
+      ]
+    },
     v69: {
       tr: [
         'Cihazını sallayınca açılan geri bildirim ekranında artık “Cihazını salladın” başlığı var; ekranı düğmeyle açtığında “Geri bildirim gönderiyorsun” yazıyor.',

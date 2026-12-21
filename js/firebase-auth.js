@@ -144,6 +144,13 @@ function setBusy(on) {
 function paintUser(next) {
   user = next || null;
   if (user) saveRemembered(user);
+  /* Uygulamanın geri kalanı (bulut eşitleme) oturum değişimini buradan öğrenir. */
+  try {
+    document.dispatchEvent(new CustomEvent('vespir:auth', {
+      detail: { user: user && user.uid ? { uid: user.uid, email: user.email || '' } : null }
+    }));
+  } catch (e) {}
+  if (noteEl) paintAccountNote();
   /* Firebase oturumu yoksa son hesap yerelden gösterilir: uygulama kapanıp
      açıldığında hesap paneli “giriş yap”a dönmez. */
   const remembered = user ? null : readRemembered();
@@ -179,6 +186,15 @@ function paintUser(next) {
   }
   if (refreshBtn) refreshBtn.hidden = !(signed && !user);
 }
+/* Ayarların ve istatistiklerin Google hesabına eşitlenmesi için kimlik belirteci. */
+window.VespirAuth = {
+  token: async () => {
+    try {
+      if (!user || typeof user.getIdToken !== 'function') return null;
+      return await user.getIdToken();
+    } catch (e) { return null; }
+  }
+};
 // Dil değişince hesap metinlerini yeniden çiz
 document.addEventListener('vespir:lang', () => {
   paintUser(user);

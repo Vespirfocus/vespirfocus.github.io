@@ -4575,7 +4575,12 @@ html[data-mode="dark"] .notify-status.warn b { color: #ffc07a; }
 .feedback-foot .btn.primary { flex: 1; min-width: 0; height: 48px; font-size: 13.5px; }
 .feedback-foot .btn.primary:disabled { opacity: .38; pointer-events: none; }
 .feedback-foot .btn.text { flex: none; }
-.btn.ghost.feedback-copy { width: 100%; height: 44px; margin-top: 10px; justify-content: center; font-size: 12.5px; gap: 6px; }
+.btn.ghost.feedback-copy { width: 100%; height: 46px; margin-top: 10px; padding: 0 16px; justify-content: center; gap: 8px; font-size: 12.5px; font-weight: 650; letter-spacing: .01em; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--ink); box-shadow: none; }
+.btn.ghost.feedback-copy svg { width: 15px; height: 15px; flex: none; color: var(--accent); }
+.btn.ghost.feedback-copy:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 15%, transparent); border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); }
+.btn.ghost.feedback-copy:active:not(:disabled) { transform: scale(.985); }
+.btn.ghost.feedback-copy:disabled { opacity: .42; box-shadow: none; border-color: var(--line); background: transparent; }
+.btn.ghost.feedback-copy:disabled svg { color: var(--ink-3); }
 .feedback-note { margin-top: 10px; }
 /* Sallayarak gelindiğinde ekranın kimliği: “Cihazını salladın”. */
 .feedback-shake-title { margin: 0 0 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
@@ -7414,3 +7419,282 @@ html[data-layout="desktop"] .cat-stage:not([data-phase="focus"]) {
 html[data-layout="desktop"] .cat-stage .cat-bubble { display: block !important; }
 html[data-layout="desktop"] .cat-stage .cat-perch { display: flex !important; }
 html[data-layout="desktop"] .cat-stage .cat-name-pill { display: flex !important; }
+
+/* ============================================================
+   v70: ODAK SÜSÜ (her tema için sayaç üstünde)
+   Odak başlayınca tema-deco gizlenir; yerine bu şerit görünür.
+   ============================================================ */
+.focus-fx {
+  position: absolute; left: 20px; right: 20px; top: 4px; height: 17px; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between;
+  pointer-events: none; opacity: 0; transform: translateY(-5px);
+  transition: opacity .55s ease, transform .55s var(--spring);
+}
+body.focus-active .focus-fx { opacity: 1; transform: none; }
+.focus-fx i { display: block; width: 8px; height: 8px; flex: none; opacity: .96; animation: focusFxBob 2.9s ease-in-out infinite; }
+.focus-fx i:nth-child(2) { animation-delay: -.4s; }
+.focus-fx i:nth-child(3) { animation-delay: -.8s; }
+.focus-fx i:nth-child(4) { animation-delay: -1.2s; }
+.focus-fx i:nth-child(5) { animation-delay: -1.6s; }
+.focus-fx i:nth-child(6) { animation-delay: -2s; }
+.focus-fx i:nth-child(7) { animation-delay: -2.4s; }
+.focus-fx i:nth-child(8) { animation-delay: -.6s; }
+.focus-fx i:nth-child(9) { animation-delay: -1s; }
+.focus-fx i:nth-child(10) { animation-delay: -1.4s; }
+@keyframes focusFxBob { 0%, 100% { transform: translateY(0) scale(1); opacity: .82; } 50% { transform: translateY(3px) scale(1.14); opacity: 1; } }
+/* Sakura: pembe çiçekler */
+html[data-theme="sakura"] .focus-fx i {
+  width: 11px; height: 11px; background: linear-gradient(150deg, #ffe3ee, #ff9cc4 62%, #f278a8);
+  clip-path: polygon(50% 0, 61% 34%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 34%);
+  filter: drop-shadow(0 0 6px rgba(255, 130, 180, .65));
+}
+/* Siyah: parlak yıldızlar */
+html[data-theme="midnight"] .focus-fx i {
+  width: 10px; height: 10px; background: radial-gradient(circle at 50% 50%, #fff, #9fd4ff 55%, #4a8fd0);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  filter: drop-shadow(0 0 7px rgba(120, 200, 255, .85));
+}
+html[data-mode="light"][data-theme="midnight"] .focus-fx i { background: radial-gradient(circle at 50% 50%, #f2faff, #57a3e6 52%, #1f6bb0); filter: drop-shadow(0 0 4px rgba(38, 118, 186, .45)); }
+/* Orman: yapraklar */
+html[data-theme="forest"] .focus-fx i {
+  width: 11px; height: 7px; border-radius: 0 100% 0 100%;
+  background: linear-gradient(140deg, #a9e5b4, #3f9a68);
+  filter: drop-shadow(0 0 5px rgba(90, 190, 130, .5));
+}
+html[data-theme="forest"] .focus-fx i:nth-child(odd) { transform: rotate(-32deg); }
+html[data-theme="forest"] .focus-fx i:nth-child(even) { transform: rotate(26deg); }
+/* Gün Batımı: ışık çizgileri */
+html[data-theme="sunset"] .focus-fx i {
+  width: 3px; height: 13px; border-radius: 999px;
+  background: linear-gradient(180deg, #ffe0a0, #ff8f6a 70%, #ff6f91);
+  box-shadow: 0 0 8px rgba(255, 150, 110, .7);
+}
+/* Lavanta: mor çiçekler */
+html[data-theme="lavender"] .focus-fx i {
+  width: 11px; height: 11px;
+  background:
+    radial-gradient(circle at 30% 30%, #efe2ff 0 2.8px, transparent 3px),
+    radial-gradient(circle at 70% 30%, #efe2ff 0 2.8px, transparent 3px),
+    radial-gradient(circle at 30% 70%, #e3d1ff 0 2.8px, transparent 3px),
+    radial-gradient(circle at 70% 70%, #e3d1ff 0 2.8px, transparent 3px);
+  filter: drop-shadow(0 0 5px rgba(186, 150, 255, .65));
+}
+/* Okyanus: baloncuklar */
+html[data-theme="ocean"] .focus-fx i {
+  width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(200, 248, 255, .85);
+  background: radial-gradient(circle at 34% 30%, rgba(255,255,255,.95) 0 1.5px, transparent 1.9px), radial-gradient(circle at 50% 52%, rgba(170, 244, 255, .55), rgba(70, 190, 225, .22));
+  box-shadow: 0 0 8px rgba(120, 225, 245, .5);
+}
+html[data-mode="light"][data-theme="ocean"] .focus-fx i { border-color: rgba(22, 122, 158, .9); box-shadow: 0 0 6px rgba(26, 140, 175, .4); }
+/* Şeftali: bulutlar */
+html[data-theme="peach"] .focus-fx i {
+  width: 12px; height: 7px; border-radius: 999px; background: #ffd6c8;
+  box-shadow: 3.5px -2px 0 -1px #ffd6c8, -3.5px -1px 0 -1px #ffe6dc, 0 0 8px rgba(255, 175, 150, .45);
+}
+html[data-mode="light"][data-theme="peach"] .focus-fx i { background: #ffb29a; box-shadow: 3.5px -2px 0 -1px #ffb29a, -3.5px -1px 0 -1px #ffc9b6, 0 0 6px rgba(255, 128, 92, .35); }
+/* Nane: taze yapraklar */
+html[data-theme="mint"] .focus-fx i {
+  width: 10px; height: 7px; border-radius: 0 100% 0 100%;
+  background: linear-gradient(140deg, #c4f7dd, #3fbf8c);
+  box-shadow: 0 0 6px rgba(80, 210, 160, .45);
+}
+html[data-theme="mint"] .focus-fx i:nth-child(odd) { transform: rotate(-28deg); }
+html[data-theme="mint"] .focus-fx i:nth-child(even) { transform: rotate(24deg); }
+/* Kakao: tarçın taneleri */
+html[data-theme="cocoa"] .focus-fx i {
+  width: 9px; height: 9px; border-radius: 46% 54% 50% 50%;
+  background: radial-gradient(circle at 36% 32%, #f6ddbd, #c08b5b 68%, #8d5a31);
+  box-shadow: 0 0 6px rgba(190, 140, 95, .42);
+}
+/* Galaksi: yıldız tozları */
+html[data-theme="galaxy"] .focus-fx i {
+  width: 11px; height: 11px;
+  background: radial-gradient(circle at 50% 50%, #fff, #cbb2ff 55%, #7d5be0);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  filter: drop-shadow(0 0 8px rgba(160, 110, 255, .85));
+}
+html[data-mode="light"][data-theme="galaxy"] .focus-fx i { background: radial-gradient(circle at 50% 50%, #f7f1ff, #8f6bea 52%, #5730b0); }
+/* Noel: renkli ışık dizisi */
+html[data-theme="noel"] .focus-fx i {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #ffd166; box-shadow: 0 0 8px #ffd166, 0 0 14px rgba(255, 209, 102, .55);
+}
+html[data-theme="noel"] .focus-fx i:nth-child(4n+2) { background: #ff737b; box-shadow: 0 0 8px #ff737b, 0 0 14px rgba(255, 115, 123, .55); }
+html[data-theme="noel"] .focus-fx i:nth-child(4n+3) { background: #7be0a3; box-shadow: 0 0 8px #7be0a3, 0 0 14px rgba(123, 224, 163, .55); }
+html[data-theme="noel"] .focus-fx i:nth-child(4n+4) { background: #93d6ff; box-shadow: 0 0 8px #93d6ff, 0 0 14px rgba(147, 214, 255, .55); }
+/* Cadılar Bayramı: minik balkabakları */
+html[data-theme="halloween"] .focus-fx i {
+  width: 10px; height: 9px; border-radius: 46% 46% 50% 50%;
+  background: radial-gradient(circle at 38% 34%, #ffc46a, #ff8f1f 68%, #d9610e);
+  box-shadow: 0 0 9px rgba(255, 148, 34, .6);
+}
+@media (prefers-reduced-motion: reduce) { .focus-fx i { animation: none; } }
+html[data-lowfx="1"] .focus-fx i, html[data-broken-screen="true"] .focus-fx i { animation: none; }
+
+/* ============================================================
+   v70: ODAK ODASI — Vespır'ın arkasında 2B oda
+   Her turda data-room 0..5 rengi değiştirir. Cam çatlayınca
+   .rm-crack, koltuk tırmalanınca .rm-scratch görünür.
+   ============================================================ */
+.focus-room {
+  --rm-wall: #f1e2d2; --rm-wall2: #e7d0ba; --rm-floor: #c49c75; --rm-base: #a17c5c;
+  --rm-couch: #d97a6d; --rm-cushion: #f2b3a4; --rm-arm: #c16059; --rm-rug: #f4d5a4;
+  --rm-sky: #8dc8ee; --rm-sky2: #d7efff; --rm-frame: #fff8ef; --rm-moon: #fff4c2;
+  --rm-tv: #332e3c; --rm-screen: #8fd3ff; --rm-glow: #bfe9ff;
+  --rm-lamp: #ffd98a; --rm-lampglow: rgba(255, 214, 138, .32); --rm-pot: #b87455; --rm-plant: #5f9b6e; --rm-book1: #e07b7b; --rm-book2: #7bb7e0; --rm-book3: #e3c06a;
+  position: absolute; left: 50%; bottom: -18px; width: 336px; height: 261px; z-index: 1;
+  transform: translateX(-50%) scale(.92); transform-origin: 50% 100%;
+  pointer-events: none; opacity: 0; transition: opacity .7s ease;
+  filter: drop-shadow(0 24px 34px rgba(0, 0, 0, .26));
+}
+body.focus-active .focus-room { opacity: 1; }
+.focus-room[data-room="1"] {
+  --rm-wall: #dff1e7; --rm-wall2: #c8e5d5; --rm-floor: #b99e78; --rm-base: #8f7a5b;
+  --rm-couch: #4e9a86; --rm-cushion: #9bd6c3; --rm-arm: #3f7f6e; --rm-rug: #f1e3b8;
+  --rm-sky: #9fd9e8; --rm-sky2: #e1f7fb; --rm-frame: #f6fffb;
+  --rm-tv: #2b3634; --rm-screen: #a6f0d6; --rm-glow: #c8f7e6;
+  --rm-lamp: #ffe2a0; --rm-lampglow: rgba(255, 226, 160, .3); --rm-pot: #c07a56; --rm-plant: #4d9a6a; --rm-book1: #6ab89a; --rm-book2: #e8c46e; --rm-book3: #e08a7a;
+}
+.focus-room[data-room="2"] {
+  --rm-wall: #3b3562; --rm-wall2: #2e2a4f; --rm-floor: #4a3f66; --rm-base: #272242;
+  --rm-couch: #7a5cc4; --rm-cushion: #a98be6; --rm-arm: #5f45a4; --rm-rug: #d7c4ff;
+  --rm-sky: #161c3a; --rm-sky2: #33427a; --rm-frame: #dcd6ff; --rm-moon: #fff6cf;
+  --rm-tv: #1c1a2e; --rm-screen: #a5c8ff; --rm-glow: #b9d4ff;
+  --rm-lamp: #ffd58a; --rm-lampglow: rgba(255, 213, 138, .36); --rm-pot: #8f6a8f; --rm-plant: #64b58f; --rm-book1: #b18cff; --rm-book2: #ffd27a; --rm-book3: #7ad8ff;
+}
+.focus-room[data-room="3"] {
+  --rm-wall: #f6ecc8; --rm-wall2: #ecdfae; --rm-floor: #b98f5d; --rm-base: #94714a;
+  --rm-couch: #c98a3f; --rm-cushion: #efc07f; --rm-arm: #ad7430; --rm-rug: #e8d59d;
+  --rm-sky: #9fd6f2; --rm-sky2: #e6f7ff; --rm-frame: #fffdf2;
+  --rm-tv: #3a3226; --rm-screen: #ffe08f; --rm-glow: #ffe9ad;
+  --rm-lamp: #ffcf6e; --rm-lampglow: rgba(255, 207, 110, .36); --rm-pot: #b06f45; --rm-plant: #6d9a4d; --rm-book1: #d98a55; --rm-book2: #7ea8c9; --rm-book3: #d8b55f;
+}
+.focus-room[data-room="4"] {
+  --rm-wall: #f6e1e9; --rm-wall2: #eccbd8; --rm-floor: #c59a9a; --rm-base: #a27c7c;
+  --rm-couch: #c9688e; --rm-cushion: #f0a8c2; --rm-arm: #a94f75; --rm-rug: #ffe0ec;
+  --rm-sky: #9bc7f0; --rm-sky2: #fbe3f1; --rm-frame: #fff7fb;
+  --rm-tv: #3a2e3c; --rm-screen: #ffc7e0; --rm-glow: #ffd9ea;
+  --rm-lamp: #ffd9a6; --rm-lampglow: rgba(255, 217, 166, .34); --rm-pot: #c78590; --rm-plant: #7aa77f; --rm-book1: #e28aaa; --rm-book2: #9fb8e8; --rm-book3: #f0d48a;
+}
+.focus-room[data-room="5"] {
+  --rm-wall: #dde5ee; --rm-wall2: #c8d4e2; --rm-floor: #9fa8b6; --rm-base: #7d8796;
+  --rm-couch: #516b8f; --rm-cushion: #8aa3c4; --rm-arm: #3f5778; --rm-rug: #e6edf5;
+  --rm-sky: #7fa8d8; --rm-sky2: #dbe9fb; --rm-frame: #f7fbff;
+  --rm-tv: #232a36; --rm-screen: #9fd8ff; --rm-glow: #c2e6ff;
+  --rm-lamp: #ffe0a3; --rm-lampglow: rgba(255, 224, 163, .32); --rm-pot: #9c8a80; --rm-plant: #5f9a7c; --rm-book1: #d98b8b; --rm-book2: #7aa7d8; --rm-book3: #e6c983;
+}
+.focus-room svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.focus-room .rm-wall { fill: var(--rm-wall); }
+.focus-room .rm-wallpaper { fill: var(--rm-wall2); opacity: .5; }
+.focus-room .rm-floor { fill: var(--rm-floor); }
+.focus-room .rm-base { fill: var(--rm-base); }
+.focus-room .rm-win-frame { fill: var(--rm-frame); }
+.focus-room .rm-win-glass { fill: var(--rm-sky); }
+.focus-room .rm-win-bar { fill: none; stroke: var(--rm-frame); stroke-width: 3; }
+.focus-room .rm-moon { fill: var(--rm-moon); opacity: .9; }
+.focus-room .rm-sill { fill: var(--rm-frame); }
+.focus-room .rm-crack { fill: none; stroke: #ffffff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s; }
+.focus-room.cracked .rm-crack { opacity: .95; }
+.focus-room.cracked .rm-win-glass { fill: var(--rm-sky2); }
+.focus-room .rm-shelf-board { fill: var(--rm-frame); }
+.focus-room .rm-book.a { fill: var(--rm-book1); }
+.focus-room .rm-book.b { fill: var(--rm-book2); }
+.focus-room .rm-book.c { fill: var(--rm-book3); }
+.focus-room .rm-book.d { fill: var(--rm-couch); }
+.focus-room .rm-plant-small { fill: var(--rm-plant); }
+.focus-room .rm-pot-small { fill: var(--rm-pot); }
+.focus-room .rm-tv-body { fill: var(--rm-tv); }
+.focus-room .rm-tv-screen { fill: var(--rm-screen); }
+.focus-room .rm-tv-glow { fill: var(--rm-glow); opacity: .5; animation: rmTvFlicker 4.6s ease-in-out infinite; }
+.focus-room .rm-tv-stand { fill: var(--rm-tv); }
+@keyframes rmTvFlicker { 0%, 100% { opacity: .34; } 40% { opacity: .58; } 62% { opacity: .42; } }
+.focus-room .rm-couch-back { fill: var(--rm-arm); }
+.focus-room .rm-couch-seat { fill: var(--rm-couch); }
+.focus-room .rm-couch-arm { fill: var(--rm-arm); }
+.focus-room .rm-cushion { fill: var(--rm-cushion); }
+.focus-room .rm-cushion.r { fill: var(--rm-cushion); opacity: .85; }
+.focus-room .rm-scratch { fill: none; stroke: rgba(0, 0, 0, .42); stroke-width: 2.1; stroke-linecap: round; opacity: 0; transition: opacity .25s; }
+.focus-room.scratched .rm-scratch { opacity: 1; }
+.focus-room .rm-lamp-pole { fill: var(--rm-base); }
+.focus-room .rm-lamp-shade { fill: var(--rm-lamp); }
+.focus-room .rm-lamp-glow { fill: var(--rm-lampglow); }
+.focus-room .rm-plant .rm-leaf { fill: var(--rm-plant); }
+.focus-room .rm-plant .rm-pot { fill: var(--rm-pot); }
+.focus-room .rm-rug { fill: var(--rm-rug); opacity: .92; }
+.cat-flip { z-index: 2; }
+@media (max-width: 768px) and (orientation: portrait) {
+  .focus-room { width: 292px; height: 227px; bottom: -12px; transform: translateX(-50%) scale(.68); }
+}
+@media (max-width: 430px) and (orientation: portrait) {
+  .focus-room { width: 262px; height: 204px; bottom: -10px; transform: translateX(-50%) scale(.62); }
+}
+@media (prefers-reduced-motion: reduce) { .focus-room .rm-tv-glow { animation: none; } }
+html[data-lowfx="1"] .focus-room .rm-tv-glow { animation: none; }
+
+/* ============================================================
+   v70: İSTATİSTİK KARTLARI
+   ============================================================ */
+.stats-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat-card { min-width: 0; padding: 11px 11px 10px; border-radius: 16px; display: flex; flex-direction: column; gap: 3px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 9%, var(--glass-3)), var(--glass-3)); border: 1px solid var(--line); }
+.stat-card small { font-size: 8.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
+.stat-card b { font-size: 16px; font-weight: 780; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-card span { font-size: 9px; line-height: 1.4; color: var(--ink-3); }
+.stat-bars { display: flex; align-items: flex-end; gap: 3px; height: 24px; margin-top: 4px; }
+.stat-bars i { flex: 1; min-height: 3px; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 32%, transparent); transition: height .45s var(--soft); }
+.stat-bars i.today { background: var(--accent); }
+.sync-status { margin-top: 10px; }
+.sync-status[data-state="synced"] { color: var(--accent); }
+.sync-status[data-state="error"], .sync-status[data-state="unavailable"] { color: #d08a3c; }
+@media (max-width: 380px) {
+  .stats-cards { grid-template-columns: 1fr; }
+  .stat-card { flex-direction: row; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; }
+  .stat-card b { font-size: 15px; }
+  .stat-bars { flex-basis: 100%; height: 16px; }
+}
+
+/* ============================================================
+   v70: TÜM CİHAZLAR — yatay telefon/tablet, katlanabilir, küçük ekran
+   ============================================================ */
+@media (orientation: landscape) and (max-height: 560px) {
+  html[data-layout="desktop"] main.app { padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+  html[data-layout="desktop"] .settings-panel { max-height: calc(100dvh - 16px); height: auto; margin: 8px auto; }
+  html[data-layout="desktop"] .settings-scroll, html[data-layout="desktop"] .about-scroll, html[data-layout="desktop"] .account-body, html[data-layout="desktop"] .feedback-card .about-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  html[data-layout="desktop"] .about-card { max-height: calc(100dvh - 16px); margin: 8px auto; }
+  html[data-layout="desktop"] .settings-panel { width: min(760px, calc(100vw - 24px)); }
+  html[data-layout="desktop"] .tabs { overflow-x: auto; scrollbar-width: none; }
+  html[data-layout="desktop"] .tabs::-webkit-scrollbar { display: none; }
+  html[data-layout="desktop"] .focus-invite-panel { max-height: calc(100dvh - 16px); overflow-y: auto; }
+  html[data-layout="desktop"] .focus-room { width: 290px; height: 226px; bottom: -14px; }
+  #catStage.focus-active { top: 50%; }
+  #catStage.focus-active #catBubble { max-height: 42dvh; overflow-y: auto; }
+  .topbar { padding-top: max(6px, env(safe-area-inset-top, 0px)); }
+}
+@media (max-width: 360px) {
+  .settings-panel { max-width: calc(100vw - 10px); }
+  .focus-room { width: 246px; height: 192px; }
+  .stat-card b { font-size: 14px; }
+}
+/* Katlanabilir / çift ekranlı cihazlar: içerik menteşeyi aşmadan iki segmente yayılır. */
+@media (horizontal-viewport-segments: 2) {
+  html[data-layout="desktop"] .stage-col {
+    left: calc(env(viewport-segment-width 0 0, 50vw) / 2 + env(viewport-segment-left 1 0, 50vw) / 2);
+  }
+  html[data-layout="desktop"] .cat-stage:not([data-phase="focus"]) {
+    left: max(10px, calc(env(viewport-segment-width 0 0, 50vw) * .05));
+  }
+  .settings-panel, .about-card {
+    left: calc(env(viewport-segment-left 0 0, 0px) + env(viewport-segment-width 0 0, 50vw) / 2);
+    right: calc(env(viewport-segment-width 1 0, 50vw) / 2);
+    width: auto; max-width: 760px; margin-inline: auto;
+  }
+  main.app { padding-left: calc(env(viewport-segment-width 0 0, 12px) * 0 + 12px); padding-right: 12px; }
+  #catStage.focus-active { left: calc(env(viewport-segment-width 0 0, 50vw) / 2 + 20px); }
+}
+@media (vertical-viewport-segments: 2) {
+  .settings-panel, .about-card { top: env(viewport-segment-top 0 0, 0px); max-height: env(viewport-segment-height 0 0, 100dvh); margin-top: 0; margin-bottom: 0; }
+  main.app { padding-bottom: max(16px, env(viewport-segment-height 1 0, 16px)); }
+}
+/* Çentik, delikli ekran ve sistem çubukları: içerik her zaman güvenli alanda kalır. */
+.topbar { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.settings-panel, .about-card, .feedback-card, .account-card { padding-bottom: env(safe-area-inset-bottom, 0px); }

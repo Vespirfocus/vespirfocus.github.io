@@ -161,7 +161,7 @@ const OLD_BREED_COLORS = {
   persian: ['#e8d6c0', '#fff6e8', '#8cc65a', '#cfb28f', '#9c7d5c']
 };
 const SOUND_OPTIONS = [
-  { id: 'chime', label: 'Çam' },
+  { id: 'chime', label: 'Çan' },
   { id: 'meow', label: 'Miyav' },
   { id: 'drop', label: 'Su damlası' },
   { id: 'breath', label: 'Nefes' },
@@ -341,6 +341,7 @@ const DEFAULTS = () => ({
   endSound: 'meow',
   welcomed: false,
   stats: { day: todayKey(), sec: 0, sessions: 0, hourMark: 0, breaks: 0 },
+  history: {},
   streak: { count: 0, last: '' },
   timer: null
 });
@@ -439,8 +440,24 @@ function loadSettings() {
   s.completedSessions = Array.isArray(s.completedSessions)
     ? s.completedSessions.filter((id) => typeof id === 'string' && id.length <= 160).slice(-64) : [];
   if (s.stats.day !== todayKey()) {
+    if (s.stats && s.stats.sec > 0 && s.stats.day) {
+      const prev = s.history[s.stats.day] || { sec: 0, sessions: 0 };
+      s.history[s.stats.day] = { sec: (Number(prev.sec) || 0) + s.stats.sec, sessions: (Number(prev.sessions) || 0) + (s.stats.sessions || 0) };
+    }
     s.stats = { day: todayKey(), sec: 0, sessions: 0, hourMark: 0, breaks: (s.stats && Number(s.stats.breaks) || 0) };
   }
+  /* Günlük odak geçmişi: haftalık, aylık ve 3 aylık istatistikler için gün gün tutulur. */
+  const histIn = saved.history && typeof saved.history === 'object' ? saved.history : {};
+  const hist = {};
+  Object.keys(histIn).slice(-400).forEach((k) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+    const v = histIn[k] || {};
+    const sec = Math.max(0, Number(v.sec) || 0);
+    const ses = Math.max(0, Math.round(Number(v.sessions) || 0));
+    if (sec > 0 || ses > 0) hist[k] = { sec, sessions: ses };
+  });
+  if (!hist[todayKey()] && s.stats.sec > 0) hist[todayKey()] = { sec: s.stats.sec, sessions: s.stats.sessions || 0 };
+  s.history = hist;
   if (typeof s.sessionName === 'string') {
     s.sessionName = s.sessionName.trim().slice(0, 28) || 'Derin Odak';
   } else s.sessionName = 'Derin Odak';
@@ -461,7 +478,7 @@ const EN = {
   'Tema seç': 'Choose a theme',
   'Ses ayarlarını aç': 'Open sound settings',
   'Ayarları aç': 'Open settings',
-  'Vespır odak zamanlayıcısı': 'Vespır focus timer',
+  'Vespır odak zamanlayıcısı': 'Vespır',
   'Seans ritmi': 'Session rhythm',
   'Seans adı': 'Session name',
   'Odak ve mola süreleri': 'Focus and break lengths',
@@ -636,7 +653,12 @@ const EN = {
   'Veri işleme, saklama ve güvenlik': 'Data processing, retention and security',
   'Odak ayarların ve istatistiklerin bu tarayıcıda saklanır. İsteğe bağlı hesap girişi Google/Firebase tarafından sağlanır; veri kullanımı ve izinler gizlilik metninde açıklanır.': 'Your focus settings and stats are stored in this browser. Optional account sign-in is provided by Google/Firebase; data use and permissions are explained in the privacy text.',
   'Her şeyi sıfırla': 'Reset everything',
-  'Vespır · yerel · minik': 'Vespır · local · tiny',
+  'Vespır': 'Vespır',
+  'İstatistikler': 'Statistics',
+  'Bu hafta, bu ay ve son 3 ay': 'This week, this month and the last 3 months',
+  'Bu hafta': 'This week',
+  'Bu ay': 'This month',
+  'Son 3 ay': 'Last 3 months',
   /* seçenek etiketleri */
   'Sakura': 'Sakura', 'Gece Mavisi': 'Midnight Blue', 'Orman': 'Forest', 'Gün Batımı': 'Sunset',
   'Lavanta': 'Lavender', 'Okyanus': 'Ocean', 'Şeftali': 'Peach', 'Nane': 'Mint', 'Kakao': 'Cocoa',
@@ -672,7 +694,7 @@ const EN = {
   'Pijama': 'Pajamas', 'Bornoz': 'Bathrobe', 'Noel Ceketi': 'Christmas coat', 'Cadı Pelerini': 'Witch cloak',
   'İskelet Kedi': 'Skeleton cat', 'Toga': 'Toga', 'Laboratuvar': 'Lab coat', 'Kolej Ceketi': 'Varsity jacket',
   'Fırfırlı Elbise': 'Ruffled dress', 'Noel Kazağı': 'Christmas sweater',
-  'Çam': 'Chime', 'Miyav': 'Meow', 'Su damlası': 'Water drop', 'Nefes': 'Breath', 'Sessiz': 'Silent',
+  'Çan': 'Chime', 'Miyav': 'Meow', 'Su damlası': 'Water drop', 'Nefes': 'Breath', 'Sessiz': 'Silent',
   'Kendi sesim': 'My own sound',
   'Özel renk seç': 'Pick a custom color', 'Renk': 'Color', 'Tasma rengi': 'Collar color',
   'meraklı': 'curious', 'uyuyor': 'sleeping', 'okuyor': 'reading', 'mutlu': 'happy',
@@ -941,7 +963,7 @@ const EN_BLOCKS = [
   ['Yazı, tanıtım ve röportaj talepleri için', 'For articles, features and interviews, product information and visuals are shared by email.'],
   ['Vespır bağımsız bir projedir;', 'Vespır is an independent project; incoming messages are read by a single developer.'],
   ['Google hesabınla tek dokunuşla giriş yap.', 'Sign in with one tap using your Google account. You don’t need a separate Vespır password.'],
-  ['Giriş isteğe bağlıdır ve Firebase Authentication ile sağlanır.', 'Signing in is optional and handled by Firebase Authentication. Your settings and focus stats are not uploaded to your account. <b>Signing in requires internet.</b>'],
+  ['Giriş isteğe bağlıdır ve Firebase Authentication ile sağlanır.', 'Signing in is optional and handled by Firebase Authentication. When you sign in, your settings and focus stats are saved to a private cloud document linked to your Google account and restored on other devices. <b>Signing in requires internet.</b>'],
   ['Bu metin; Vespır kullanılırken', 'This text explains which data is stored on your device while you use <b>Vespır</b>, how optional account sign-in works and your security choices. Local focus data and account data processed by Google/Firebase are kept separate, and this text covers only the processing carried out by Vespır; the data-processing terms of third-party services apply separately.'],
   ['Hesap açmadan odaklanabilirsin.', 'You can focus without creating an account. Signing in does not back up your settings or stats to the cloud.'],
   ['Vespır, odak ve mola sürelerini yönetmeye yardımcı olan bir tarayıcı uygulamasıdır.', 'Vespır is a browser app that helps you manage focus and break times. This policy covers the app’s current features. Google, Firebase, the hosting service and external links have their own data-processing rules. You can send privacy questions through the Vespır contact channels below.'],
@@ -949,9 +971,9 @@ const EN_BLOCKS = [
   ['Odak bilgileri:', 'Focus data: Focus/break lengths, session name, daily goal, completed sessions and focus time are used for the timer and daily stats.'],
   ['Devamlılık:', 'Continuity: The timer phase, remaining time and end time help restore the current state when the page is reopened.'],
   ['Arayüz durumu:', 'Interface state: Whether the intro has been shown and whether the app was opened as an installed PWA are stored so the same things aren’t shown twice.'],
-  ['Bu ayar ve istatistikler uygulama tarafından', 'These settings and stats are not uploaded to a user account or a remote database by the app.'],
+  ['Bu ayar ve istatistikler uygulama tarafından', 'Without an account these settings and stats stay on your device only. With Google sign-in they are saved to a private cloud document linked to your account (Firestore, users/{uid}) so they come back on another device.'],
   ['Ayarlar ve sayaç bilgileri tarayıcının yerel depolamasında', 'Settings and timer information are kept in the browser’s local storage (localStorage), and your custom sounds in the local file database (IndexedDB). The sound file’s name, type and content are stored on your device so they can play at the start or end of a session; there is no feature that uploads these files to a server.'],
-  ['Vespır mesajları açıksa, uygulama kapalıyken', 'If Vespır messages are on, a small preference record (cat name, message texts and last message time) is kept in the browser’s Cache Storage so notifications can appear while the app is closed. If you grant location permission, the record also contains coordinates rounded to 0.1° (about 10 km) so weather-based alerts can be sent. The record is kept in your device’s cache; its rounded approximate coordinates are sent to Open-Meteo to get weather information. The record is cleared by “Reset everything”.'],
+  ['Vespır mesajları açıksa, uygulama kapalıyken', 'If Vespır messages are on, a small preference record (cat name, message texts and last message time) is kept in the browser’s Cache Storage so notifications can appear while the app is closed. If you grant location permission, the record also contains coordinates rounded to 0.1° (about 10 km) so weather-based alerts can be sent. The record is kept in your device’s cache; its rounded approximate coordinates are sent to MET Norway to get weather information. The record is cleared by “Reset everything”.'],
   ['Depolama tarayıcı profiline ve uygulamanın açıldığı adrese bağlıdır.', 'Storage depends on the browser profile and the address the app is opened from. A different browser, device, site address or private window may not access the same data. Browser cleanup or storage limits can cause data loss.'],
   ['Google düğmesi bir hesap seçme penceresi açar.', 'The Google button opens an account chooser. Authentication happens through Google and Firebase Authentication; your Google password is never requested or stored by Vespır.'],
   ['Hesap bilgileri:', 'Account information: Account ID, email address and basic profile information provided by the provider (such as name and profile photo) may be processed by Google/Firebase. Vespır’s current account screen shows the email address.'],
@@ -959,15 +981,15 @@ const EN_BLOCKS = [
   ['İsteğe bağlı kullanım:', 'Optional use: You don’t have to sign in; you can use all focus features without an account.'],
   ['Firebase, tarayıcı desteklediği ölçüde', 'Firebase may store local session information so your session is remembered on later visits, as far as the browser supports it. On a shared device, use the “Sign out” button on the account screen when you’re done.'],
   ['Çıkış yapmak bu uygulamadaki Firebase oturumunu kapatır', 'Signing out ends the Firebase session in this app; it may not sign you out of your Google account in other browser tabs. Your local focus settings and stats are kept when you sign out.'],
-  ['“Vespır mesaj göndersin” açıksa', 'If “Let Vespır send messages” is on, the cat occasionally writes invitations and reminders while the timer is stopped. If notifications are allowed, a missing-you message may arrive while you’re in another tab; these messages come at most every three hours, never between 23:00 and 05:00, and never interrupt a running focus timer. Weather alerts (umbrella, coat, sunglasses, etc.) arrive at most once a day (never between 23:00 and 05:00); they need location permission, and location is used only for these alerts and weather messages. Background messages work only in browsers that support them (usually Chromium-based, installed apps); on iPhone/Safari messages appear while the app is open.'],
+  ['“Vespır mesaj göndersin” açıksa', 'If “Let Vespır send messages” is on, the cat occasionally writes invitations and reminders while the timer is stopped. With notification permission granted, five reminders arrive each day at 09:30, 12:30, 15:30, 18:30 and 21:00; nothing arrives between 23:00 and 05:00. The first reminder carries a weather summary/alert when location permission is granted. Background reminders work only in browsers that support background sync (usually Chromium-based, installed apps); on iPhone/Safari reminders arrive while the app is open.'],
   ['Hava mesajları:', 'Weather messages: Vespır talking about the weather is a natural part of the app and has no separate switch. <b>Why is location permission requested?</b> For two reasons only: so Vespır can make weather-appropriate remarks, and so she can send reminders such as an umbrella, coat or sunglasses during the day (outside 23:00–05:00) if messages are on. It is never used for anything else.'],
-  ['Konumun işlenmesi:', 'Processing your location: When you allow it, your location is rounded to 0.1° and sent to Open-Meteo only to get the current weather. Your location is not used for advertising or profiling and is not stored on Vespır’s own server. It is kept only as rounded coordinates in your device’s browser cache for background weather alerts; it is deleted when messages are turned off or with “Reset everything”. The weather result is kept only briefly in memory. If you decline, the app works without anything breaking, only weather messages are silent.'],
+  ['Konumun işlenmesi:', 'Processing your location: When you allow it, your location is rounded to 0.1° and sent to MET Norway only to get the current weather. Your location is not used for advertising or profiling and is not stored on Vespır’s own server. It is kept only as rounded coordinates in your device’s browser cache for background weather alerts; it is deleted when messages are turned off or with “Reset everything”. The weather result is kept only briefly in memory. If you decline, the app works without anything breaking, only weather messages are silent.'],
   ['Uygulama kapalıyken:', 'While the app is closed: In the installed PWA version, the browser may show an occasional message through periodic background sync if supported. The browser decides the frequency; the preference record stays in the device cache and is cleared by reset.'],
   ['Kontrol sende:', 'You’re in control: The message switch can be turned off in Settings → Time; you can always revoke notification and location permissions in your browser settings.'],
-  ['Web sürümü yüklenirken barındırma hizmetine', 'When the web version loads, network requests are made to the hosting service; when sign-in components load, to Google’s Firebase resources. If location permission is granted, a request with approximate coordinates is made to Open-Meteo for weather messages. Service providers may therefore process technical data such as IP address, browser information and request headers. Authentication and weather queries require an internet connection.'],
+  ['Web sürümü yüklenirken barındırma hizmetine', 'When the web version loads, network requests are made to the hosting service; when sign-in components load, to Google’s Firebase resources. If location permission is granted, a request with approximate coordinates is made to MET Norway for weather messages. Service providers may therefore process technical data such as IP address, browser information and request headers. Authentication and weather queries require an internet connection.'],
   ['Vespır’ın mevcut kodunda analitik SDK’sı', 'Vespır’s current code does not run an analytics SDK, ad tracking or a feature that sends focus stats to a server. This does not mean hosting and authentication services don’t keep their own operational and security records.'],
   ['Bildirimler:', 'Notifications: Used, with your browser permission, to notify you when a timer finishes and for Vespır messages. You can revoke permission in browser settings.'],
-  ['Yaklaşık konum:', 'Approximate location: Requested with browser permission only for weather messages and alerts; before the permission prompt appears, Vespır explains why with an info card; choosing “Not now” stops it asking again for 3 days. Rounded approximate coordinates (0.1°) are sent to Open-Meteo to get weather information; high-accuracy location is not requested. If messages are on, these rounded coordinates are stored only in your device’s browser cache for background weather alerts. You can always revoke permission in browser settings.'],
+  ['Yaklaşık konum:', 'Approximate location: Requested with browser permission only for weather messages and alerts; before the permission prompt appears, Vespır explains why with an info card; choosing “Not now” stops it asking again for 3 days. Rounded approximate coordinates (0.1°) are sent to MET Norway to get weather information; high-accuracy location is not requested. If messages are on, these rounded coordinates are stored only in your device’s browser cache for background weather alerts. You can always revoke permission in browser settings.'],
   ['Dosya seçimi:', 'File selection: Only the sound file you choose is read. The app does not request access to all your files.'],
   ['Pano ve titreşim:', 'Clipboard and vibration: Copy buttons may use clipboard write, and if enabled, small feedback may use device vibration.'],
   ['İstenmeyen izinler:', 'Unrequested permissions: The current app does not request camera or microphone access.'],
@@ -979,7 +1001,7 @@ const EN_BLOCKS = [
   ['“Çıkış yap”:', '“Sign out”: Ends the session in the app; it does not delete your account or local focus data.'],
   ['Site verilerini temizleme:', 'Clearing site data: You can clear the storage for this site in browser settings. This may affect your session and local records on the device; it does not delete your provider account.'],
   ['Hesap silme talebi:', 'Account deletion request: The current interface has no delete-account button. For deletion or information requests about account data, contact the email below; account ownership verification may be required.'],
-  ['Google/Firebase kimlik doğrulama, site barındırma hizmeti', 'Google/Firebase authentication is used to sign in, and the hosting service is used to serve the page. If location permission is granted, Open-Meteo provides current weather with rounded approximate coordinates (for weather messages while the app is open, and for weather alerts while it is closed if messages are on); no account identity is added to this request and location is not shared with anyone else. These providers may process data under their own policies and on infrastructure in different countries; no guarantee is made that all data stays only on your device or in a particular country.'],
+  ['Google/Firebase kimlik doğrulama, site barındırma hizmeti', 'Google/Firebase authentication is used to sign in, and the hosting service is used to serve the page. If location permission is granted, MET Norway provides current weather with rounded approximate coordinates (for weather messages while the app is open, and for weather alerts while it is closed if messages are on); no account identity is added to this request and location is not shared with anyone else. These providers may process data under their own policies and on infrastructure in different countries; no guarantee is made that all data stays only on your device or in a particular country.'],
   ['İletişim ve sosyal medya bağlantılarını açtığında', 'When you open contact and social media links, that service’s terms apply. The content of a support message and your contact details are processed through the relevant communication service to evaluate your request. Do not include passwords or session information in your message.'],
   ['Güvenli bağlantı:', 'Secure connection: Use the web version over HTTPS and from an app address you trust. Verify your Google account only in the provider’s real sign-in window.'],
   ['Kimlik doğrulama:', 'Authentication: Account operations are delegated to Firebase Authentication; the app does not keep a separate password database.'],
@@ -1146,7 +1168,7 @@ let storageWarned = false;
 let resetting = false;
 const SAVE_KEYS = ['v', 'theme', 'mode', 'lang', 'cat', 'focusMin', 'breakMin', 'sessionName', 'autoStart',
   'autoFocus', 'dailyGoal', 'catRhythm', 'hourlyChime', 'notify', 'catMessages', 'lastMsgAt', 'volume', 'chimeVolume',
-  'startSound', 'endSound', 'perf', 'welcomed', 'stats', 'streak', 'timer', 'completedSessions'];
+  'startSound', 'endSound', 'perf', 'welcomed', 'stats', 'history', 'streak', 'timer', 'completedSessions', 'mixer'];
 const copyState = (value) => JSON.parse(JSON.stringify(value));
 const sameState = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 let savedBaseline = copyState(S);
@@ -1222,6 +1244,7 @@ function saveNow() {
     S = merged;
     savedBaseline = copyState(S);
     if (!sameState(previous, S)) setTimeout(() => paintStoredState(previous), 0);
+    scheduleCloudPush();
   } catch (e) {
     /* Kota dolarsa uygulama durmasın: yalnızca bilinen alanlar yazılır,
        eski sürümlerden kalan şişkin anahtarlar localStorage'a taşınmaz. */
@@ -1242,6 +1265,138 @@ function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 260);
 }
+/* ============================================================
+   GOOGLE HESABI EŞİTLEME
+   Girişliyken ayarlar ve istatistikler kullanıcının kendi belgesine
+   (users/{uid}) Firestore REST ile yazılır; başka cihazda aynı hesapla
+   girildiğinde belge okunur ve tüm ayarlar geri yüklenir.
+   ============================================================ */
+const SYNC_DOC_BASE = 'https://firestore.googleapis.com/v1/projects/vespir-focus/databases/(default)/documents/users/';
+let syncUser = null;
+let syncPushTimer = 0;
+let syncState = 'off';
+let syncLastAt = 0;
+let syncApplying = false;
+function cloudPayload() {
+  const out = {};
+  SAVE_KEYS.forEach((k) => {
+    if (k === 'timer' || k === 'v' || k === 'welcomed') return;
+    if (k in S) out[k] = k === 'history' ? S.history : S[k];
+  });
+  out.savedAt = Date.now();
+  return out;
+}
+async function syncIdToken() {
+  try {
+    if (!syncUser || !window.VespirAuth || typeof window.VespirAuth.token !== 'function') return null;
+    return await window.VespirAuth.token();
+  } catch (e) { return null; }
+}
+function updateSyncStatus() {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  const en = S.lang === 'en';
+  let text = '';
+  if (!syncUser) {
+    text = en ? 'Sign in from Account to save your settings and stats to your Google account.' : 'Ayarların ve istatistiklerin Google hesabına kaydedilsin mi? Hesap bölümünden giriş yap.';
+  } else if (syncState === 'syncing' || syncState === 'checking') {
+    text = en ? 'Syncing with your Google account…' : 'Google hesabınla eşitleniyor…';
+  } else if (syncState === 'unavailable') {
+    text = en ? 'Cloud save is not enabled on the server yet. Settings stay on this device for now.' : 'Bulut kaydı sunucuda henüz açık değil; ayarlar şimdilik bu cihazda saklanıyor.';
+  } else if (syncState === 'error') {
+    text = en ? 'Sync failed. It will retry shortly.' : 'Eşitleme başarısız oldu; birazdan yeniden denenecek.';
+  } else if (syncState === 'synced') {
+    const hh = new Date(syncLastAt || Date.now());
+    text = (en ? 'Saved to your Google account' : 'Google hesabına kaydedildi') + ' · ' + pad2(hh.getHours()) + ':' + pad2(hh.getMinutes());
+  } else {
+    text = en ? 'Synced with your Google account.' : 'Google hesabınla eşitlendi.';
+  }
+  el.textContent = text;
+  el.dataset.state = syncState;
+}
+function scheduleCloudPush(delay = 3500) {
+  if (!syncUser || syncApplying) return;
+  clearTimeout(syncPushTimer);
+  syncPushTimer = setTimeout(() => { cloudPush().catch(() => {}); }, delay);
+}
+async function cloudPush() {
+  if (!syncUser || syncApplying) return;
+  const token = await syncIdToken();
+  if (!token) { syncState = 'error'; updateSyncStatus(); return; }
+  syncState = 'syncing'; updateSyncStatus();
+  try {
+    const url = SYNC_DOC_BASE + encodeURIComponent(syncUser.uid) + '?updateMask.fieldPaths=payload';
+    const body = { fields: { payload: { stringValue: JSON.stringify(cloudPayload()) } } };
+    const res = await fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+    if (res.ok) { syncState = 'synced'; syncLastAt = Date.now(); }
+    else if (res.status === 404) syncState = 'unavailable';
+    else syncState = 'error';
+  } catch (e) { syncState = 'error'; }
+  updateSyncStatus();
+}
+async function cloudPull() {
+  if (!syncUser) return;
+  const token = await syncIdToken();
+  if (!token) { syncState = 'error'; updateSyncStatus(); return; }
+  syncState = 'checking'; updateSyncStatus();
+  try {
+    const url = SYNC_DOC_BASE + encodeURIComponent(syncUser.uid);
+    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+    if (res.status === 404) {
+      /* Belge yok (ya da Firestore veritabanı henüz açılmamış): ilk kaydı göndermeyi dene. */
+      syncState = 'synced'; syncLastAt = Date.now(); updateSyncStatus();
+      scheduleCloudPush(0);
+      return;
+    }
+    if (!res.ok) { syncState = res.status === 403 ? 'unavailable' : 'error'; updateSyncStatus(); return; }
+    const doc = await res.json();
+    const raw = doc && doc.fields && doc.fields.payload && doc.fields.payload.stringValue;
+    if (!raw) { scheduleCloudPush(0); return; }
+    let remote = null;
+    try { remote = JSON.parse(raw); } catch (e) {}
+    if (!remote || typeof remote !== 'object') { scheduleCloudPush(0); return; }
+    /* Buluttaki ayarlar yerel kayda uygulanır; çalışan sayaç korunur. */
+    syncApplying = true;
+    try {
+      const prev = copyState(S);
+      const localTimer = S.timer;
+      const remoteSave = {};
+      SAVE_KEYS.forEach((k) => {
+        if (k === 'timer' || k === 'welcomed') return;
+        if (k in remote) remoteSave[k] = remote[k];
+      });
+      remoteSave.v = 6;
+      remoteSave.timer = localTimer;
+      remoteSave.welcomed = true;
+      try { localStorage.setItem('vespir.v1', JSON.stringify(remoteSave)); } catch (e) {}
+      S = loadSettings();
+      savedBaseline = copyState(S);
+      paintStoredState(prev);
+      saveNow();
+    } finally { syncApplying = false; }
+    syncState = 'synced';
+    syncLastAt = Date.now();
+    updateSyncStatus();
+  } catch (e) {
+    syncState = 'error';
+    updateSyncStatus();
+  }
+}
+document.addEventListener('vespir:auth', (ev) => {
+  const u = ev && ev.detail && ev.detail.user;
+  const nextUid = u && u.uid ? u.uid : '';
+  const prevUid = syncUser && syncUser.uid ? syncUser.uid : '';
+  syncUser = u && u.uid ? { uid: u.uid, email: u.email || '' } : null;
+  if (!syncUser) {
+    clearTimeout(syncPushTimer);
+    syncState = 'off';
+    syncLastAt = 0;
+    updateSyncStatus();
+    return;
+  }
+  if (nextUid !== prevUid) cloudPull().catch(() => {});
+  else { syncState = 'syncing'; updateSyncStatus(); scheduleCloudPush(1200); }
+});
 function resolveMode() {
   if (S.mode === 'auto') return (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   return S.mode;
@@ -2923,6 +3078,15 @@ function catContextLines(now = new Date()) {
     if (hour >= 21 || hour < 5) out.push('The stars are shining, and so are you.', 'In the quiet of night, paws are soft and dreams are big.', 'Even in the dark, your small steps glisten.', 'Midnight goals grow quietly; so will yours.');
     else if (html.dataset.mode === 'dark') out.push('Dark theme, bright ideas… A lovely pair.', 'The screen is dim, the mind is clear. Focusing in this light feels special.');
     if (now.getDay() === 0 || now.getDay() === 6) out.push('It’s the weekend; we can slow down a little.', 'Paws rest on weekends too. Leave yourself some space.', 'No rush today. One small step, then a lovely break.', 'The taste of the weekend hides in well-earned breaks.');
+    const freshEn = [
+      'Today’s little surprise: a lovely break once the round is done.',
+      'I’m tapping a rhythm on the desk with my paws; find your own rhythm too.',
+      'A sip of tea, a deep breath, one more minute. We’re doing great.',
+      'Ears up, eyes on you. This round is ours.',
+      'I opened a new page; you start today with a clean page too.',
+      'Every small step counts. I see each one you take.'
+    ];
+    out.push(freshEn[now.getDate() % freshEn.length], freshEn[(now.getDate() + 2) % freshEn.length]);
     return out;
   }
   const lines = [];
@@ -2945,6 +3109,15 @@ function catContextLines(now = new Date()) {
   if (now.getDay() === 0 || now.getDay() === 6) {
     lines.push('Bugün hafta sonu, biraz daha yavaşlayabiliriz.', 'Hafta sonu patiler de dinlenir. Kendine biraz alan bırak.', 'Bugün acelemiz yok. Küçük bir adım, sonra güzel bir mola.', 'Hafta sonunun tadı, hak edilmiş molalarda saklı.');
   }
+  const fresh = [
+    'Bugünün küçük sürprizi: bir tur bitince kendine güzel bir mola ver.',
+    'Patilerimle masaya ritim tutuyorum; sen de kendi ritmini bul.',
+    'Bir yudum çay, bir derin nefes, bir dakika daha. Güzel gidiyoruz.',
+    'Kulaklarım dik, gözlerim sende. Bu tur bizim turumuz.',
+    'Yeni bir sayfa açtım; sen de bugünü temiz bir sayfayla başlat.',
+    'Küçük bir adım bile sayılır. Attığın her adımı görüyorum.'
+  ];
+  lines.push(fresh[now.getDate() % fresh.length], fresh[(now.getDate() + 2) % fresh.length]);
   return lines;
 }
 function catRhythmProfile() {
@@ -3391,7 +3564,11 @@ const CAT_BREAK_LINES = [
   'Sayfayı çevirdim, kahraman yine çay içiyor. Biz de su içelim mi?',
   'Bu bölümde patilerimden daha çok macera var!',
   'Biraz gerinelim. Kitap kaçmıyor, ben de buradayım.',
-  'Mola da emeğinin bir parçası. Biraz dinlenmeyi hak ettin.'
+  'Mola da emeğinin bir parçası. Biraz dinlenmeyi hak ettin.',
+  'Gözlerini ekrandan ayır, tavana bak. Ben de tavanı izleyeyim.',
+  'Kısa bir esneme: kollar yukarı, kuyruk yukarı!',
+  'Kitabın sayfasını köşeden kıvırdım; dönünce birlikte okuruz.',
+  'Bir yudum su, üç derin nefes. Sonraki tur daha da güzel olacak.'
 ];
 const CAT_BREAK_LINES_EN = [
   'This page of the book was so funny I almost laughed out loud!',
@@ -3399,7 +3576,11 @@ const CAT_BREAK_LINES_EN = [
   'I turned the page and the hero is drinking tea again. Shall we get some water too?',
   'This chapter has more adventure than my paws can handle!',
   'Let’s stretch a little. The book isn’t going anywhere, and neither am I.',
-  'Breaks are part of the work too. You’ve earned a little rest.'
+  'Breaks are part of the work too. You’ve earned a little rest.',
+  'Look away from the screen and up at the ceiling. I’ll watch it with you.',
+  'A quick stretch: arms up, tail up!',
+  'I folded the corner of my page; we’ll read together when you’re back.',
+  'A sip of water and three deep breaths. The next round will be even better.'
 ];
 const PLAY_LINES_EN = [
   ['One touch… the yarn rolled away softly.', 'Pat! A little left, a little right. You keep working.'],
@@ -4059,7 +4240,11 @@ function catInviteLines(now = new Date()) {
       'Procrastinating is tiring; starting is a relief. Which shall we choose?',
       'A cup of coffee, a timer, and me… The team is complete.',
       'Do yourself a favour today: one focus round. Promise you won’t regret it.',
-      'My paws are warm and my tail is fluffy; your turn now.'
+      'My paws are warm and my tail is fluffy; your turn now.',
+      'I found a new game: “one page, one breath”. Shall we play?',
+      'I put a fresh cushion in my favourite corner today. We’ll break it in when you arrive.',
+      'A minute of courage is a huge beginning. Let’s take that first minute together.',
+      'I checked the calendar: today is a good day. Shall we prove it?'
     ];
     if (S.theme === 'noel') {
       out.unshift(
@@ -4094,7 +4279,11 @@ function catInviteLines(now = new Date()) {
     'Ertelemek yorucu, başlamak hafifletici. Hangisini seçelim?',
     'Bir fincan kahve, bir sayaç, bir de ben... Takım tamam.',
     'Bugün kendine bir iyilik yap: tek bir odak turu. Söz, pişman olmazsın.',
-    'Patilerimi ısıttım, kuyruğumu kabarttım; sıra sende.'
+    'Patilerimi ısıttım, kuyruğumu kabarttım; sıra sende.',
+    'Yeni bir oyun buldum: “bir sayfa, bir nefes”. Başlayalım mı?',
+    'Bugün en sevdiğim köşeye yeni bir yastık koydum. Sen gelince açılışını yaparız.',
+    'Bir dakikalık cesaret, kocaman bir başlangıç. İlk dakikayı birlikte atalım.',
+    'Takvime baktım: bugün güzel bir gün. Kanıtlayalım mı?'
   ];
   /* Bildirimler ve baloncuklar seçili temanın dilini konuşsun. */
   if (S.theme === 'noel') {
@@ -4124,6 +4313,7 @@ function catMissLines() {
   if (S.lang === 'en') {
     return [
       `Finally! ${S.cat.name} nearly fell asleep on your keyboard from missing you.`,
+      'The door opened and my ears went straight up! Welcome back, I was waiting.',
       'My ears were waiting for your voice; I’m so glad you’re back.',
       'I folded the page to save our place. Shall we continue where we left off?',
       'Even my yarn ball was boring without you. Shall we start now?',
@@ -4135,6 +4325,7 @@ function catMissLines() {
   }
   return [
     `Sonunda! ${S.cat.name} az kalsın üstüne yatacaktı özlemekten.`,
+    'Kapı açıldı, kulaklarım dikildi! Hoş geldin, seni bekliyordum.',
     'Kulaklarım sesini bekliyordu; iyi ki döndün.',
     'Kitabın sayfasını kıvırdım, yerini ayırdım. Kaldığımız yerden devam mı?',
     'Yokluğunda yumağım bile sıkıcıydı. Şimdi başlayalım mı?',
@@ -4157,7 +4348,11 @@ function catAwayNoteLines() {
       'The timer is quiet, the room is quiet. One touch from you and both come alive.',
       'I don’t want to be the queen of breaks; I want to be your focus partner. Come back and let’s start.',
       'My tail is swishing with impatience; that’s how much I hope you’ll come.',
-      'Brew a cup of tea, open the tab; I’ll take care of the rest.'
+      'Brew a cup of tea, open the tab; I’ll take care of the rest.',
+      'A new note to myself: “A small step today, a big smile tomorrow.”',
+      'I opened the window a crack and a fresh idea slipped in. Come catch it with me.',
+      'Is the timer set? My tail has started ticking like a clock.',
+      'What’s today’s tiny goal? Whisper it to me and we’ll carry it together.'
     ];
     if (S.theme === 'noel') {
       out.unshift(
@@ -4186,7 +4381,11 @@ function catAwayNoteLines() {
     'Sayaç sessiz, oda sessiz. Bir dokunuşunla ikisi de canlanacak.',
     'Molaların kraliçesi değil, odakların ortağı olmak istiyorum. Dön de başlayalım.',
     'Kuyruğum sabırsızlıktan sallanıyor; bu, geldiğini umut ettiğimden.',
-    'Bir bardak çay demle, sekmeyi aç; gerisi bende.'
+    'Bir bardak çay demle, sekmeyi aç; gerisi bende.',
+    'Yeni bir not aldım: “Bugün küçük bir adım, yarın kocaman bir gülüş.”',
+    'Pencereyi araladım, içeri taze bir fikir girdi. Gel de birlikte yakalayalım.',
+    'Saat kuruldu mu? Ben kuyruğumu saatin tik takı gibi sallamaya başladım.',
+    'Bugünün küçük hedefi ne? Bana da fısılda, birlikte götürelim.'
   ];
   /* Arka plan bildirimleri de tema atmosferini taşısın. */
   if (S.theme === 'noel') {
@@ -4340,11 +4539,120 @@ async function fireCatMessage() {
   writeMessagePrefs();
   armCatMessage();
 }
+/* ---------- Günlük 5 bildirim ----------
+   Günde tam 5 hatırlatma: 09:30, 12:30, 15:30, 18:30, 21:00. Aynı dilim
+   iki kez gönderilmez; gün değişince sıfırlanır. Uygulama açıkken sayfa
+   zamanlayıcısı, kapalıyken service worker (periodicSync/sync) dener. */
+const DAILY_SLOTS = [9.5, 12.5, 15.5, 18.5, 21];
+const SLOT_KEY = 'vespir.dailySlots';
+let slotTimer = 0;
+function slotLabel(idx) {
+  const h = Math.floor(DAILY_SLOTS[idx]);
+  const m = Math.round((DAILY_SLOTS[idx] - h) * 60);
+  return pad2(h) + ':' + pad2(m);
+}
+function slotListText() { return DAILY_SLOTS.map((_, i) => slotLabel(i)).join(', '); }
+function slotState() {
+  const day = todayKey();
+  try {
+    const raw = JSON.parse(localStorage.getItem(SLOT_KEY) || 'null');
+    if (raw && raw.day === day && Array.isArray(raw.sent)) return raw;
+  } catch (e) {}
+  return { day, sent: [] };
+}
+function saveSlotState(st) { try { localStorage.setItem(SLOT_KEY, JSON.stringify(st)); } catch (e) {} }
+function slotNotificationsOn() {
+  return (S.notify || S.catMessages) && 'Notification' in window && Notification.permission === 'granted' && /^https?:$/.test(location.protocol);
+}
+function dueSlotIndex(now = new Date()) {
+  if (quietHours(now)) return -1;
+  const st = slotState();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  let due = -1;
+  DAILY_SLOTS.forEach((h, i) => { if (mins >= h * 60 && !st.sent.includes(i)) due = i; });
+  return due;
+}
+function nextSlotDelayMin(now = new Date()) {
+  const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  for (let i = 0; i < DAILY_SLOTS.length; i++) {
+    const at = DAILY_SLOTS[i] * 60;
+    if (at > mins + .2) return at - mins;
+  }
+  return DAILY_SLOTS[0] * 60 + 24 * 60 - mins;
+}
+async function sendSlotNotification(idx) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  let title = S.cat.name;
+  let body = '';
+  if (idx === 0 && weatherNow) {
+    const wm = weatherAlertMessage(weatherAlertKind(weatherNow)) || weatherSummaryMessage(weatherNow);
+    if (wm) {
+      title = wm.title;
+      body = wm.body;
+      weatherAlertDay = todayKey();
+      try { localStorage.setItem(WEATHER_ALERT_KEY, todayKey()); } catch (e) {}
+    }
+  }
+  if (!body) {
+    const pool = catAwayNoteLines().concat(weatherLines(false));
+    body = pool.length ? pick(pool) : (S.lang === 'en' ? 'A little break for your eyes? I’m here.' : 'Gözlerine küçük bir mola iyi gelir. Ben buradayım.');
+  }
+  const opts = { body, icon: notifyIcon(), badge: NOTIFY_BADGE, tag: 'vespir-slot-' + idx, renotify: true, data: { url: location.origin + location.pathname } };
+  try {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.active) { await reg.showNotification(title, opts); return true; }
+    }
+    const n = new Notification(title, opts);
+    n.onclick = () => { try { window.focus(); } catch (e) {} n.close(); };
+    return true;
+  } catch (e) { return false; }
+}
+async function fireDailySlot() {
+  slotTimer = 0;
+  if (!slotNotificationsOn()) { armDailySlot(); return; }
+  const idx = dueSlotIndex();
+  if (idx >= 0) {
+    const st = slotState();
+    const ok = await sendSlotNotification(idx);
+    if (ok) {
+      DAILY_SLOTS.forEach((h, i) => { if (i <= idx && !st.sent.includes(i)) st.sent.push(i); });
+      saveSlotState(st);
+      S.lastMsgAt = Date.now();
+      saveNow();
+      writeMessagePrefs();
+    }
+  }
+  armDailySlot();
+}
+function armDailySlot() {
+  clearTimeout(slotTimer);
+  slotTimer = 0;
+  if (!slotNotificationsOn()) return;
+  const delay = Math.max(15000, nextSlotDelayMin() * 60000);
+  slotTimer = setTimeout(fireDailySlot, Math.min(delay, 2147483000));
+}
+/* Uygulama açılınca bugünün kaçırılmış dilimi varsa yalnızca en günceli bir kez gelir. */
+async function catchUpDailySlots() {
+  if (!slotNotificationsOn()) { armDailySlot(); return; }
+  const idx = dueSlotIndex();
+  if (idx >= 0) {
+    const st = slotState();
+    const ok = await sendSlotNotification(idx);
+    if (ok) {
+      DAILY_SLOTS.forEach((h, i) => { if (i <= idx && !st.sent.includes(i)) st.sent.push(i); });
+      saveSlotState(st);
+      S.lastMsgAt = Date.now();
+      saveNow();
+      writeMessagePrefs();
+    }
+  }
+  armDailySlot();
+}
 function armCatMessage() {
   clearTimeout(msgAwayTimer);
   msgAwayTimer = 0;
-  if (!S.catMessages || document.visibilityState !== 'hidden') return;
-  msgAwayTimer = setTimeout(fireCatMessage, rand(25, 45) * 60000);
+  armDailySlot();
 }
 function greetAfterAway() {
   if (document.visibilityState !== 'visible' || (timer && timer.running) || rewardActive) return;
@@ -4422,7 +4730,7 @@ async function explainLocationAsk() {
         <p class="geo-lead">${en ? 'Your browser is about to ask for permission. Here’s why:' : 'Tarayıcı birazdan izin isteyecek. Neden istendiği:'}</p>
         <ul class="geo-list">
           <li><span aria-hidden="true">🎯</span><div>${en ? 'Used only for current weather and weather alerts.' : 'Yalnızca güncel hava ve hava uyarısı için kullanılır.'}      </div></li>
-          <li><span aria-hidden="true">🔒</span><div>${en ? 'Rounded approximate coordinates (~10 km) are sent to Open-Meteo to get weather information.' : 'Yuvarlanmış yaklaşık koordinat (~10 km), hava bilgisi almak için Open-Meteo’ya iletilir.'}      </div></li>
+          <li><span aria-hidden="true">🔒</span><div>${en ? 'Rounded approximate coordinates (~10 km) are sent to MET Norway to get weather information.' : 'Yuvarlanmış yaklaşık koordinat (~10 km), hava bilgisi almak için MET Norway’a iletilir.'}      </div></li>
           <li><span aria-hidden="true">⚙️</span><div>${en ? 'You can decline; the app still works.' : 'Reddedebilirsin; uygulama yine çalışır.'}      </div></li>
         </ul>
         <div class="geo-actions">
@@ -4463,6 +4771,36 @@ async function explainLocationAsk() {
     if (yes) yes.focus();
   });
 }
+function metSymbolKind(symbol) {
+  const s = String(symbol || '').toLowerCase();
+  const night = /_night$/.test(s);
+  if (s.includes('thunder')) return { code: 95, night };
+  if (s.includes('snow')) return { code: 73, night };
+  if (s.includes('sleet')) return { code: 66, night };
+  if (s.includes('rain')) return { code: /heavy/.test(s) ? 65 : /light/.test(s) ? 61 : 63, night };
+  if (s.includes('drizzle')) return { code: 53, night };
+  if (s.includes('fog')) return { code: 45, night };
+  if (s.includes('partlycloudy')) return { code: 2, night };
+  if (s.includes('cloudy')) return { code: 3, night };
+  if (s.includes('fair')) return { code: 1, night };
+  if (s.includes('clearsky')) return { code: 0, night };
+  return { code: 2, night };
+}
+/* Hava kaynağı: MET Norway (api.met.no); resmi ve saatlik güncellenen veri. */
+async function fetchMetWeather(lat, lon, signal) {
+  const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`;
+  const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { Accept: 'application/json' }, signal });
+  if (!res.ok) return null;
+  const data = await res.json();
+  const ts = data && data.properties && data.properties.timeseries && data.properties.timeseries[0];
+  const det = ts && ts.data && ts.data.instant && ts.data.instant.details;
+  if (!det || !Number.isFinite(Number(det.air_temperature))) return null;
+  const sym = (ts.data.next_1_hours && ts.data.next_1_hours.summary && ts.data.next_1_hours.summary.symbol_code)
+    || (ts.data.next_6_hours && ts.data.next_6_hours.summary && ts.data.next_6_hours.summary.symbol_code) || '';
+  const k = metSymbolKind(sym);
+  const wind = Number.isFinite(Number(det.wind_speed)) ? Number(det.wind_speed) * 3.6 : 0;
+  return { code: k.code, temp: Number(det.air_temperature), day: !k.night && !/_night$/.test(sym), wind };
+}
 function updateWeather(force) {
   if (weatherDenied || !navigator.geolocation || !window.isSecureContext) return Promise.resolve(null);
   if (!force && weatherNow && Date.now() - weatherNow.at < WEATHER_TTL) return Promise.resolve(weatherNow);
@@ -4484,15 +4822,12 @@ function updateWeather(force) {
     const ctrl = new AbortController();
     const stop = setTimeout(() => ctrl.abort(), 10000);
     try {
-      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day,wind_speed_10m&timezone=auto`,
-        { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ctrl.signal });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const c = data && data.current;
-      if (!c || !Number.isFinite(Number(c.weather_code))) return null;
-      weatherNow = { code: Number(c.weather_code), temp: Number(c.temperature_2m), day: Number(c.is_day) !== 0, wind: Number(c.wind_speed_10m), at: Date.now() };
+      const c = await fetchMetWeather(lat, lon, ctrl.signal);
+      if (!c) return null;
+      weatherNow = Object.assign({}, c, { at: Date.now() });
       writeMessagePrefs();
-      maybeWeatherAlert().catch(() => {});
+      /* Hava bilgisi günde bir kez, 09.30 dilimindeki bildirimde kullanılır;
+         ayrıca bildirim gönderilmez ki günlük 5 sınırı aşılmasın. */
       return weatherNow;
     } catch (e) {
       return null;
@@ -4540,11 +4875,11 @@ function updateMsgStatus() {
   } else {
     tone = 'ok';
     parts.push(en
-      ? '<b>On.</b> While you’re away a message arrives at most every three hours; only 23:00–05:00 is quiet, including weather alerts.'
-      : '<b>Açık.</b> Sen uzaktayken en fazla üç saatte bir mesaj gelir; hava uyarısı da dahil yalnızca 23.00 ile 05.00 arası sessizdir.');
+      ? 'Five reminders a day: ' + slotListText() + ' (quiet 23:00–05:00), even while the app is closed if the browser allows background sync.'
+      : 'Günde 5 bildirim: ' + slotListText() + ' (23.00–05.00 arası sessiz). Tarayıcı izin verirse uygulama kapalıyken de gelir.');
     if (typeof ServiceWorkerRegistration === 'undefined' || !('periodicSync' in ServiceWorkerRegistration.prototype)) parts.push(en
-      ? 'This browser does not support background messages (e.g. iPhone/Safari); messages arrive only while the app is open.'
-      : 'Bu tarayıcı arka plan mesajlarını desteklemiyor (örneğin iPhone/Safari); mesajlar yalnızca uygulama açıkken gelir.');
+      ? 'This browser does not support background sync (e.g. iPhone/Safari); reminders arrive while the app is open.'
+      : 'Bu tarayıcı arka plan eşitlemesini desteklemiyor (örneğin iPhone/Safari); hatırlatmalar uygulama açıkken gelir.');
   }
   const w = freshWeather();
   if (w) parts.push((en ? 'Weather: ' : 'Hava: ') + `<b>${t(WEATHER_LABELS[weatherKind(w.code, w.day)])}${Number.isFinite(w.temp) ? ', ' + Math.round(w.temp) + ' °C' : ''}</b>.`);
@@ -4567,6 +4902,8 @@ async function writeMessagePrefs() {
     let umbrellaDay = '';
     let umbrellaCheckedDay = '';
     let prevGeo = null;
+    let prevSlotDay = '';
+    let prevSlots = [];
     if (old) {
       const prev = await old.json().catch(() => null);
       if (prev && Number(prev.lastMsgAt) > (S.lastMsgAt || 0)) S.lastMsgAt = Number(prev.lastMsgAt);
@@ -4574,16 +4911,29 @@ async function writeMessagePrefs() {
       if (prev && typeof prev.umbrellaDay === 'string') umbrellaDay = prev.umbrellaDay;
       if (prev && typeof prev.umbrellaCheckedDay === 'string') umbrellaCheckedDay = prev.umbrellaCheckedDay;
       if (prev && prev.geo && Number.isFinite(Number(prev.geo.lat)) && Number.isFinite(Number(prev.geo.lon))) prevGeo = prev.geo;
+      if (prev && typeof prev.slotDay === 'string') prevSlotDay = prev.slotDay;
+      if (prev && Array.isArray(prev.slots)) prevSlots = prev.slots.filter((n) => Number.isInteger(n) && n >= 0 && n < DAILY_SLOTS.length);
     }
+    /* Sayfa ve service worker aynı günlük dilim kaydını paylaşır: aynı dilim iki kez gelmez. */
+    const mySlots = slotState();
+    let slotDay = mySlots.day;
+    let slotsDone = mySlots.sent.slice();
+    if (prevSlotDay && Array.isArray(prevSlots)) {
+      if (prevSlotDay === slotDay) slotsDone = Array.from(new Set([...slotsDone, ...prevSlots])).sort((a, b) => a - b);
+      else if (prevSlotDay > slotDay) { slotDay = prevSlotDay; slotsDone = prevSlots.slice(); }
+    }
+    saveSlotState({ day: slotDay, sent: slotsDone });
     const w = freshWeather();
     const prefs = {
+      slotDay,
+      slots: slotsDone,
       enabled: notifyOn,
       lang: S.lang === 'en' ? 'en' : 'tr',
       name: S.cat.name,
       url: location.origin + location.pathname,
       icon: notifyIcon(),
       badge: NOTIFY_BADGE,
-      lines: S.catMessages ? catAwayNoteLines() : [],
+      lines: (S.catMessages ? catAwayNoteLines() : []).concat(w ? weatherLines(false) : []),
       weatherLines: w ? weatherLines(false) : [],
       weatherAt: w ? w.at : 0,
       weatherCondition: w ? weatherAlertKind(w) : '',
@@ -4694,7 +5044,7 @@ async function syncPeriodicMessages() {
       if (reg.periodicSync) {
         try {
           const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
-          if (st.state === 'granted') await reg.periodicSync.register('vespir-hello', { minInterval: 3 * 3600 * 1000 });
+          if (st.state === 'granted') await reg.periodicSync.register('vespir-hello', { minInterval: 15 * 60 * 1000 });
         } catch (eP) {}
       }
       if (reg.sync) { try { await reg.sync.register('vespir-hello'); } catch (eS) {} }
@@ -4709,6 +5059,7 @@ async function syncPeriodicMessages() {
 function syncMessageSchedule() {
   writeMessagePrefs();
   syncPeriodicMessages();
+  armDailySlot();
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
@@ -4723,6 +5074,7 @@ document.addEventListener('visibilitychange', () => {
   msgHiddenAt = 0;
   if (!weatherDenied && (!weatherNow || Date.now() - weatherNow.at > WEATHER_TTL)) updateWeather();
   if (S.catMessages && away >= MSG_RETURN_AFTER) setTimeout(greetAfterAway, 700);
+  catchUpDailySlots();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
@@ -5572,12 +5924,12 @@ function updateTimerDisplay(force = false, digits = null) {
   timer.lastSecText = secText;
   updateDocumentTitle();
 }
-const BASE_TITLE = 'Vespır - En İyi Dostun';
+const BASE_TITLE = 'Vespır';
 const LONELY_TITLE = 'Seni özledim, lütfen buraya geri dön 🥺';
 let lonelyTitleOn = false;
 function updateDocumentTitle() {
   const title = S.lang === 'en'
-    ? (lonelyTitleOn ? 'I miss you, please come back 🥺' : 'Vespır - Your Best Friend')
+    ? (lonelyTitleOn ? 'I miss you, please come back 🥺' : 'Vespır')
     : (lonelyTitleOn ? LONELY_TITLE : BASE_TITLE);
   if (document.title !== title) document.title = title;
 }
@@ -5626,6 +5978,54 @@ function persistTimer(intentional = false) {
   };
   saveNow();
 }
+/* ---------- ODAK ODASI: her turda rengi değişen 2B oda; Vespır bazen camı kırar, koltukları tırmalar ---------- */
+const ROOM_LINES = {
+  window: {
+    tr: ['Camı kırdım! Patilerimden kaçamadı.', 'Bir anlık dikkatsizlik… Cam artık iki parça, ben hâlâ odakta.'],
+    en: ['I broke the window! It couldn’t escape my paws.', 'A tiny slip… the window is in two pieces now, and I’m still on watch.']
+  },
+  scratch: {
+    tr: ['Koltuk benim eserim: üç pati, dört çizik.', 'Koltuk tırmalama molası! Sen çalış, ben iz bırakayım.'],
+    en: ['The couch is my canvas: three paws, four scratches.', 'Couch-scratching break! You work, I’ll leave a mark.']
+  }
+};
+let roomEventTimer = 0;
+let roomEventCount = 0;
+function roomRound() {
+  const el = $('#focusRoom');
+  if (!el) return;
+  const prev = Number(el.dataset.room);
+  let next = prev;
+  while (next === prev) next = randInt(0, 5);
+  el.dataset.room = String(next);
+  el.classList.remove('cracked', 'scratched');
+  roomEventCount = 0;
+  scheduleRoomEvent();
+}
+function stopRoomEvents() {
+  clearTimeout(roomEventTimer);
+  roomEventTimer = 0;
+}
+function scheduleRoomEvent() {
+  stopRoomEvents();
+  if (!document.body.classList.contains('focus-active')) return;
+  roomEventTimer = setTimeout(roomEvent, rand(52000, 125000));
+}
+function roomEvent() {
+  const el = $('#focusRoom');
+  if (!el || !document.body.classList.contains('focus-active') || roomEventCount >= 2) return;
+  const kind = Math.random() < .5 ? 'window' : 'scratch';
+  const cls = kind === 'window' ? 'cracked' : 'scratched';
+  if (el.classList.contains(cls)) { scheduleRoomEvent(); return; }
+  el.classList.add(cls);
+  roomEventCount++;
+  const title = S.lang === 'en'
+    ? (kind === 'window' ? 'Window accident' : 'Couch scratch')
+    : (kind === 'window' ? 'Cam kırıldı' : 'Koltuk tırmalandı');
+  showBubble(pick(ROOM_LINES[kind][S.lang === 'en' ? 'en' : 'tr']), { title, duration: 4200 });
+  buzz([0, 18, 40, 18]);
+  scheduleRoomEvent();
+}
 function startTimer() {
   /* Ödül sahnesi bitmeden yeni seans başlamaz. */
   if (rewardActive || resetting || timer.running) return;
@@ -5648,6 +6048,7 @@ function startTimer() {
   rafTimerRunning = true;
   armFinish();
   if (timer.phase === 'focus') beginFocusCat(); else beginBreakCat();
+  if (timer.phase === 'focus') roomRound();
   const digits = [];
   updateTimerDisplay(true, digits);
   syncTimerChrome(before, scrollY);
@@ -5837,6 +6238,17 @@ function finishPhase() {
     try { complete(); } finally { phaseFinishing = false; }
   }
 }
+function recordHistory(at, addSec, addSessions) {
+  if (!S.history || typeof S.history !== 'object') S.history = {};
+  const key = todayKey(at);
+  const cur = S.history[key] || { sec: 0, sessions: 0 };
+  S.history[key] = {
+    sec: Math.max(0, (Number(cur.sec) || 0) + Math.max(0, addSec || 0)),
+    sessions: Math.max(0, (Number(cur.sessions) || 0) + Math.max(0, addSessions || 0))
+  };
+  const keys = Object.keys(S.history).sort();
+  while (keys.length > 400) delete S.history[keys.shift()];
+}
 function finishPhaseNow() {
   const completedAt = timer.endAt || Date.now();
   stopFocusCatch();
@@ -5859,6 +6271,7 @@ function finishPhaseNow() {
       S.stats.sec += timer.total;
       S.stats.sessions += 1;
     }
+    recordHistory(completedAt, timer.total, 1);
     bumpStreak(completedAt);
     updateStatsUI();
     /* Odak notları odak bitince silinir; kart için günün toplamı hazırlanır. */
@@ -5980,7 +6393,66 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v69';
+const APP_VERSION = 'v70';
+/* Haftalık, aylık ve son 3 aylık istatistik özeti. */
+function statsRange(fromKey, toKey) {
+  let sec = 0, sessions = 0, active = 0;
+  const hist = S.history && typeof S.history === 'object' ? S.history : {};
+  Object.keys(hist).forEach((k) => {
+    if (k < fromKey || k > toKey) return;
+    const v = hist[k] || {};
+    const s = Math.max(0, Number(v.sec) || 0);
+    const n = Math.max(0, Number(v.sessions) || 0);
+    if (s > 0 || n > 0) active++;
+    sec += s; sessions += n;
+  });
+  return { sec, sessions, active };
+}
+function renderStats() {
+  if (!document.getElementById('statWeekVal')) return;
+  const en = S.lang === 'en';
+  const now = new Date();
+  const nowMs = now.getTime();
+  const to = todayKey(nowMs);
+  const dow = (now.getDay() + 6) % 7;
+  const weekStart = todayKey(nowMs - dow * 86400000);
+  const monthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthStart = todayKey(monthDate.getTime());
+  const threeStart = todayKey(nowMs - 89 * 86400000);
+  const fill = (valId, metaId, r, days) => {
+    const val = document.getElementById(valId);
+    const meta = document.getElementById(metaId);
+    if (val) val.textContent = r.sec > 0 ? fmtDuration(Math.max(1, Math.round(r.sec / 60))) : (en ? '0 min' : '0 dk');
+    if (meta) {
+      const avgSec = days > 0 ? r.sec / days : 0;
+      const avg = avgSec > 0 ? fmtDuration(Math.max(1, Math.round(avgSec / 60))) : (en ? '0 min' : '0 dk');
+      meta.textContent = en
+        ? `${r.sessions} sessions · daily avg ${avg}`
+        : `${r.sessions} seans · günlük ort. ${avg}`;
+    }
+  };
+  fill('statWeekVal', 'statWeekMeta', statsRange(weekStart, to), dow + 1);
+  const monthDays = Math.floor((nowMs - monthDate.getTime()) / 86400000) + 1;
+  fill('statMonthVal', 'statMonthMeta', statsRange(monthStart, to), monthDays);
+  fill('statThreeVal', 'statThreeMeta', statsRange(threeStart, to), 90);
+  const bars = document.getElementById('statWeekBars');
+  if (bars) {
+    const vals = [];
+    for (let i = 6; i >= 0; i--) {
+      const k = todayKey(nowMs - i * 86400000);
+      const v = S.history && S.history[k];
+      vals.push(Math.max(0, Number(v && v.sec) || 0));
+    }
+    const max = Math.max(1, ...vals);
+    if (bars.children.length !== 7) bars.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i>';
+    Array.from(bars.children).forEach((el, i) => {
+      el.style.height = Math.max(8, Math.round((vals[i] / max) * 100)) + '%';
+      el.classList.toggle('today', i === 6);
+      el.title = fmtDuration(Math.round(vals[i] / 60));
+    });
+  }
+  updateSyncStatus();
+}
 function updateStatsUI() {
   if (rollStatsDay()) saveNow();
   const min = Math.floor(Math.max(0, S.stats.sec) / 60);
@@ -5992,6 +6464,7 @@ function updateStatsUI() {
   if (breaksEl) breaksEl.textContent = (S.stats.breaks || 0) + (S.lang === 'en' ? ' breaks' : ' mola');
   syncCycleDots();
   updateGoalUI();
+  renderStats();
 }
 function renderCycleDots() {
   const box = $('#cycleDots');
@@ -6051,6 +6524,9 @@ function syncFocusScene(scrollY = null) {
   if (active) {
     snow.piles.delete('timer');
     snow.surfaces = [];
+    roomRound();
+  } else {
+    stopRoomEvents();
   }
   snow.surfaceDirty = true;
   if (!active && focusSceneScrollY) window.scrollTo(0, focusSceneScrollY);
@@ -6407,10 +6883,16 @@ function setupPWA() {
         checking = false;
       }
     }
-    setTimeout(tick, 4000);
+    setTimeout(tick, 1500);
     setInterval(tick, 60000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
     window.addEventListener('online', tick);
+    /* PWA olarak açıldığında ve uygulamaya dönüldüğünde anında sürüm denetimi:
+       güncellemek için siteye ayrıca girmek gerekmez. */
+    window.addEventListener('pageshow', tick);
+    window.addEventListener('focus', tick);
+    window.addEventListener('appinstalled', tick);
+    if (isStandalone()) setTimeout(tick, 300);
   }());
   /* Durum sekmeye dönünce tazelenir: teklif sonradan gelse de kart çalışır. */
   window.addEventListener('focus', updatePwaUI);
@@ -6880,10 +7362,6 @@ function syncSettingsUI() {
   if (notify) notify.checked = S.notify;
   const catMsg = $('#catMsgToggle');
   if (catMsg) catMsg.checked = S.catMessages;
-  const volume = $('#volRange');
-  if (volume) { volume.value = String(Math.round(S.volume * 100)); volume.style.setProperty('--fill', (S.volume * 100).toFixed(1) + '%'); }
-  const volVal = $('#volVal');
-  if (volVal) volVal.textContent = Math.round(S.volume * 100) + '%';
   const chime = $('#chimeVolRange');
   if (chime) { chime.value = String(Math.round(S.chimeVolume * 100)); chime.style.setProperty('--fill', (S.chimeVolume * 100).toFixed(1) + '%'); }
   const chimeVal = $('#chimeVolVal');
@@ -6946,6 +7424,7 @@ let settingsFocusTimer = 0;
 let tabReadyTimer = 0;
 function setSettingsTab(tab) {
   const target = ['cat', 'look', 'time', 'sound', 'about'].includes(tab) ? tab : 'cat';
+  if (target === 'time') renderStats();
   $$('#settingsTabs .tab-btn').forEach((btn) => {
     const on = btn.dataset.tab === target;
     btn.classList.toggle('active', on);
@@ -7354,12 +7833,24 @@ function markShakeTipSeen() {
   try { localStorage.setItem(SHAKE_TIP_KEY, '1'); } catch (e) {}
   hideShakeTip();
 }
+/* İpucu yalnızca gerçekten sallanabilen dokunmatik cihazlarda çıkar:
+   masaüstü bilgisayarda ve klavyeli ekranlarda görünmez. */
+function handheldDevice() {
+  try {
+    const ua = navigator.userAgent || '';
+    const mobileUa = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle|HarmonyOS|OpenHarmony/i.test(ua);
+    if (!mobileUa) return false;
+    const touch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+    const coarse = !window.matchMedia || matchMedia('(pointer: coarse)').matches;
+    return touch && coarse;
+  } catch (e) { return false; }
+}
 let shakeTipTimer = 0;
 function maybeShakeTip(delay = 0) {
   clearTimeout(shakeTipTimer);
   shakeTipTimer = setTimeout(() => {
     const el = $('#shakeTip');
-    if (!el || shakeTipSeen() || document.hidden) return;
+    if (!el || shakeTipSeen() || document.hidden || !handheldDevice()) return;
     if (document.body.classList.contains('update-open')) return;
     if ($('.geo-ask, #intro.open, #settings.open, #about.open, #contact.open, #account.open, #privacy.open, #feedback.open')) return;
     el.hidden = false;
@@ -7475,14 +7966,15 @@ function sendFeedback() {
    kadar her dokunuşta yeniden denenir. */
 (function shakeToFeedback() {
   const PERM_KEY = 'vespir.motionPerm';
-  const SPIKE = 30;        /* tek örnekte ivme değişimi: düşük Hz cihazlar */
-  const IMPULSE = 2.5;     /* pencereye sayılan en küçük hareket */
-  const ENERGY = 36;       /* 900 ms'de biriken hareket: yüksek Hz cihazlar */
-  const WINDOW = 900;
-  const COOLDOWN = 2200;
-  const ORIENT_STEP = 6;   /* yön sensöründe en küçük adım (derece) */
-  const ORIENT_SPIKE = 45; /* tek adımda büyük dönüş (iki kez üst üste) */
-  const ORIENT_ENERGY = 130;
+  const SPIKE = 62;        /* tek örnekte çok büyük ivme değişimi: iki kez üst üste gerekir */
+  const IMPULSE = 4.2;     /* pencereye sayılan en küçük hareket (küçük titreşimler sayılmaz) */
+  const ENERGY = 110;      /* 1 sn'de biriken hareket: yüksek Hz cihazlar */
+  const WINDOW = 1000;
+  const COOLDOWN = 2800;
+  const ORIENT_STEP = 8;   /* yön sensöründe en küçük adım (derece) */
+  const ORIENT_SPIKE = 68; /* tek adımda büyük dönüş (üç kez üst üste) */
+  const ORIENT_ENERGY = 280;
+  let spikeHits = [];
   let last = null;
   let lastAt = 0;
   let impulses = [];
@@ -7501,6 +7993,7 @@ function sendFeedback() {
   function fire() {
     impulses = [];
     flips = 0;
+    spikeHits = [];
     orientPeaks = [];
     orientJolts = [];
     if (blocked()) return;
@@ -7530,7 +8023,14 @@ function sendFeedback() {
     last = { x, y, z };
     const mag = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
     if (mag < IMPULSE) return;
-    if (mag >= SPIKE) { fire(); return; }
+    /* En ufak sarsıntı ekranı açmasın: tek büyük sıçrama yetmez, kısa sürede
+       iki güçlü sıçrama ya da pencerede biriken belirgin hareket gerekir. */
+    if (mag >= SPIKE) {
+      spikeHits = spikeHits.filter((t) => now - t <= 750);
+      spikeHits.push(now);
+      if (spikeHits.length >= 2) { spikeHits = []; fire(); }
+      return;
+    }
     impulses = impulses.filter((it) => now - it.t <= WINDOW);
     if (!impulses.length) { flips = 0; lastDir = 0; }
     impulses.push({ t: now, v: mag });
@@ -7541,7 +8041,7 @@ function sendFeedback() {
     if (dir && lastDir && dir !== lastDir) flips += 1;
     if (dir) lastDir = dir;
     const sum = impulses.reduce((acc, it) => acc + it.v, 0);
-    if (sum >= ENERGY && flips >= 2) fire();
+    if (impulses.length >= 6 && sum >= ENERGY && flips >= 3) fire();
   }
   /* İvme olayı hiç gelmeyen cihazlarda (bazı Android tarayıcıları ve
      gömülü webview'ler) yön değişimi sallamayı yakalar. */
@@ -7558,14 +8058,14 @@ function sendFeedback() {
     /* Telefonu yatay/ dikey çevirmek tek büyük adım üretir; sallama ise
        kısa sürede art arda büyük adımlar üretir. */
     if (d >= ORIENT_SPIKE) {
-      orientJolts = orientJolts.filter((t) => now - t <= 700);
+      orientJolts = orientJolts.filter((t) => now - t <= 900);
       orientJolts.push(now);
-      if (orientJolts.length >= 2) { fire(); return; }
+      if (orientJolts.length >= 3) { fire(); return; }
     }
     orientPeaks = orientPeaks.filter((it) => now - it.t <= WINDOW);
     orientPeaks.push({ t: now, v: d });
     const sum = orientPeaks.reduce((acc, it) => acc + it.v, 0);
-    if (orientPeaks.length >= 3 && sum >= ORIENT_ENERGY) fire();
+    if (orientPeaks.length >= 4 && sum >= ORIENT_ENERGY) fire();
   }
   function wireOrientation() {
     if (orientWired || motionSeen || orientSeen) return;
@@ -7983,18 +8483,6 @@ function bindStaticEvents() {
     syncMessageSchedule();
   });
   /* sound */
-  const volRange = $('#volRange');
-  if (volRange) {
-    volRange.addEventListener('input', () => {
-      S.volume = clamp(Number(volRange.value) / 100, 0, 1);
-      volRange.style.setProperty('--fill', (S.volume * 100).toFixed(1) + '%');
-      const out = $('#volVal');
-      if (out) out.textContent = Math.round(S.volume * 100) + '%';
-      setMasterVolume();
-      save();
-    });
-    volRange.addEventListener('change', () => { initAudio(); synthChime(.7); });
-  }
   const chimeVol = $('#chimeVolRange');
   if (chimeVol) {
     chimeVol.addEventListener('input', () => {
@@ -8410,6 +8898,8 @@ async function boot() {
   setTimeout(maybeIntro, 560);
   setTimeout(() => maybeShakeTip(0), 3200);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeShakeTip(1200); });
+  setTimeout(() => { catchUpDailySlots(); }, 4200);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUpDailySlots(); });
   const selfTestLater = () => runSelfTest();
   if ('requestIdleCallback' in window) requestIdleCallback(selfTestLater, { timeout: 2400 });
   else setTimeout(selfTestLater, 1400);

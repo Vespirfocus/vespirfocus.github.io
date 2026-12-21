@@ -1,8 +1,8 @@
 /* Vespır çevrimdışı kabuğu.
-   Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v69);
+   Önbellek adı uygulama sürümüyle aynı numarayı taşır (vespir-offline-v70);
    sayfa, kendi sürümünden yüksek bir önbellek görürse kendini yeniler. */
-const CACHE_NAME = 'vespir-offline-v69';
-const V = '?v=66';
+const CACHE_NAME = 'vespir-offline-v70';
+const V = '?v=70';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -77,7 +77,31 @@ self.addEventListener('message', (e) => {
    ============================================================ */
 const PREFS_CACHE = 'vespir-prefs';
 const PREFS_URL = new URL('./__vespir-message-prefs', self.registration.scope).href;
-const HELLO_GAP = 3 * 3600 * 1000;
+/* Günde tam 5 bildirim: 09:30, 12:30, 15:30, 18:30, 21:00. */
+const DAILY_SLOTS = [9.5, 12.5, 15.5, 18.5, 21];
+function slotNow(now = new Date()) {
+  const h = now.getHours();
+  if (h >= 23 || h < 5) return -1;
+  const mins = h * 60 + now.getMinutes();
+  let idx = -1;
+  DAILY_SLOTS.forEach((slot, i) => { if (mins >= slot * 60) idx = i; });
+  return idx;
+}
+function metSymbolKind(symbol) {
+  const s = String(symbol || '').toLowerCase();
+  const night = /_night$/.test(s);
+  if (s.includes('thunder')) return { code: 95, night };
+  if (s.includes('snow')) return { code: 73, night };
+  if (s.includes('sleet')) return { code: 66, night };
+  if (s.includes('rain')) return { code: /heavy/.test(s) ? 65 : /light/.test(s) ? 61 : 63, night };
+  if (s.includes('drizzle')) return { code: 53, night };
+  if (s.includes('fog')) return { code: 45, night };
+  if (s.includes('partlycloudy')) return { code: 2, night };
+  if (s.includes('cloudy')) return { code: 3, night };
+  if (s.includes('fair')) return { code: 1, night };
+  if (s.includes('clearsky')) return { code: 0, night };
+  return { code: 2, night };
+}
 const WEATHER_ALERTS = {
   storm: {
     tr: ['Fırtına var', 'Gök gürlüyor. Dışarı çıkacaksan sağlam bir yağmurluk ve şemsiye al.'],
@@ -170,15 +194,20 @@ async function writePrefs(prefs) {
     await cache.put(PREFS_URL, new Response(JSON.stringify(prefs), { headers: { 'Content-Type': 'application/json' } }));
   } catch (e) {}
 }
+/* Hava kaynağı: MET Norway (api.met.no); resmi ve saatlik güncellenen veri. */
 async function fetchWeather(geo) {
-  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + geo.lat + '&longitude=' + geo.lon +
-    '&current=temperature_2m,weather_code,is_day,wind_speed_10m&timezone=auto';
-  const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+  const url = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' + geo.lat + '&lon=' + geo.lon;
+  const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { Accept: 'application/json' } });
   if (!res.ok) return null;
   const data = await res.json();
-  const c = data && data.current;
-  if (!c || !Number.isFinite(Number(c.weather_code))) return null;
-  return { code: Number(c.weather_code), temp: Number(c.temperature_2m), day: Number(c.is_day) !== 0, wind: Number(c.wind_speed_10m) };
+  const ts = data && data.properties && data.properties.timeseries && data.properties.timeseries[0];
+  const det = ts && ts.data && ts.data.instant && ts.data.instant.details;
+  if (!det || !Number.isFinite(Number(det.air_temperature))) return null;
+  const sym = (ts.data.next_1_hours && ts.data.next_1_hours.summary && ts.data.next_1_hours.summary.symbol_code)
+    || (ts.data.next_6_hours && ts.data.next_6_hours.summary && ts.data.next_6_hours.summary.symbol_code) || '';
+  const k = metSymbolKind(sym);
+  const wind = Number.isFinite(Number(det.wind_speed)) ? Number(det.wind_speed) * 3.6 : 0;
+  return { code: k.code, temp: Number(det.air_temperature), day: !k.night && !/_night$/.test(sym), wind };
 }
 async function notifyFromPrefs(prefs, title, body, tag) {
   try {
@@ -198,40 +227,45 @@ async function backgroundHello() {
   if (!prefs || !prefs.enabled) return;
   if (quietNow()) return;
   const today = dayKeyNow();
-  let changed = false;
-  /* 1) Hava uyarısı: günde bir kez, koordinat varsa. */
+  const idx = slotNow(new Date());
+  if (idx < 0) return;
+  if (prefs.slotDay !== today) { prefs.slotDay = today; prefs.slots = []; }
+  if (!Array.isArray(prefs.slots)) prefs.slots = [];
+  if (prefs.slots.includes(idx)) return;
+  const lang = prefs.lang === 'en' ? 'en' : 'tr';
+  let title = prefs.name || 'Vespır';
+  let body = '';
+  let weatherDone = false;
   const geo = prefs.geo;
-  if (geo && Number.isFinite(Number(geo.lat)) && Number.isFinite(Number(geo.lon)) && prefs.umbrellaDay !== today) {
+  /* İlk dilim hava özeti/uyarısı taşır; diğer dilimler Vespır'dan not. */
+  if (idx === 0 && geo && Number.isFinite(Number(geo.lat)) && Number.isFinite(Number(geo.lon)) && prefs.umbrellaDay !== today) {
     try {
       const w = await fetchWeather({ lat: Number(geo.lat), lon: Number(geo.lon) });
-      const lang = prefs.lang === 'en' ? 'en' : 'tr';
       const kind = w ? alertKind(w) : '';
       const alert = kind && WEATHER_ALERTS[kind];
       const copy = alert ? alert[lang] : (w ? weatherSummary(w, lang) : null);
       if (copy) {
-        const ok = await notifyFromPrefs(prefs, copy[0], copy[1], 'vespir-weather');
-        if (ok) {
-          prefs.umbrellaDay = today;
-          prefs.lastMsgAt = Date.now();
-          changed = true;
-        }
+        title = copy[0];
+        body = copy[1];
+        weatherDone = true;
+        prefs.umbrellaDay = today;
       }
     } catch (e) { /* çevrimdışı: sessizce geç */ }
   }
-  /* 2) Hava uyarısı yoksa üç saatlik özlem/mesaj kuralı. */
-  if (!changed && Date.now() - (Number(prefs.lastMsgAt) || 0) >= HELLO_GAP) {
+  if (!body) {
     const lines = (Array.isArray(prefs.lines) && prefs.lines.length) ? prefs.lines
       : (Array.isArray(prefs.weatherLines) ? prefs.weatherLines : []);
-    if (lines.length) {
-      const body = lines[Math.floor(Math.random() * lines.length)];
-      const ok = await notifyFromPrefs(prefs, prefs.name || 'Vespır', body, 'vespir-hello');
-      if (ok) {
-        prefs.lastMsgAt = Date.now();
-        changed = true;
-      }
-    }
+    body = lines.length ? lines[Math.floor(Math.random() * lines.length)]
+      : (lang === 'en' ? 'A little break for your eyes? I’m here.' : 'Gözlerine küçük bir mola iyi gelir. Ben buradayım.');
   }
-  if (changed) await writePrefs(prefs);
+  const ok = await notifyFromPrefs(prefs, title, body, 'vespir-slot-' + idx);
+  if (ok) {
+    /* Bir uyanışta tek bildirim: bu ve önceki kaçırılmış dilimler yandı sayılır. */
+    for (let i = 0; i <= idx; i++) if (!prefs.slots.includes(i)) prefs.slots.push(i);
+    prefs.lastMsgAt = Date.now();
+    if (weatherDone) prefs.weatherAlertDay = today;
+    await writePrefs(prefs);
+  }
 }
 self.addEventListener('periodicsync', (e) => {
   if (!e.tag || e.tag === 'vespir-hello') e.waitUntil(backgroundHello());
