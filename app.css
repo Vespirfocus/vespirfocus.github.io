@@ -7618,3 +7618,89 @@ html[data-mode="light"] .update-note-badge { color: var(--accent-ink, #fff); }
 /* Çentik, delikli ekran ve sistem çubukları: içerik her zaman güvenli alanda kalır. */
 .topbar { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
 .settings-panel, .about-card, .feedback-card, .account-card { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* ============================================================
+   v72: YENİ YIL KARŞILAMA (31 Aralık → 1 Ocak)
+   Gece yarısı Vespır ile “Hoş geldin 2027!” ekranı açılır;
+   kapatınca odak kaldığı yerden devam eder.
+   ============================================================ */
+.new-year {
+  position: fixed; inset: 0; z-index: 420;
+  display: grid; place-items: center;
+  padding: 20px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .45s var(--soft);
+}
+.new-year.open { opacity: 1; pointer-events: auto; }
+body.new-year-open { overflow: hidden; }
+.new-year-backdrop {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255, 210, 122, .22), transparent 58%),
+    radial-gradient(circle at 18% 82%, rgba(143, 212, 255, .16), transparent 52%),
+    linear-gradient(165deg, #05060f 0%, #0d1026 52%, #1a0f2b 100%);
+}
+.new-year-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.new-year-confetti i {
+  position: absolute; top: -18px; width: 7px; height: 12px; border-radius: 2px;
+  opacity: .9; animation: newYearFall 4s linear infinite;
+}
+@keyframes newYearFall {
+  0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: .95; }
+  100% { transform: translate3d(var(--drift, 0px), 108vh, 0) rotate(var(--rot, 360deg)); opacity: .85; }
+}
+.new-year-card {
+  position: relative; z-index: 1;
+  width: min(420px, 100%);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 20px 20px 24px;
+  border-radius: 28px;
+  background: rgba(15, 17, 38, .86);
+  border: 1px solid rgba(255, 214, 130, .3);
+  box-shadow: 0 34px 80px -34px rgba(0, 0, 0, .92), inset 0 1px 0 rgba(255, 255, 255, .1);
+  color: #f7f3ea;
+}
+.new-year.open .new-year-card { animation: newYearIn .7s var(--spring) both; }
+@keyframes newYearIn { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+.new-year-cat { position: relative; width: 100%; height: 176px; overflow: hidden; margin: 2px 0 6px; }
+.new-year-cat-scale { position: absolute; inset: 0; transform: scale(.46); transform-origin: 50% 50%; }
+.new-year-cat-scale .cat-wrap {
+  position: absolute; left: 50%; top: 50%;
+  width: 280px; height: 340px; margin: -170px 0 0 -140px;
+  pointer-events: none;
+}
+.new-year-eyebrow {
+  font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
+  color: #ffd27a;
+}
+.new-year-title {
+  margin: 8px 0 8px;
+  font-family: var(--display);
+  font-size: clamp(32px, 9vw, 46px); line-height: 1.04; letter-spacing: -.03em;
+  color: #fff7e6; text-transform: uppercase;
+  text-shadow: 0 0 30px rgba(255, 210, 122, .45);
+}
+.new-year-text {
+  margin: 0 0 18px; max-width: 320px;
+  font-size: 13.5px; line-height: 1.65; color: #d9d5e8;
+}
+.new-year-btn { min-width: 190px; min-height: 48px; border-radius: 16px; }
+@media (max-height: 620px) {
+  .new-year-cat { height: 128px; }
+  .new-year-cat-scale { transform: scale(.34); }
+  .new-year-card { padding: 14px 16px 16px; }
+  .new-year-title { font-size: 28px; }
+}
+@media (max-height: 480px) {
+  .new-year { padding: 10px; }
+  .new-year-cat { height: 92px; margin: 0 0 4px; }
+  .new-year-cat-scale { transform: scale(.26); }
+  .new-year-title { font-size: 24px; margin: 4px 0; }
+  .new-year-text { font-size: 12px; margin-bottom: 10px; }
+  .new-year-btn { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-year-confetti i { animation: none; display: none; }
+  .new-year.open .new-year-card { animation: none; }
+}

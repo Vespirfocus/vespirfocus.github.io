@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v72: {
+      tr: [
+        'Bildirim simgesi düzeltildi: bildirimler artık nokta yerine Vespır’ın kedi başı simgesiyle geliyor.',
+        '“Vespır’ı uygulama olarak ekleyelim mi?” ekranındaki kedi artık yarım değil, tam görünüyor.',
+        'Kedi baloncukları her gün değişiyor: her gün yeni cümleler ve günün sözü geliyor.',
+        'Yeni yıl sürprizi: 31 Aralık’ı 1 Ocak’a bağlayan gece yarısı ekrana Vespır’la “Hoş geldin 2027!” ekranı geliyor. “Odağa devam et” deyince odak kaldığı yerden sürüyor.',
+        'Küçük hata düzeltmeleri yapıldı; sürüm damgaları v72 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'The notification icon is fixed: notifications now arrive with Vespır’s cat-head icon instead of a dot.',
+        'The cat on the “Add Vespır as an app?” screen is no longer half cut off; it shows in full.',
+        'Cat bubbles change every day: new lines and a line of the day arrive each day.',
+        'New Year surprise: at midnight between 31 December and 1 January, a “Welcome 2027!” screen with Vespır appears. Tap “Continue focusing” and focus carries on where it left off.',
+        'Small bug fixes; version stamps are v72 and the offline cache name is refreshed.'
+      ]
+    },
     v71: {
       tr: [
         'Vespır\'ın arkasındaki 2B oda tamamen kaldırıldı; odak ekranı artık daha sade.',
@@ -622,8 +638,8 @@
         body,
         tag: 'vespir-update-' + version,
         renotify: true,
-        icon: './icon-192.png',
-        badge: './icon-round-192.png',
+        icon: (window.VespirNotify && window.VespirNotify.icon) ? window.VespirNotify.icon() : './icon-192.png',
+        badge: (window.VespirNotify && window.VespirNotify.badge) ? window.VespirNotify.badge : './icon-round-192.png',
         data: { url: location.origin + location.pathname }
       };
       const showWithReg = (reg) => {
