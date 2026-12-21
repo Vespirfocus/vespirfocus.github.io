@@ -32,6 +32,8 @@ const signOutBtn = document.getElementById('accountSignOut');
 const refreshBtn = document.getElementById('accountRefresh');
 const rememberNote = document.getElementById('accountRememberNote');
 const subtitle = document.querySelector('#accountBtn [data-account-sub]');
+const avatarPhoto = document.getElementById('accountAvatarPhoto');
+const avatarSvg = document.querySelector('#accountSigned .account-avatar svg');
 const titleEl = document.getElementById('accountTitle');
 let auth = null;
 let fb = null;
@@ -50,7 +52,7 @@ const PENDING_REDIRECT_TTL = 10 * 60 * 1000;
 const REMEMBER_KEY = 'vespir.auth.last';
 function saveRemembered(u) {
   if (!u || !u.email) return;
-  try { localStorage.setItem(REMEMBER_KEY, JSON.stringify({ email: u.email, name: u.displayName || '', at: Date.now() })); } catch (e) {}
+  try { localStorage.setItem(REMEMBER_KEY, JSON.stringify({ email: u.email, name: u.displayName || '', photo: u.photoURL || '', at: Date.now() })); } catch (e) {}
 }
 function readRemembered() {
   try {
@@ -126,6 +128,29 @@ function msgFor(err) {
   };
   return (en() ? eng[code] : tr[code]) || (en() ? 'Something went wrong. Try again in a moment.' : 'Bir şeyler ters gitti. Biraz sonra tekrar dene.');
 }
+/* Hesap simgesi: Google hesabının profil fotoğrafı varsa o gösterilir;
+   fotoğraf yoksa ya da yüklenemezse Vespır’ın kedi simgesi kalır. */
+function paintAvatar(url) {
+  if (!avatarPhoto) return;
+  const showCat = () => {
+    avatarPhoto.hidden = true;
+    avatarPhoto.removeAttribute('src');
+    if (avatarSvg) avatarSvg.style.display = '';
+  };
+  const showPhoto = () => {
+    avatarPhoto.hidden = false;
+    if (avatarSvg) avatarSvg.style.display = 'none';
+  };
+  if (!url) { showCat(); return; }
+  avatarPhoto.onload = showPhoto;
+  avatarPhoto.onerror = showCat;
+  if (avatarPhoto.getAttribute('src') !== url) {
+    avatarPhoto.hidden = true;
+    avatarPhoto.src = url;
+  } else if (avatarPhoto.complete && avatarPhoto.naturalWidth > 0) {
+    showPhoto();
+  }
+}
 function setStatus(text, kind) {
   if (!statusEl) return;
   statusEl.textContent = text || '';
@@ -160,13 +185,16 @@ function paintUser(next) {
   if (titleEl) titleEl.textContent = signed ? (en() ? 'Your account' : 'Hesabın') : (en() ? 'Sign in' : 'Giriş');
   if (signed) {
     const email = (user && user.email) || (remembered && remembered.email) || '';
+    const photo = (user && user.photoURL) || (remembered && remembered.photo) || '';
     if (emailShow) emailShow.textContent = email;
     if (subtitle) subtitle.textContent = (en() ? 'Welcome ' : 'Hoş geldin ') + email;
+    paintAvatar(photo);
     setStatus('', '');
     setOutStatus('', '');
   } else {
     if (subtitle) subtitle.textContent = en() ? 'Sign in with Google' : 'Google ile giriş';
     if (emailShow) emailShow.textContent = '';
+    paintAvatar('');
     setOutStatus('', '');
     if (isIOSStandalone()) setStatus(standaloneMsg(), '');
     else setStatus('', '');

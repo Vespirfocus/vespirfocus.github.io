@@ -6456,7 +6456,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v72';
+const APP_VERSION = 'v73';
 /* Haftalık, aylık ve son 3 aylık istatistik özeti. */
 function statsRange(fromKey, toKey) {
   let sec = 0, sessions = 0, active = 0;
@@ -9087,7 +9087,7 @@ window.Vespir = {
 boot();
 
 /* ============================================================
-   YENİ YIL KARŞILAMASI (v72)
+   YENİ YIL KARŞILAMASI (v73)
    31 Aralık'ı 1 Ocak'a bağlayan gece yarısı ekrana Vespır ile
    "Hoş geldin 2027!" ekranı gelir. Kapatınca odak kaldığı yerden sürer;
    sayaç, not ve oturum durumuna dokunulmaz.
@@ -9100,17 +9100,33 @@ boot();
   const KEY = 'vespir.newYearShown';
   let timer = 0;
   let open = false;
+  function windowStart(year) { return new Date(year, 0, 1, 0, 0, 0, 0).getTime(); }
+  function windowEnd(year) { return new Date(year, 0, 2, 0, 0, 0, 0).getTime(); }
+  function inWindow(year) {
+    const now = Date.now();
+    return now >= windowStart(year) && now < windowEnd(year);
+  }
   function targetYear() {
     const now = new Date();
     const y = now.getFullYear();
-    const start = new Date(y, 0, 1, 0, 0, 0, 0).getTime();
-    const end = new Date(y, 0, 2, 0, 0, 0, 0).getTime();
+    const start = windowStart(y);
+    const end = windowEnd(y);
     const nowMs = now.getTime();
     if (nowMs >= start && nowMs < end) return y;
     return nowMs >= start ? y + 1 : y;
   }
   function shownFor(year) {
     try { return localStorage.getItem(KEY) === String(year); } catch (e) { return false; }
+  }
+  /* Ekran yalnızca 1 Ocak 00.00–24.00 arasında bir kez açılır. Bu aralıktan
+     önce yanlışlıkla yazılmış bir işaret varsa temizlenir ki yılbaşında ekran
+     yine de gösterilsin. */
+  function clearStale(year) {
+    try {
+      if (Date.now() < windowStart(year) && localStorage.getItem(KEY) === String(year)) {
+        localStorage.removeItem(KEY);
+      }
+    } catch (e) {}
   }
   function copy(year) {
     const en = S.lang === 'en';
@@ -9150,7 +9166,9 @@ boot();
     box.inert = false;
     document.body.classList.add('new-year-open');
     box.classList.add('open');
-    try { localStorage.setItem(KEY, String(year)); } catch (e) {}
+    if (inWindow(year)) {
+      try { localStorage.setItem(KEY, String(year)); } catch (e) {}
+    }
     setTimeout(() => { try { btn.focus({ preventScroll: true }); } catch (e) {} }, 320);
   }
   function close() {
@@ -9168,15 +9186,17 @@ boot();
   }
   function check() {
     const year = targetYear();
-    if (!shownFor(year)) show(year);
+    if (inWindow(year) && !shownFor(year)) { show(year); return; }
+    arm();
   }
   function arm() {
     clearTimeout(timer);
     const year = targetYear();
-    if (shownFor(year)) return;
     const now = Date.now();
-    const start = new Date(year, 0, 1, 0, 0, 0, 0).getTime();
-    const end = new Date(year, 0, 2, 0, 0, 0, 0).getTime();
+    const start = windowStart(year);
+    const end = windowEnd(year);
+    if (now < start) clearStale(year);
+    if (shownFor(year)) return;
     if (now >= end) return;
     if (now >= start) { show(year); return; }
     const wait = Math.min(start - now, 2147000000);

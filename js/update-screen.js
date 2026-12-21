@@ -8,6 +8,18 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v73: {
+      tr: [
+        'Yeni yıl ekranı düzeltildi: artık yalnızca 31 Aralık’ı 1 Ocak’a bağlayan gece yarısı, yılda bir kez açılıyor.',
+        'Hesap bölümünde kendi Google profil fotoğrafın görünüyor; fotoğraf yoksa Vespır’ın kedi simgesi kalıyor.',
+        'Küçük hata düzeltmeleri yapıldı; sürüm damgaları v73 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'The New Year screen is fixed: it now opens only once a year, at midnight between 31 December and 1 January.',
+        'The account section shows your own Google profile photo; if there is no photo, Vespır’s cat icon stays.',
+        'Small bug fixes; version stamps are v73 and the offline cache name is refreshed.'
+      ]
+    },
     v72: {
       tr: [
         'Bildirim simgesi düzeltildi: bildirimler artık nokta yerine Vespır’ın kedi başı simgesiyle geliyor.',
