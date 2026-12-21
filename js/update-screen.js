@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v74: {
+      tr: [
+        'Her yeni sürüm yayınlandığında bildirim hemen geliyor: uygulama açıkken 30 saniye içinde, kapalıyken tarayıcı arka plan eşitlemesini çalıştırdığında “Vespır güncellendi” bildirimi gönderilir.',
+        'Günde 5 hatırlatma artık yalnızca hava durumu için: 09.30, 12.30, 15.30, 18.30, 21.00. Vespır’dan mesajların günlük sınırı yok; uzaktayken her 3 saatte bir yazar.',
+        'Arka planda Vespır mesajlarının hiç gelmemesi hatası düzeltildi; mesajlar artık hava hatırlatmasından bağımsız geliyor.',
+        'Hesap bölümünde kendi Google profil fotoğrafın görünüyor; fotoğraf yoksa Vespır’ın kedi simgesi kalıyor.',
+        'Sürüm damgaları v74 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'Whenever a new version is published, a notification arrives immediately: within 30 seconds while the app is open, and when the browser runs background sync while it is closed, a “Vespır updated” notification is sent.',
+        'The five daily reminders are now for weather only: 09:30, 12:30, 15:30, 18:30, 21:00. Vespır’s messages have no daily limit; she writes every 3 hours while you are away.',
+        'Fixed a bug where Vespır’s background messages never arrived; messages now come independently of weather reminders.',
+        'The account section shows your own Google profile photo; if there is no photo, Vespır’s cat icon stays.',
+        'Version stamps are v74 and the offline cache name is refreshed.'
+      ]
+    },
     v73: {
       tr: [
         'Yeni yıl ekranı düzeltildi: artık yalnızca 31 Aralık’ı 1 Ocak’a bağlayan gece yarısı, yılda bir kez açılıyor.',
@@ -641,6 +657,12 @@
   function notifyUpdate(version) {
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      /* Ortak bildirim kaydı: aynı sürüm için tek bildirim gider. */
+      if (window.VespirNotify && typeof window.VespirNotify.update === 'function') {
+        const pending = window.VespirNotify.update(version);
+        if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+        return;
+      }
       const en = lang() === 'en';
       const title = en ? 'Vespır updated' : 'Vespır güncellendi';
       const body = en
