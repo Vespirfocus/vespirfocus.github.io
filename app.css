@@ -7532,106 +7532,6 @@ html[data-theme="halloween"] .focus-fx i {
 html[data-lowfx="1"] .focus-fx i, html[data-broken-screen="true"] .focus-fx i { animation: none; }
 
 /* ============================================================
-   v70: ODAK ODASI — Vespır'ın arkasında 2B oda
-   Her turda data-room 0..5 rengi değiştirir. Cam çatlayınca
-   .rm-crack, koltuk tırmalanınca .rm-scratch görünür.
-   ============================================================ */
-.focus-room {
-  --rm-wall: #f1e2d2; --rm-wall2: #e7d0ba; --rm-floor: #c49c75; --rm-base: #a17c5c;
-  --rm-couch: #d97a6d; --rm-cushion: #f2b3a4; --rm-arm: #c16059; --rm-rug: #f4d5a4;
-  --rm-sky: #8dc8ee; --rm-sky2: #d7efff; --rm-frame: #fff8ef; --rm-moon: #fff4c2;
-  --rm-tv: #332e3c; --rm-screen: #8fd3ff; --rm-glow: #bfe9ff;
-  --rm-lamp: #ffd98a; --rm-lampglow: rgba(255, 214, 138, .32); --rm-pot: #b87455; --rm-plant: #5f9b6e; --rm-book1: #e07b7b; --rm-book2: #7bb7e0; --rm-book3: #e3c06a;
-  position: absolute; left: 50%; bottom: -18px; width: 336px; height: 261px; z-index: 1;
-  transform: translateX(-50%) scale(.92); transform-origin: 50% 100%;
-  pointer-events: none; opacity: 0; transition: opacity .7s ease;
-  filter: drop-shadow(0 24px 34px rgba(0, 0, 0, .26));
-}
-body.focus-active .focus-room { opacity: 1; }
-.focus-room[data-room="1"] {
-  --rm-wall: #dff1e7; --rm-wall2: #c8e5d5; --rm-floor: #b99e78; --rm-base: #8f7a5b;
-  --rm-couch: #4e9a86; --rm-cushion: #9bd6c3; --rm-arm: #3f7f6e; --rm-rug: #f1e3b8;
-  --rm-sky: #9fd9e8; --rm-sky2: #e1f7fb; --rm-frame: #f6fffb;
-  --rm-tv: #2b3634; --rm-screen: #a6f0d6; --rm-glow: #c8f7e6;
-  --rm-lamp: #ffe2a0; --rm-lampglow: rgba(255, 226, 160, .3); --rm-pot: #c07a56; --rm-plant: #4d9a6a; --rm-book1: #6ab89a; --rm-book2: #e8c46e; --rm-book3: #e08a7a;
-}
-.focus-room[data-room="2"] {
-  --rm-wall: #3b3562; --rm-wall2: #2e2a4f; --rm-floor: #4a3f66; --rm-base: #272242;
-  --rm-couch: #7a5cc4; --rm-cushion: #a98be6; --rm-arm: #5f45a4; --rm-rug: #d7c4ff;
-  --rm-sky: #161c3a; --rm-sky2: #33427a; --rm-frame: #dcd6ff; --rm-moon: #fff6cf;
-  --rm-tv: #1c1a2e; --rm-screen: #a5c8ff; --rm-glow: #b9d4ff;
-  --rm-lamp: #ffd58a; --rm-lampglow: rgba(255, 213, 138, .36); --rm-pot: #8f6a8f; --rm-plant: #64b58f; --rm-book1: #b18cff; --rm-book2: #ffd27a; --rm-book3: #7ad8ff;
-}
-.focus-room[data-room="3"] {
-  --rm-wall: #f6ecc8; --rm-wall2: #ecdfae; --rm-floor: #b98f5d; --rm-base: #94714a;
-  --rm-couch: #c98a3f; --rm-cushion: #efc07f; --rm-arm: #ad7430; --rm-rug: #e8d59d;
-  --rm-sky: #9fd6f2; --rm-sky2: #e6f7ff; --rm-frame: #fffdf2;
-  --rm-tv: #3a3226; --rm-screen: #ffe08f; --rm-glow: #ffe9ad;
-  --rm-lamp: #ffcf6e; --rm-lampglow: rgba(255, 207, 110, .36); --rm-pot: #b06f45; --rm-plant: #6d9a4d; --rm-book1: #d98a55; --rm-book2: #7ea8c9; --rm-book3: #d8b55f;
-}
-.focus-room[data-room="4"] {
-  --rm-wall: #f6e1e9; --rm-wall2: #eccbd8; --rm-floor: #c59a9a; --rm-base: #a27c7c;
-  --rm-couch: #c9688e; --rm-cushion: #f0a8c2; --rm-arm: #a94f75; --rm-rug: #ffe0ec;
-  --rm-sky: #9bc7f0; --rm-sky2: #fbe3f1; --rm-frame: #fff7fb;
-  --rm-tv: #3a2e3c; --rm-screen: #ffc7e0; --rm-glow: #ffd9ea;
-  --rm-lamp: #ffd9a6; --rm-lampglow: rgba(255, 217, 166, .34); --rm-pot: #c78590; --rm-plant: #7aa77f; --rm-book1: #e28aaa; --rm-book2: #9fb8e8; --rm-book3: #f0d48a;
-}
-.focus-room[data-room="5"] {
-  --rm-wall: #dde5ee; --rm-wall2: #c8d4e2; --rm-floor: #9fa8b6; --rm-base: #7d8796;
-  --rm-couch: #516b8f; --rm-cushion: #8aa3c4; --rm-arm: #3f5778; --rm-rug: #e6edf5;
-  --rm-sky: #7fa8d8; --rm-sky2: #dbe9fb; --rm-frame: #f7fbff;
-  --rm-tv: #232a36; --rm-screen: #9fd8ff; --rm-glow: #c2e6ff;
-  --rm-lamp: #ffe0a3; --rm-lampglow: rgba(255, 224, 163, .32); --rm-pot: #9c8a80; --rm-plant: #5f9a7c; --rm-book1: #d98b8b; --rm-book2: #7aa7d8; --rm-book3: #e6c983;
-}
-.focus-room svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.focus-room .rm-wall { fill: var(--rm-wall); }
-.focus-room .rm-wallpaper { fill: var(--rm-wall2); opacity: .5; }
-.focus-room .rm-floor { fill: var(--rm-floor); }
-.focus-room .rm-base { fill: var(--rm-base); }
-.focus-room .rm-win-frame { fill: var(--rm-frame); }
-.focus-room .rm-win-glass { fill: var(--rm-sky); }
-.focus-room .rm-win-bar { fill: none; stroke: var(--rm-frame); stroke-width: 3; }
-.focus-room .rm-moon { fill: var(--rm-moon); opacity: .9; }
-.focus-room .rm-sill { fill: var(--rm-frame); }
-.focus-room .rm-crack { fill: none; stroke: #ffffff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s; }
-.focus-room.cracked .rm-crack { opacity: .95; }
-.focus-room.cracked .rm-win-glass { fill: var(--rm-sky2); }
-.focus-room .rm-shelf-board { fill: var(--rm-frame); }
-.focus-room .rm-book.a { fill: var(--rm-book1); }
-.focus-room .rm-book.b { fill: var(--rm-book2); }
-.focus-room .rm-book.c { fill: var(--rm-book3); }
-.focus-room .rm-book.d { fill: var(--rm-couch); }
-.focus-room .rm-plant-small { fill: var(--rm-plant); }
-.focus-room .rm-pot-small { fill: var(--rm-pot); }
-.focus-room .rm-tv-body { fill: var(--rm-tv); }
-.focus-room .rm-tv-screen { fill: var(--rm-screen); }
-.focus-room .rm-tv-glow { fill: var(--rm-glow); opacity: .5; animation: rmTvFlicker 4.6s ease-in-out infinite; }
-.focus-room .rm-tv-stand { fill: var(--rm-tv); }
-@keyframes rmTvFlicker { 0%, 100% { opacity: .34; } 40% { opacity: .58; } 62% { opacity: .42; } }
-.focus-room .rm-couch-back { fill: var(--rm-arm); }
-.focus-room .rm-couch-seat { fill: var(--rm-couch); }
-.focus-room .rm-couch-arm { fill: var(--rm-arm); }
-.focus-room .rm-cushion { fill: var(--rm-cushion); }
-.focus-room .rm-cushion.r { fill: var(--rm-cushion); opacity: .85; }
-.focus-room .rm-scratch { fill: none; stroke: rgba(0, 0, 0, .42); stroke-width: 2.1; stroke-linecap: round; opacity: 0; transition: opacity .25s; }
-.focus-room.scratched .rm-scratch { opacity: 1; }
-.focus-room .rm-lamp-pole { fill: var(--rm-base); }
-.focus-room .rm-lamp-shade { fill: var(--rm-lamp); }
-.focus-room .rm-lamp-glow { fill: var(--rm-lampglow); }
-.focus-room .rm-plant .rm-leaf { fill: var(--rm-plant); }
-.focus-room .rm-plant .rm-pot { fill: var(--rm-pot); }
-.focus-room .rm-rug { fill: var(--rm-rug); opacity: .92; }
-.cat-flip { z-index: 2; }
-@media (max-width: 768px) and (orientation: portrait) {
-  .focus-room { width: 292px; height: 227px; bottom: -12px; transform: translateX(-50%) scale(.68); }
-}
-@media (max-width: 430px) and (orientation: portrait) {
-  .focus-room { width: 262px; height: 204px; bottom: -10px; transform: translateX(-50%) scale(.62); }
-}
-@media (prefers-reduced-motion: reduce) { .focus-room .rm-tv-glow { animation: none; } }
-html[data-lowfx="1"] .focus-room .rm-tv-glow { animation: none; }
-
-/* ============================================================
    v70: İSTATİSTİK KARTLARI
    ============================================================ */
 .stats-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -7665,14 +7565,12 @@ html[data-lowfx="1"] .focus-room .rm-tv-glow { animation: none; }
   html[data-layout="desktop"] .tabs { overflow-x: auto; scrollbar-width: none; }
   html[data-layout="desktop"] .tabs::-webkit-scrollbar { display: none; }
   html[data-layout="desktop"] .focus-invite-panel { max-height: calc(100dvh - 16px); overflow-y: auto; }
-  html[data-layout="desktop"] .focus-room { width: 290px; height: 226px; bottom: -14px; }
   #catStage.focus-active { top: 50%; }
   #catStage.focus-active #catBubble { max-height: 42dvh; overflow-y: auto; }
   .topbar { padding-top: max(6px, env(safe-area-inset-top, 0px)); }
 }
 @media (max-width: 360px) {
   .settings-panel { max-width: calc(100vw - 10px); }
-  .focus-room { width: 246px; height: 192px; }
   .stat-card b { font-size: 14px; }
 }
 /* Katlanabilir / çift ekranlı cihazlar: içerik menteşeyi aşmadan iki segmente yayılır. */
@@ -7695,6 +7593,28 @@ html[data-lowfx="1"] .focus-room .rm-tv-glow { animation: none; }
   .settings-panel, .about-card { top: env(viewport-segment-top 0 0, 0px); max-height: env(viewport-segment-height 0 0, 100dvh); margin-top: 0; margin-bottom: 0; }
   main.app { padding-bottom: max(16px, env(viewport-segment-height 1 0, 16px)); }
 }
+/* ============================================================
+   v71: GÜNCELLEME NOTLARI (Ayarlar → Hakkımızda)
+   ============================================================ */
+.update-notes-card { width: min(620px, calc(100vw - 24px)); }
+.update-notes-list { display: flex; flex-direction: column; gap: 12px; }
+.update-note {
+  padding: 14px 15px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.update-note.current { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.update-note-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.update-note-head b { font-size: 14px; font-weight: 780; letter-spacing: -.01em; color: var(--ink); }
+.update-note-badge {
+  padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 700; letter-spacing: .04em;
+  color: var(--on-accent, #fff); background: var(--accent);
+}
+.update-note ul { margin: 0; padding-left: 17px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.update-note li::marker { color: color-mix(in srgb, var(--accent) 70%, transparent); }
+html[data-mode="light"] .update-note-badge { color: var(--accent-ink, #fff); }
+
 /* Çentik, delikli ekran ve sistem çubukları: içerik her zaman güvenli alanda kalır. */
 .topbar { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
 .settings-panel, .about-card, .feedback-card, .account-card { padding-bottom: env(safe-area-inset-bottom, 0px); }

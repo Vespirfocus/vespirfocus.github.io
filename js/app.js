@@ -553,6 +553,10 @@ const EN = {
   'Kafe ses düzeyi': 'Café level',
   'Ateş ses düzeyi': 'Fire level',
   'Hakkımızda': 'About',
+  'Güncelleme notları': 'Update notes',
+  'Son sürümlerde neler değişti': 'What changed in recent versions',
+  "Vespır'ın yenilikleri": 'What’s new in Vespır',
+  'Güncelleme notlarını kapat': 'Close update notes',
   'Sürpriz görünüm': 'Surprise look',
   'Adı': 'Name',
   'tasmada da görünür': 'also shown on the collar',
@@ -5978,54 +5982,6 @@ function persistTimer(intentional = false) {
   };
   saveNow();
 }
-/* ---------- ODAK ODASI: her turda rengi değişen 2B oda; Vespır bazen camı kırar, koltukları tırmalar ---------- */
-const ROOM_LINES = {
-  window: {
-    tr: ['Camı kırdım! Patilerimden kaçamadı.', 'Bir anlık dikkatsizlik… Cam artık iki parça, ben hâlâ odakta.'],
-    en: ['I broke the window! It couldn’t escape my paws.', 'A tiny slip… the window is in two pieces now, and I’m still on watch.']
-  },
-  scratch: {
-    tr: ['Koltuk benim eserim: üç pati, dört çizik.', 'Koltuk tırmalama molası! Sen çalış, ben iz bırakayım.'],
-    en: ['The couch is my canvas: three paws, four scratches.', 'Couch-scratching break! You work, I’ll leave a mark.']
-  }
-};
-let roomEventTimer = 0;
-let roomEventCount = 0;
-function roomRound() {
-  const el = $('#focusRoom');
-  if (!el) return;
-  const prev = Number(el.dataset.room);
-  let next = prev;
-  while (next === prev) next = randInt(0, 5);
-  el.dataset.room = String(next);
-  el.classList.remove('cracked', 'scratched');
-  roomEventCount = 0;
-  scheduleRoomEvent();
-}
-function stopRoomEvents() {
-  clearTimeout(roomEventTimer);
-  roomEventTimer = 0;
-}
-function scheduleRoomEvent() {
-  stopRoomEvents();
-  if (!document.body.classList.contains('focus-active')) return;
-  roomEventTimer = setTimeout(roomEvent, rand(52000, 125000));
-}
-function roomEvent() {
-  const el = $('#focusRoom');
-  if (!el || !document.body.classList.contains('focus-active') || roomEventCount >= 2) return;
-  const kind = Math.random() < .5 ? 'window' : 'scratch';
-  const cls = kind === 'window' ? 'cracked' : 'scratched';
-  if (el.classList.contains(cls)) { scheduleRoomEvent(); return; }
-  el.classList.add(cls);
-  roomEventCount++;
-  const title = S.lang === 'en'
-    ? (kind === 'window' ? 'Window accident' : 'Couch scratch')
-    : (kind === 'window' ? 'Cam kırıldı' : 'Koltuk tırmalandı');
-  showBubble(pick(ROOM_LINES[kind][S.lang === 'en' ? 'en' : 'tr']), { title, duration: 4200 });
-  buzz([0, 18, 40, 18]);
-  scheduleRoomEvent();
-}
 function startTimer() {
   /* Ödül sahnesi bitmeden yeni seans başlamaz. */
   if (rewardActive || resetting || timer.running) return;
@@ -6048,7 +6004,6 @@ function startTimer() {
   rafTimerRunning = true;
   armFinish();
   if (timer.phase === 'focus') beginFocusCat(); else beginBreakCat();
-  if (timer.phase === 'focus') roomRound();
   const digits = [];
   updateTimerDisplay(true, digits);
   syncTimerChrome(before, scrollY);
@@ -6393,7 +6348,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v70';
+const APP_VERSION = 'v71';
 /* Haftalık, aylık ve son 3 aylık istatistik özeti. */
 function statsRange(fromKey, toKey) {
   let sec = 0, sessions = 0, active = 0;
@@ -6524,9 +6479,6 @@ function syncFocusScene(scrollY = null) {
   if (active) {
     snow.piles.delete('timer');
     snow.surfaces = [];
-    roomRound();
-  } else {
-    stopRoomEvents();
   }
   snow.surfaceDirty = true;
   if (!active && focusSceneScrollY) window.scrollTo(0, focusSceneScrollY);
@@ -7506,7 +7458,7 @@ function openSettings(tab = 'cat') {
   clearTimeout(settingsFocusTimer);
   settingsFocusTimer = setTimeout(() => {
     const close = $('#settingsClose');
-    if (close && el.classList.contains('open') && !$('.geo-ask, #intro.open, #about.open, #contact.open, #account.open, #privacy.open')) { try { close.focus({ preventScroll: true }); } catch (e) {} }
+    if (close && el.classList.contains('open') && !$('.geo-ask, #intro.open, #about.open, #contact.open, #account.open, #privacy.open, #updateNotes.open')) { try { close.focus({ preventScroll: true }); } catch (e) {} }
   }, 220);
 }
 function closeSettings() {
@@ -7522,6 +7474,7 @@ function closeSettings() {
   closeContact();
   closeAccount();
   closePrivacy();
+  closeUpdateNotes();
   closeFeedback();
   el.classList.remove('open');
   el.setAttribute('aria-hidden', 'true');
@@ -7537,6 +7490,7 @@ function openAbout() {
   closeContact();
   closeAccount();
   closePrivacy();
+  closeUpdateNotes();
   closeFeedback();
   const el = $('#about');
   if (!el) return;
@@ -7578,6 +7532,7 @@ function openContact() {
   closeAbout();
   closeAccount();
   closePrivacy();
+  closeUpdateNotes();
   closeFeedback();
   const el = $('#contact');
   if (!el || el.classList.contains('open')) return;
@@ -7651,6 +7606,7 @@ function openAccount() {
   closeAbout();
   closeContact();
   closePrivacy();
+  closeUpdateNotes();
   closeFeedback();
   /* Hesap paneli açılırken giriş SDK'sı yüklenir; açılışta indirilmez. */
   try { document.dispatchEvent(new CustomEvent('vespir:account')); } catch (e) {}
@@ -7685,6 +7641,7 @@ function openPrivacy() {
   closeAbout();
   closeContact();
   closeAccount();
+  closeUpdateNotes();
   closeFeedback();
   const el = $('#privacy');
   if (!el || el.classList.contains('open')) return;
@@ -7709,6 +7666,80 @@ function closePrivacy() {
   document.body.classList.remove('privacy-open');
   if (privacyLastFocus && typeof privacyLastFocus.focus === 'function') {
     try { privacyLastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+}
+/* “Güncelleme notları”: son sürümlerin notlarını güncelleme ekranındaki
+   kaynaktan (window.VespirNews) okur ve Hakkımızda bölümünde gösterir. */
+let updateNotesLastFocus = null;
+function renderUpdateNotes() {
+  const box = $('#updateNotesList');
+  if (!box) return;
+  const en = S.lang === 'en';
+  const eyebrow = $('#updateNotesEyebrow');
+  const title = $('#updateNotesTitle');
+  if (eyebrow) eyebrow.textContent = en ? 'What’s new in Vespır' : 'Vespır\'ın yenilikleri';
+  if (title) title.textContent = en ? 'Update notes' : 'Güncelleme notları';
+  const close = $('#updateNotesClose');
+  if (close) close.setAttribute('aria-label', en ? 'Close update notes' : 'Güncelleme notlarını kapat');
+  box.innerHTML = '';
+  const news = window.VespirNews && typeof window.VespirNews === 'object' ? window.VespirNews : null;
+  if (!news) return;
+  const versions = Object.keys(news).filter((v) => /^v\d+$/.test(v)).slice(0, 8);
+  versions.forEach((ver, i) => {
+    const pack = news[ver] || {};
+    const lines = pack[en ? 'en' : 'tr'] || pack.tr || [];
+    const card = document.createElement('section');
+    card.className = 'update-note' + (i === 0 ? ' current' : '');
+    const head = document.createElement('div');
+    head.className = 'update-note-head';
+    const label = document.createElement('b');
+    label.textContent = ver;
+    head.appendChild(label);
+    if (i === 0) {
+      const badge = document.createElement('span');
+      badge.className = 'update-note-badge';
+      badge.textContent = en ? 'Latest' : 'En güncel';
+      head.appendChild(badge);
+    }
+    card.appendChild(head);
+    const ul = document.createElement('ul');
+    lines.forEach((line) => {
+      const li = document.createElement('li');
+      li.textContent = line;
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    box.appendChild(card);
+  });
+}
+function openUpdateNotes() {
+  closeAbout();
+  closeContact();
+  closeAccount();
+  closePrivacy();
+  closeFeedback();
+  const el = $('#updateNotes');
+  if (!el || el.classList.contains('open')) return;
+  updateNotesLastFocus = document.activeElement;
+  renderUpdateNotes();
+  el.classList.add('open');
+  el.removeAttribute('inert');
+  el.setAttribute('aria-hidden', 'false');
+  const scroll = $('#updateNotesScroll');
+  if (scroll) scroll.scrollTop = 0;
+  setTimeout(() => {
+    const close = $('#updateNotesClose');
+    if (close && el.classList.contains('open') && !$('.geo-ask, #intro.open')) { try { close.focus({ preventScroll: true }); } catch (e) {} }
+  }, 200);
+}
+function closeUpdateNotes() {
+  const el = $('#updateNotes');
+  if (!el || !el.classList.contains('open')) return;
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('inert', '');
+  if (updateNotesLastFocus && typeof updateNotesLastFocus.focus === 'function') {
+    try { updateNotesLastFocus.focus({ preventScroll: true }); } catch (e) {}
   }
 }
 /* “Geri bildirim”: cihazı sallayınca açılır; bir kategori seçilir, kendi cümle
@@ -7790,6 +7821,7 @@ function openFeedback(source) {
   closeContact();
   closeAccount();
   closePrivacy();
+  closeUpdateNotes();
   const el = $('#feedback');
   if (!el || el.classList.contains('open')) return;
   feedbackLastFocus = document.activeElement;
@@ -7852,7 +7884,7 @@ function maybeShakeTip(delay = 0) {
     const el = $('#shakeTip');
     if (!el || shakeTipSeen() || document.hidden || !handheldDevice()) return;
     if (document.body.classList.contains('update-open')) return;
-    if ($('.geo-ask, #intro.open, #settings.open, #about.open, #contact.open, #account.open, #privacy.open, #feedback.open')) return;
+    if ($('.geo-ask, #intro.open, #settings.open, #about.open, #contact.open, #account.open, #privacy.open, #updateNotes.open, #feedback.open')) return;
     el.hidden = false;
   }, delay);
 }
@@ -7960,20 +7992,21 @@ function sendFeedback() {
    sallama tek örnekte büyük sıçrama, 100 Hz'lik sensörde ise her örnekte
    küçük değerler üretir. Eski kod yalnızca tek sıçramaya baktığı için
    yüksek örnekleme hızındaki cihazlarda hiç tetiklenmiyordu. Artık üç yol var:
-   1) güçlü tek sıçrama, 2) kısa pencerede biriken hareket + yön değişimi,
-   3) ivme hiç gelmezse yön sensörü (deviceorientation) yedeği.
+   1) art arda iki güçlü sıçrama, 2) kısa pencerede biriken güçlü hareket + yön
+   değişimi, 3) ivme hiç gelmezse yön sensörü (deviceorientation) yedeği.
+   Eşikler yüksek: hafif dokunuş, yürüyüş ya da elde taşıma ekranı açmaz.
    iOS 13+ hareket iznini kullanıcı etkileşiminden ister; izin alınıncaya
    kadar her dokunuşta yeniden denenir. */
 (function shakeToFeedback() {
   const PERM_KEY = 'vespir.motionPerm';
-  const SPIKE = 62;        /* tek örnekte çok büyük ivme değişimi: iki kez üst üste gerekir */
-  const IMPULSE = 4.2;     /* pencereye sayılan en küçük hareket (küçük titreşimler sayılmaz) */
-  const ENERGY = 110;      /* 1 sn'de biriken hareket: yüksek Hz cihazlar */
+  const SPIKE = 95;        /* güçlü sarsıntı: iki güçlü sıçrama üst üste gerekir */
+  const IMPULSE = 8;       /* pencereye sayılan en küçük hareket (hafif titreme sayılmaz) */
+  const ENERGY = 340;      /* 1 sn'de biriken güçlü hareket: yüksek Hz cihazlar */
   const WINDOW = 1000;
   const COOLDOWN = 2800;
-  const ORIENT_STEP = 8;   /* yön sensöründe en küçük adım (derece) */
-  const ORIENT_SPIKE = 68; /* tek adımda büyük dönüş (üç kez üst üste) */
-  const ORIENT_ENERGY = 280;
+  const ORIENT_STEP = 12;  /* yön sensöründe en küçük adım (derece) */
+  const ORIENT_SPIKE = 85; /* tek adımda güçlü dönüş (üç kez üst üste) */
+  const ORIENT_ENERGY = 520;
   let spikeHits = [];
   let last = null;
   let lastAt = 0;
@@ -7989,7 +8022,7 @@ function sendFeedback() {
   let started = false;
   let orientWired = false;
   let permAsked = false;
-  const blocked = () => document.hidden || !!$('.geo-ask, #intro.open, #settings.open, #about.open, #contact.open, #account.open, #privacy.open, #feedback.open');
+  const blocked = () => document.hidden || !!$('.geo-ask, #intro.open, #settings.open, #about.open, #contact.open, #account.open, #privacy.open, #updateNotes.open, #feedback.open');
   function fire() {
     impulses = [];
     flips = 0;
@@ -8026,7 +8059,7 @@ function sendFeedback() {
     /* En ufak sarsıntı ekranı açmasın: tek büyük sıçrama yetmez, kısa sürede
        iki güçlü sıçrama ya da pencerede biriken belirgin hareket gerekir. */
     if (mag >= SPIKE) {
-      spikeHits = spikeHits.filter((t) => now - t <= 750);
+      spikeHits = spikeHits.filter((t) => now - t <= 900);
       spikeHits.push(now);
       if (spikeHits.length >= 2) { spikeHits = []; fire(); }
       return;
@@ -8041,7 +8074,7 @@ function sendFeedback() {
     if (dir && lastDir && dir !== lastDir) flips += 1;
     if (dir) lastDir = dir;
     const sum = impulses.reduce((acc, it) => acc + it.v, 0);
-    if (impulses.length >= 6 && sum >= ENERGY && flips >= 3) fire();
+    if (impulses.length >= 6 && sum >= ENERGY && flips >= 4) fire();
   }
   /* İvme olayı hiç gelmeyen cihazlarda (bazı Android tarayıcıları ve
      gömülü webview'ler) yön değişimi sallamayı yakalar. */
@@ -8065,7 +8098,7 @@ function sendFeedback() {
     orientPeaks = orientPeaks.filter((it) => now - it.t <= WINDOW);
     orientPeaks.push({ t: now, v: d });
     const sum = orientPeaks.reduce((acc, it) => acc + it.v, 0);
-    if (orientPeaks.length >= 4 && sum >= ORIENT_ENERGY) fire();
+    if (orientPeaks.length >= 5 && sum >= ORIENT_ENERGY) fire();
   }
   function wireOrientation() {
     if (orientWired || motionSeen || orientSeen) return;
@@ -8281,6 +8314,13 @@ function bindStaticEvents() {
   if (privacyClose) privacyClose.addEventListener('click', closePrivacy);
   const privacyBackdrop = $('#privacyBackdrop');
   if (privacyBackdrop) privacyBackdrop.addEventListener('click', closePrivacy);
+  const updateNotesBtn = $('#updateNotesBtn');
+  if (updateNotesBtn) updateNotesBtn.addEventListener('click', openUpdateNotes);
+  const updateNotesClose = $('#updateNotesClose');
+  if (updateNotesClose) updateNotesClose.addEventListener('click', closeUpdateNotes);
+  const updateNotesBackdrop = $('#updateNotesBackdrop');
+  if (updateNotesBackdrop) updateNotesBackdrop.addEventListener('click', closeUpdateNotes);
+  document.addEventListener('vespir:lang', () => { if ($('#updateNotes.open')) renderUpdateNotes(); });
   const feedbackBtn = $('#feedbackBtn');
   if (feedbackBtn) feedbackBtn.addEventListener('click', openFeedback);
   const feedbackClose = $('#feedbackClose');
@@ -8548,6 +8588,8 @@ function bindStaticEvents() {
       return;
     }
     if (e.key === 'Escape') {
+      const updateNotes = $('#updateNotes');
+      if (updateNotes && updateNotes.classList.contains('open')) { closeUpdateNotes(); return; }
       const feedback = $('#feedback');
       if (feedback && feedback.classList.contains('open')) { closeFeedback(); return; }
       const account = $('#account');
@@ -8562,6 +8604,11 @@ function bindStaticEvents() {
       if (settings && settings.classList.contains('open')) { closeSettings(); return; }
     }
     if (e.key === 'Tab') {
+      const updateNotes = $('#updateNotes');
+      if (updateNotes && updateNotes.classList.contains('open')) {
+        trapPanelFocus(updateNotes.querySelector('.about-card') || updateNotes, e);
+        return;
+      }
       const feedback = $('#feedback');
       if (feedback && feedback.classList.contains('open')) {
         trapPanelFocus(feedback.querySelector('.about-card') || feedback, e);
@@ -8593,6 +8640,8 @@ function bindStaticEvents() {
         return;
       }
     }
+    const updateNotes = $('#updateNotes');
+    if (updateNotes && updateNotes.classList.contains('open')) return;
     const feedback = $('#feedback');
     if (feedback && feedback.classList.contains('open')) return;
     const account = $('#account');

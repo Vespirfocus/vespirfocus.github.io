@@ -8,11 +8,26 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v71: {
+      tr: [
+        'Vespır\'ın arkasındaki 2B oda tamamen kaldırıldı; odak ekranı artık daha sade.',
+        'Ayarlar → Hakkımızda bölümüne “Güncelleme notları” eklendi: son sürümlerde nelerin değiştiğini uygulama içinden okuyabilirsin.',
+        'Sallama artık yalnızca güçlü bir sarsıntıdan sonra çalışıyor: hafif dokunuş, yürüyüş ya da elde taşıma geri bildirim ekranını açmıyor.',
+        'Her yeni sürümde bildirim geliyor: bildirim izni açıksa güncelleme yüklendiğinde “Vespır güncellendi” bildirimi gönderilir.',
+        'Sürüm damgaları v71 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'The 2D room behind Vespır was removed completely; the focus screen is cleaner now.',
+        'Settings → About now has “Update notes”: read what changed in recent versions right inside the app.',
+        'Shaking now works only after a strong shake: a light bump, walking or carrying the phone no longer opens the feedback screen.',
+        'Every new release sends a notification: when notifications are allowed, a “Vespır updated” notification arrives after the update is installed.',
+        'Version stamps are v71 and the offline cache name is refreshed.'
+      ]
+    },
     v70: {
       tr: [
         'Sallama artık en ufak sarsıntıda açılmıyor: iki güçlü sarsıntı ya da kısa sürede biriken belirgin hareket gerekiyor. “Telefonunu salla” ipucu da yalnızca dokunmatik telefon ve tabletlerde çıkıyor.',
         'Odaklanırken sayaç kartının üstünde her temaya özel bir süs şeridi beliriyor (Noel ışıkları, Sakura çiçekleri, yıldızlar, yapraklar…).',
-        'Vespır\'ın arkasında artık 2B bir oda var: TV, koltuk, pencere, lamba, halı. Her odak turunda odanın renkleri değişiyor; Vespır bazen camı kırıyor, bazen koltukları tırmalıyor.',
         'Ayarlar → Zaman bölümüne istatistikler eklendi: bu hafta, bu ay ve son 3 ayın odak süreleri, seans sayıları ve günlük ortalaması. Girişliyken ayarlar ve istatistikler Google hesabına kaydedilir, aynı hesapla girince geri gelir.',
         'Bildirimler artık günde tam 5 kez geliyor: 09.30, 12.30, 15.30, 18.30, 21.00. Uygulama kapalıyken de arka plan eşitlemesiyle gelmeye çalışır.',
         'Hava bilgisi Open-Meteo yerine MET Norway (api.met.no) kaynağından alınıyor. “Ses düzeyi” ayarı kaldırıldı; “Mesajı kopyala” düğmesi yenilendi; site adı yerine her yerde Vespır yazıyor.',
@@ -21,7 +36,6 @@
       en: [
         'Shaking no longer opens the screen on the tiniest bump: it takes two strong jolts or clear motion collected over a short window. The “Shake your phone” tip now appears only on touch phones and tablets.',
         'While focusing, a theme-specific ornament strip appears above the timer card (Christmas lights, Sakura blossoms, stars, leaves…).',
-        'There is now a 2D room behind Vespır: TV, couch, window, lamp, rug. Its colours change every focus round, and Vespır sometimes breaks the window or scratches the couch.',
         'Settings → Time now has statistics: focus time, sessions and daily average for this week, this month and the last 3 months. When signed in, settings and stats are saved to your Google account and restored on any device with the same account.',
         'Notifications now arrive exactly five times a day: 09:30, 12:30, 15:30, 18:30, 21:00. Background sync also tries while the app is closed.',
         'Weather now comes from MET Norway (api.met.no) instead of Open-Meteo. The “Volume level” setting was removed, the “Copy message” button was redesigned, and the app is called Vespır everywhere instead of the longer site name.',
@@ -592,6 +606,41 @@
     }
   };
   const lang = () => (document.documentElement.dataset.lang === 'en' ? 'en' : 'tr');
+  /* Güncelleme notları paneli (Ayarlar → Hakkımızda) aynı kaynaktan okur. */
+  window.VespirNews = NEWS;
+  /* Her yeni sürümde kullanıcıya sistem bildirimi: izin açıksa tarayıcı
+     bildirimi gönderilir; bildirim izni yoksa uygulama içi ekran yine açılır. */
+  function notifyUpdate(version) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const en = lang() === 'en';
+      const title = en ? 'Vespır updated' : 'Vespır güncellendi';
+      const body = en
+        ? 'New version ready: ' + version + '. Tap to see what changed.'
+        : 'Yeni sürüm hazır: ' + version + '. Nelerin değiştiğini görmek için dokun.';
+      const opts = {
+        body,
+        tag: 'vespir-update-' + version,
+        renotify: true,
+        icon: './icon-192.png',
+        badge: './icon-round-192.png',
+        data: { url: location.origin + location.pathname }
+      };
+      const showWithReg = (reg) => {
+        try {
+          const pending = reg.showNotification(title, opts);
+          if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+        } catch (e) {}
+      };
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(showWithReg).catch(() => {
+          try { new Notification(title, opts); } catch (e) {}
+        });
+      } else {
+        try { new Notification(title, opts); } catch (e) {}
+      }
+    } catch (e) {}
+  }
   /* Sürüm numarası: "v28" → 28. Karşılaştırma için yeterli; bilinmeyen biçim -1. */
   function versionNumber(value) {
     const match = /^v(\d+)$/.exec(String(value || '').trim());
@@ -638,5 +687,6 @@
   paint(version);
   overlay.hidden = false;
   document.body.classList.add('update-open');
+  notifyUpdate(version);
   setTimeout(() => { try { btn.focus({ preventScroll: true }); } catch (e) {} }, 260);
 })();
