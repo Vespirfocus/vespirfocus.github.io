@@ -331,7 +331,7 @@ const DEFAULTS = () => ({
   dailyGoal: 120,
   catRhythm: 'normal',
   hourlyChime: true,
-  notify: false,
+  notify: true,
   catMessages: true,
   lastMsgAt: 0,
   volume: 0.7,
@@ -430,7 +430,10 @@ function loadSettings() {
   ['fur', 'belly', 'eyes', 'patch', 'patch2', 'collar'].forEach((k) => {
     if (!/^#[0-9a-f]{6}$/i.test(s.cat[k] || '')) s.cat[k] = base.cat[k];
   });
-  s.v = 6;
+  /* v7: bildirimler varsayılan olarak açıldı. Eski kayıtta kapalı kalan
+     anahtar bir kez açılır; kullanıcı sonradan kapatırsa tercihi korunur. */
+  if (!saved.v || Number(saved.v) < 7) s.notify = true;
+  s.v = 7;
   s.stats.sec = Number.isFinite(Number(s.stats.sec)) ? Math.max(0, Number(s.stats.sec)) : 0;
   s.stats.sessions = Number.isFinite(Number(s.stats.sessions)) ? Math.max(0, Math.round(Number(s.stats.sessions))) : 0;
   s.stats.hourMark = Number.isFinite(Number(s.stats.hourMark)) ? Math.max(0, Math.floor(Number(s.stats.hourMark))) : 0;
@@ -1248,6 +1251,8 @@ function saveNow() {
     S = merged;
     savedBaseline = copyState(S);
     if (!sameState(previous, S)) setTimeout(() => paintStoredState(previous), 0);
+    /* Hesabın yerel kopyası güncellenir: hesap değişince veri kaybolmaz. */
+    if (syncUser && syncReady) writeAccountSnapshot(syncUser.uid);
     scheduleCloudPush();
   } catch (e) {
     /* Kota dolarsa uygulama durmasın: yalnızca bilinen alanlar yazılır,
@@ -1285,7 +1290,7 @@ let syncApplying = false;
    hesaptaki gerçek kaydın üzerine yazılıyordu (veri silinmesi). */
 let syncReady = false;
 let syncRetryTimer = 0;
-let freshReloadPending = false;
+let firstRunPending = false;
 /* Hesap sahibi: bu cihazda en son eşitlenen Google hesabının kimliği.
    Başka bir hesaba geçilince cihazdaki eski veriler silinir, yeni hesap
    en baştan başlar. Aynı hesaba geri dönülürse veriler yerinde kalır. */
@@ -1395,6 +1400,40 @@ async function cloudPush() {
   } catch (e) { syncState = 'error'; }
   updateSyncStatus();
 }
+/* Her hesabın verisi cihazda kendi kopyasında tutulur. Hesap değişince eski
+   hesabın verisi silinmez; o hesaba dönünce hemen geri yüklenir. */
+function accountSnapshotKey(uid) { return 'vespir.account.' + uid; }
+function readAccountSnapshot(uid) {
+  if (!uid) return null;
+  try {
+    const raw = JSON.parse(localStorage.getItem(accountSnapshotKey(uid)) || 'null');
+    return raw && typeof raw === 'object' ? raw : null;
+  } catch (e) { return null; }
+}
+function writeAccountSnapshot(uid) {
+  if (!uid) return;
+  try { localStorage.setItem(accountSnapshotKey(uid), JSON.stringify(cloudPayload())); } catch (e) {}
+}
+/* Bulut kaydı ya da hesabın yerel kopyası yerel kayda uygulanır.
+   Çalışan sayaç korunur ki odak ortasında kesilmesin. */
+function restorePayloadToLocal(payload) {
+  const prev = copyState(S);
+  const localTimer = S.timer;
+  const save = {};
+  SAVE_KEYS.forEach((k) => {
+    if (k === 'timer') return;
+    if (k in payload) save[k] = payload[k];
+  });
+  save.v = 7;
+  save.timer = localTimer;
+  save.welcomed = payload.welcomed === false ? false : true;
+  try { localStorage.setItem('vespir.v1', JSON.stringify(save)); } catch (e) {}
+  applyCloudExtras(payload.extras);
+  S = loadSettings();
+  savedBaseline = copyState(S);
+  paintStoredState(prev);
+  saveNow();
+}
 /* Okuma başarısız olursa yazma kilitli kalır; kısa süre sonra tekrar denenir. */
 function retryCloudPull() {
   clearTimeout(syncRetryTimer);
@@ -1402,13 +1441,6 @@ function retryCloudPull() {
     if (!syncUser) return;
     cloudPull().catch(() => {});
   }, 15000);
-}
-/* Hesap değişiminden sonra sayfa yenilenir: yeni hesap tam ilk açılış gibi
-   başlar. Bulut kaydı varsa önce o okunur, sonra yenilenir. */
-function finishFreshReload() {
-  if (!freshReloadPending) return;
-  freshReloadPending = false;
-  setTimeout(() => { try { location.reload(); } catch (e) {} }, 200);
 }
 async function cloudPull() {
   if (!syncUser) return;
@@ -1422,17 +1454,20 @@ async function cloudPull() {
     syncState = 'error';
     updateSyncStatus();
     retryCloudPull();
-    finishFreshReload();
     return;
   }
   try {
     const url = SYNC_DOC_BASE + encodeURIComponent(uid);
     const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
     if (res.status === 404) {
-      /* Hesapta kayıt yok: yeni hesap temiz başlar, ilk kayıt bu cihazdaki
-         varsayılanlarla oluşturulur. */
+      /* Hesapta kayıt yok: cihazdaki veri (varsa varsayılanlar) ilk kayıt olur. */
       syncReady = true;
       await cloudPush();
+      writeAccountSnapshot(uid);
+      if (firstRunPending) {
+        firstRunPending = false;
+        setTimeout(() => { if (!S.welcomed) openIntro(); }, 350);
+      }
     } else if (!res.ok) {
       syncState = res.status === 403 ? 'unavailable' : 'error';
       updateSyncStatus();
@@ -1446,31 +1481,18 @@ async function cloudPull() {
         /* Belge var ama içerik yok: üzerine yazmadan önce kayıt gönderilir. */
         syncReady = true;
         await cloudPush();
+        writeAccountSnapshot(uid);
       } else {
-        /* Buluttaki ayarlar yerel kayda uygulanır; çalışan sayaç korunur. */
+        /* Buluttaki kayıt yerel kayda uygulanır ve cihazda saklanır. */
         syncApplying = true;
-        try {
-          const prev = copyState(S);
-          const localTimer = S.timer;
-          const remoteSave = {};
-          SAVE_KEYS.forEach((k) => {
-            if (k === 'timer' || k === 'welcomed') return;
-            if (k in remote) remoteSave[k] = remote[k];
-          });
-          remoteSave.v = 6;
-          remoteSave.timer = localTimer;
-          remoteSave.welcomed = true;
-          try { localStorage.setItem('vespir.v1', JSON.stringify(remoteSave)); } catch (e) {}
-          applyCloudExtras(remote.extras);
-          S = loadSettings();
-          savedBaseline = copyState(S);
-          paintStoredState(prev);
-          saveNow();
-        } finally { syncApplying = false; }
+        try { restorePayloadToLocal(remote); }
+        finally { syncApplying = false; }
+        firstRunPending = false;
         syncState = 'synced';
         syncLastAt = Date.now();
         updateSyncStatus();
         syncReady = true;
+        writeAccountSnapshot(uid);
       }
     }
   } catch (e) {
@@ -1478,42 +1500,50 @@ async function cloudPull() {
     updateSyncStatus();
     retryCloudPull();
   }
-  if (syncUser && syncUser.uid !== uid) return;
-  finishFreshReload();
 }
-/* Başka bir Google hesabına geçildi: cihazdaki eski hesabın bütün verileri
-   silinir ve yeni hesap tam ilk kez açılmış gibi başlar (tanıtım, varsayılan
-   ayarlar, sıfır istatistik). Hesabın bulut kaydı varsa o geri yüklenir. */
-function startFreshForAccount() {
+/* Başka bir Google hesabına geçildi: önce eski hesabın verisi cihazda kendi
+   kopyasına yazılır. Sonra yeni hesabın yerel kopyası yüklenir. Kopya yoksa
+   hesap tam ilk kez açılmış gibi başlar. Hiçbir hesabın verisi silinmez. */
+function switchToAccount(uid) {
+  const previousOwner = syncOwnerUid();
+  if (previousOwner && previousOwner !== uid) writeAccountSnapshot(previousOwner);
+  setSyncOwnerUid(uid);
   syncReady = false;
-  freshReloadPending = true;
-  resetting = true;
   clearTimeout(saveTimer);
   saveTimer = 0;
   clearTimeout(syncPushTimer);
   syncPushTimer = 0;
+  const snapshot = readAccountSnapshot(uid);
   USER_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
   weatherAlertDay = '';
+  syncApplying = true;
+  try {
+    if (snapshot) {
+      restorePayloadToLocal(snapshot);
+    } else {
+      const prev = copyState(S);
+      S = loadSettings();
+      savedBaseline = copyState(S);
+      try { localStorage.setItem('vespir.v1', JSON.stringify(S)); } catch (e) {}
+      paintStoredState(prev);
+    }
+  } finally { syncApplying = false; }
+  firstRunPending = !snapshot;
   /* Arka plan bildirim tercihleri de eski hesaptan kalmasın. */
   try {
     caches.delete(MSG_PREFS_CACHE)
       .then(() => { try { writeMessagePrefs(); } catch (e) {} })
       .catch(() => {});
   } catch (e) {}
-  /* Bellekteki eski hesap durumu da sıfırlanır: kapanıştan önce bir kayıt
-     olursa eski veri geri yazılmasın. */
-  S = loadSettings();
-  savedBaseline = copyState(S);
-  try { localStorage.setItem('vespir.v1', JSON.stringify(S)); } catch (e) {}
-  resetting = false;
 }
 document.addEventListener('vespir:auth', (ev) => {
   const u = ev && ev.detail && ev.detail.user;
   const nextUid = u && u.uid ? u.uid : '';
   const prevUid = syncUser && syncUser.uid ? syncUser.uid : '';
-  const ownerUid = syncOwnerUid();
-  syncUser = u && u.uid ? { uid: u.uid, email: u.email || '' } : null;
-  if (!syncUser) {
+  if (!nextUid) {
+    /* Çıkış: veriler cihazda ve hesabın kopyasında kalır. */
+    if (prevUid) writeAccountSnapshot(prevUid);
+    syncUser = null;
     syncReady = false;
     clearTimeout(syncPushTimer);
     syncPushTimer = 0;
@@ -1522,23 +1552,24 @@ document.addEventListener('vespir:auth', (ev) => {
     updateSyncStatus();
     return;
   }
+  if (nextUid === prevUid) {
+    if (syncReady) {
+      syncState = 'syncing';
+      updateSyncStatus();
+      scheduleCloudPush(1200);
+    }
+    return;
+  }
+  syncUser = { uid: nextUid, email: u.email || '' };
+  const ownerUid = syncOwnerUid();
   if (ownerUid && ownerUid !== nextUid) {
-    setSyncOwnerUid(nextUid);
-    startFreshForAccount();
-    syncState = 'checking';
-    updateSyncStatus();
+    switchToAccount(nextUid);
     cloudPull().catch(() => {});
     return;
   }
   if (!ownerUid) setSyncOwnerUid(nextUid);
-  if (nextUid !== prevUid) {
-    syncReady = false;
-    cloudPull().catch(() => {});
-  } else if (syncReady) {
-    syncState = 'syncing';
-    updateSyncStatus();
-    scheduleCloudPush(1200);
-  }
+  firstRunPending = false;
+  cloudPull().catch(() => {});
 });
 /* Uygulama kapanırken ya da sekme arkaya geçerken son değişiklikler
    beklemeden hesaba gönderilir. */
@@ -4154,6 +4185,14 @@ function finishIntro(customize) {
   save();
   if (firstTime) celebrateBurst();
   maybeShakeTip(1400);
+  /* Bildirimler varsayılan olarak açık: bu ilk dokunuşta izin sorulur. */
+  if (S.notify) {
+    ensureNotifyPermission().then((ok) => {
+      if (!ok) return;
+      updateNotifyStatus();
+      syncMessageSchedule();
+    }).catch(() => {});
+  }
   initAudio();
   playSoftChime(.5);
   setTimeout(() => {
@@ -6658,7 +6697,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v76';
+const APP_VERSION = 'v77';
 /* Haftalık, aylık ve son 3 aylık istatistik özeti. */
 function statsRange(fromKey, toKey) {
   let sec = 0, sessions = 0, active = 0;

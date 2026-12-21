@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v77: {
+      tr: [
+        'Bildirimler artık varsayılan olarak açık. Uygulama ilk açılışta ve ilk “Başla” dokunuşunda izin sorar.',
+        'Veri silinmesi hatası kökten düzeltildi: her Google hesabının verisi cihazda ayrı bir kopyada tutuluyor. Hesap değişince eski hesabın verisi cihazda kalır, o hesaba dönünce hemen geri gelir.',
+        'Bulut kaydı okunmadan buluta hiçbir şey yazılmıyor; böylece kayıtlı hesabın verisi boş veriyle ezilmiyor.',
+        'Yeni bir Google hesabıyla girince Vespır tam ilk kez açılmış gibi başlar: tanıtım ekranı ve varsayılan ayarlar.',
+        'Sürüm damgaları v77 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'Notifications are now on by default. The app asks for permission on the first launch and on the first “Start” tap.',
+        'The data-loss bug is fixed at the root: each Google account keeps its own copy on the device. Switching accounts keeps the old account’s data on the device, and coming back restores it at once.',
+        'Nothing is written to the cloud until the saved record has been read, so an account’s saved data can no longer be overwritten with empty data.',
+        'Signing in with a new Google account starts Vespır exactly like a first launch: intro screen and default settings.',
+        'Version stamps are v77 and the offline cache name is refreshed.'
+      ]
+    },
     v76: {
       tr: [
         'Büyük hata düzeltildi: başka bir hesaba geçip sonra verileri kayıtlı hesaba dönünce her şeyin silinmesi sorunu bitti. Bulut kaydı okunmadan üzerine hiçbir şey yazılmıyor.',
