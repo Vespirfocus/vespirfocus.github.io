@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v75: {
+      tr: [
+        'Her şey artık Google hesabına kaydediliyor: ayarlar, istatistikler, günlük odak geçmişi, kedi görünümü ve günün kedi cümlesi, hava hatırlatması ve hatırlatma dilimleri hesabına bağlı özel belgede tutuluyor.',
+        'Başka bir Google hesabına geçince Vespır en baştan başlıyor: önceki hesabın verileri o hesapta kalır, yeni hesap temiz açılır. Aynı hesapla geri dönersen verilerin yerinde durur.',
+        'Uygulamayı kapatırken ya da sekmeyi arkaya alırken son değişiklikler beklemeden hesabına gönderiliyor.',
+        'Hesap bölümündeki eşitleme yazısı artık tüm ayarların ve istatistiklerin kaydedildiğini, başka bir hesabın en baştan başladığını söylüyor.',
+        'Sürüm damgaları v75 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'Everything is now saved to your Google account: settings, stats, daily focus history, the cat’s look, the day’s cat line, the weather reminder day and the reminder slots all live in the private document linked to your account.',
+        'Switching to another Google account starts Vespır fresh: the old account keeps its data and the new account opens clean. Coming back with the same account keeps your data.',
+        'When you close the app or move the tab to the background, the latest changes are sent to your account without waiting.',
+        'The sync line in the account section now says that all settings and stats are saved and that a different account starts fresh.',
+        'Version stamps are v75 and the offline cache name is refreshed.'
+      ]
+    },
     v74: {
       tr: [
         'Her yeni sürüm yayınlandığında bildirim hemen geliyor: uygulama açıkken 30 saniye içinde, kapalıyken tarayıcı arka plan eşitlemesini çalıştırdığında “Vespır güncellendi” bildirimi gönderilir.',
