@@ -389,6 +389,10 @@ document.addEventListener('vespir:account', warmFirebase);
 /* Yönlendirmeli girişten dönüşte panel açılmasa bile sonuç kaybolmasın:
    işaret varsa kısa süre sonra SDK yüklenip oturum yakalanır. */
 if (!isFile && pendingRedirectAge() >= 0) setTimeout(warmFirebase, 1500);
+/* Bu cihazda hatırlanan hesap varsa oturum açılışta doğrulanır: böylece
+   ayarlar ve istatistikler hesaptan hemen geri gelir ve buluta yazma
+   yalnızca bu okuma bittikten sonra başlar. */
+if (!isFile && readRemembered()) setTimeout(warmFirebase, 200);
 if (signOutBtn) signOutBtn.addEventListener('click', async () => {
   if (busy) return;
   if (!fb || !auth) {

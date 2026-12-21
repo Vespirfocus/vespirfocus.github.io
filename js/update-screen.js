@@ -8,6 +8,22 @@
   if (!overlay || !list || !btn) return;
   const KEY = 'vespir.seenVersion';
   const NEWS = {
+    v76: {
+      tr: [
+        'Büyük hata düzeltildi: başka bir hesaba geçip sonra verileri kayıtlı hesaba dönünce her şeyin silinmesi sorunu bitti. Bulut kaydı okunmadan üzerine hiçbir şey yazılmıyor.',
+        'Başka bir Google hesabına geçince Vespır tam ilk kez açılmış gibi başlıyor: tanıtım, varsayılan ayarlar ve sıfır istatistik. O hesaba tekrar girince kayıtlı her şey geri geliyor.',
+        'Girişliyken uygulama her açılışta hesabını doğruluyor; ayarların ve istatistiklerin hesaptan hemen geri geliyor.',
+        'Girişli hesapta tanıtım ekranı boşuna tekrar açılmıyor; hesap kaydı okunana kadar bekleniyor.',
+        'Sürüm damgaları v76 ve çevrimdışı önbellek adı yenilendi.'
+      ],
+      en: [
+        'Major bug fixed: switching to another account and then returning to the account with saved data no longer deletes everything. Nothing is written to the cloud until the saved record has been read.',
+        'Switching to another Google account now starts Vespır exactly like a first launch: intro, default settings and zero stats. Signing back into the account brings everything back.',
+        'While signed in, the app verifies your account on every launch, so your settings and stats are restored from your account right away.',
+        'On a signed-in account the intro screen no longer opens for nothing; the app waits until the account record is read.',
+        'Version stamps are v76 and the offline cache name is refreshed.'
+      ]
+    },
     v75: {
       tr: [
         'Her şey artık Google hesabına kaydediliyor: ayarlar, istatistikler, günlük odak geçmişi, kedi görünümü ve günün kedi cümlesi, hava hatırlatması ve hatırlatma dilimleri hesabına bağlı özel belgede tutuluyor.',

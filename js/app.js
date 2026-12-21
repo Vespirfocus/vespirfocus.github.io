@@ -967,7 +967,7 @@ const EN_BLOCKS = [
   ['Yazı, tanıtım ve röportaj talepleri için', 'For articles, features and interviews, product information and visuals are shared by email.'],
   ['Vespır bağımsız bir projedir;', 'Vespır is an independent project; incoming messages are read by a single developer.'],
   ['Google hesabınla tek dokunuşla giriş yap.', 'Sign in with one tap using your Google account. You don’t need a separate Vespır password.'],
-  ['Giriş isteğe bağlıdır ve Firebase Authentication ile sağlanır.', 'Signing in is optional and handled by Firebase Authentication. When you sign in, all your settings and focus stats are saved to a private cloud document linked to your Google account and restored on other devices. <b>Signing in requires internet.</b> A different Google account starts fresh.'],
+  ['Giriş isteğe bağlıdır ve Firebase Authentication ile sağlanır.', 'Signing in is optional and handled by Firebase Authentication. When you sign in, all your settings and focus stats are saved to a private cloud document linked to your Google account and restored on other devices. <b>Signing in requires internet.</b> A different Google account starts fresh; signing back into the same account brings everything back.'],
   ['Bu metin; Vespır kullanılırken', 'This text explains which data is stored on your device while you use <b>Vespır</b>, how optional account sign-in works and your security choices. Local focus data and account data processed by Google/Firebase are kept separate, and this text covers only the processing carried out by Vespır; the data-processing terms of third-party services apply separately.'],
   ['Hesap açmadan odaklanabilirsin.', 'You can focus without creating an account. Signing in does not back up your settings or stats to the cloud.'],
   ['Vespır, odak ve mola sürelerini yönetmeye yardımcı olan bir tarayıcı uygulamasıdır.', 'Vespır is a browser app that helps you manage focus and break times. This policy covers the app’s current features. Google, Firebase, the hosting service and external links have their own data-processing rules. You can send privacy questions through the Vespır contact channels below.'],
@@ -975,7 +975,7 @@ const EN_BLOCKS = [
   ['Odak bilgileri:', 'Focus data: Focus/break lengths, session name, daily goal, completed sessions and focus time are used for the timer and daily stats.'],
   ['Devamlılık:', 'Continuity: The timer phase, remaining time and end time help restore the current state when the page is reopened.'],
   ['Arayüz durumu:', 'Interface state: Whether the intro has been shown and whether the app was opened as an installed PWA are stored so the same things aren’t shown twice.'],
-  ['Bu ayar ve istatistikler uygulama tarafından', 'Without an account these settings and stats stay on your device only. With Google sign-in they, and the daily marks stored outside the settings (the day’s cat line, the weather reminder day and the reminder slots), are saved to a private cloud document linked to your account (Firestore, users/{uid}) so they come back on another device. Signing out keeps the local copy; signing in with another Google account deletes this device’s data for the old account and starts the new account fresh.'],
+  ['Bu ayar ve istatistikler uygulama tarafından', 'Without an account these settings and stats stay on your device only. With Google sign-in they, and the daily marks stored outside the settings (the day’s cat line, the weather reminder day and the reminder slots), are saved to a private cloud document linked to your account (Firestore, users/{uid}) so they come back on another device. Signing out keeps the local copy; signing in with another Google account deletes this device’s data for the old account and starts the new account fresh, and signing back into that account restores its cloud record in full. The cloud record is never overwritten with empty local data.'],
   ['Ayarlar ve sayaç bilgileri tarayıcının yerel depolamasında', 'Settings and timer information are kept in the browser’s local storage (localStorage), and your custom sounds in the local file database (IndexedDB). The sound file’s name, type and content are stored on your device so they can play at the start or end of a session; there is no feature that uploads these files to a server.'],
   ['Vespır mesajları açıksa, uygulama kapalıyken', 'If Vespır messages are on, a small preference record (cat name, message texts and last message time) is kept in the browser’s Cache Storage so notifications can appear while the app is closed. If you grant location permission, the record also contains coordinates rounded to 0.1° (about 10 km) so weather-based alerts can be sent. The record is kept in your device’s cache; its rounded approximate coordinates are sent to MET Norway to get weather information. The record is cleared by “Reset everything”.'],
   ['Depolama tarayıcı profiline ve uygulamanın açıldığı adrese bağlıdır.', 'Storage depends on the browser profile and the address the app is opened from. A different browser, device, site address or private window may not access the same data. Browser cleanup or storage limits can cause data loss.'],
@@ -1015,7 +1015,7 @@ const EN_BLOCKS = [
   ['Hesap girişini kullanmama, uygulamadaki tercihleri değiştirme', 'You can choose not to sign in, change the app’s preferences, revoke browser permissions and clear local data. You can manage the access you granted to Vespır from your Google account settings.'],
   ['Hesap verilerine erişim, düzeltme veya silme taleplerini', 'You can send access, correction or deletion requests for account data by email. The scope of your request and the process depend on the relevant service and applicable law; this text does not promise that every request will be completed instantly or unconditionally.'],
   ['Özellikler veya veri işleme süreçleri değiştiğinde', 'These explanations may be updated when features or data-processing processes change. The current version and last update date are shown on this page. This text is for information; opening the page alone does not mean separate consent was given for all data processing.'],
-  ['Son güncelleme:', '<b>Last updated: <time datetime="2026-12-21">December 21, 2026</time>.</b> You can focus without creating an account. When you sign in, all your settings, stats and daily marks are saved to your private cloud document and restored on any device with the same account. Signing in with another Google account deletes this device’s data for the old account and starts the new account fresh. This text describes the data flows of the app’s current version.'],
+  ['Son güncelleme:', '<b>Last updated: <time datetime="2026-12-21">December 21, 2026</time>.</b> You can focus without creating an account. When you sign in, all your settings, stats and daily marks are saved to your private cloud document and restored on any device with the same account. Signing in with another Google account deletes this device’s data for the old account and starts the new account fresh; signing back into that account restores the cloud record in full. This text describes the data flows of the app’s current version.'],
   ['1Kapsam ve Uygulamanın Amacı', '1. Scope and Purpose of the App'],
   ['2Yerel Veriler ve Kullanım Amaçları', '2. Local Data and Its Purposes'],
   ['3Tarayıcı Depolaması ve Ses Dosyaları', '3. Browser Storage and Audio Files'],
@@ -1281,6 +1281,11 @@ let syncPushTimer = 0;
 let syncState = 'off';
 let syncLastAt = 0;
 let syncApplying = false;
+/* Buluttan okuma bitmeden buluta yazı yok: yoksa boş/varsayılan veri
+   hesaptaki gerçek kaydın üzerine yazılıyordu (veri silinmesi). */
+let syncReady = false;
+let syncRetryTimer = 0;
+let freshReloadPending = false;
 /* Hesap sahibi: bu cihazda en son eşitlenen Google hesabının kimliği.
    Başka bir hesaba geçilince cihazdaki eski veriler silinir, yeni hesap
    en baştan başlar. Aynı hesaba geri dönülürse veriler yerinde kalır. */
@@ -1371,12 +1376,12 @@ function updateSyncStatus() {
   el.dataset.state = syncState;
 }
 function scheduleCloudPush(delay = 3500) {
-  if (!syncUser || syncApplying) return;
+  if (!syncUser || syncApplying || !syncReady) return;
   clearTimeout(syncPushTimer);
   syncPushTimer = setTimeout(() => { cloudPush().catch(() => {}); }, delay);
 }
 async function cloudPush() {
-  if (!syncUser || syncApplying) return;
+  if (!syncUser || syncApplying || !syncReady) return;
   const token = await syncIdToken();
   if (!token) { syncState = 'error'; updateSyncStatus(); return; }
   syncState = 'syncing'; updateSyncStatus();
@@ -1390,84 +1395,117 @@ async function cloudPush() {
   } catch (e) { syncState = 'error'; }
   updateSyncStatus();
 }
+/* Okuma başarısız olursa yazma kilitli kalır; kısa süre sonra tekrar denenir. */
+function retryCloudPull() {
+  clearTimeout(syncRetryTimer);
+  syncRetryTimer = setTimeout(() => {
+    if (!syncUser) return;
+    cloudPull().catch(() => {});
+  }, 15000);
+}
+/* Hesap değişiminden sonra sayfa yenilenir: yeni hesap tam ilk açılış gibi
+   başlar. Bulut kaydı varsa önce o okunur, sonra yenilenir. */
+function finishFreshReload() {
+  if (!freshReloadPending) return;
+  freshReloadPending = false;
+  setTimeout(() => { try { location.reload(); } catch (e) {} }, 200);
+}
 async function cloudPull() {
   if (!syncUser) return;
+  const uid = syncUser.uid;
+  syncReady = false;
+  clearTimeout(syncRetryTimer);
+  syncState = 'checking';
+  updateSyncStatus();
   const token = await syncIdToken();
-  if (!token) { syncState = 'error'; updateSyncStatus(); return; }
-  syncState = 'checking'; updateSyncStatus();
+  if (!token) {
+    syncState = 'error';
+    updateSyncStatus();
+    retryCloudPull();
+    finishFreshReload();
+    return;
+  }
   try {
-    const url = SYNC_DOC_BASE + encodeURIComponent(syncUser.uid);
+    const url = SYNC_DOC_BASE + encodeURIComponent(uid);
     const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
     if (res.status === 404) {
-      /* Belge yok (ya da Firestore veritabanı henüz açılmamış): ilk kaydı göndermeyi dene. */
-      syncState = 'synced'; syncLastAt = Date.now(); updateSyncStatus();
-      scheduleCloudPush(0);
-      return;
+      /* Hesapta kayıt yok: yeni hesap temiz başlar, ilk kayıt bu cihazdaki
+         varsayılanlarla oluşturulur. */
+      syncReady = true;
+      await cloudPush();
+    } else if (!res.ok) {
+      syncState = res.status === 403 ? 'unavailable' : 'error';
+      updateSyncStatus();
+      if (res.status !== 403) retryCloudPull();
+    } else {
+      const doc = await res.json();
+      const raw = doc && doc.fields && doc.fields.payload && doc.fields.payload.stringValue;
+      let remote = null;
+      if (raw) { try { remote = JSON.parse(raw); } catch (e) {} }
+      if (!remote || typeof remote !== 'object') {
+        /* Belge var ama içerik yok: üzerine yazmadan önce kayıt gönderilir. */
+        syncReady = true;
+        await cloudPush();
+      } else {
+        /* Buluttaki ayarlar yerel kayda uygulanır; çalışan sayaç korunur. */
+        syncApplying = true;
+        try {
+          const prev = copyState(S);
+          const localTimer = S.timer;
+          const remoteSave = {};
+          SAVE_KEYS.forEach((k) => {
+            if (k === 'timer' || k === 'welcomed') return;
+            if (k in remote) remoteSave[k] = remote[k];
+          });
+          remoteSave.v = 6;
+          remoteSave.timer = localTimer;
+          remoteSave.welcomed = true;
+          try { localStorage.setItem('vespir.v1', JSON.stringify(remoteSave)); } catch (e) {}
+          applyCloudExtras(remote.extras);
+          S = loadSettings();
+          savedBaseline = copyState(S);
+          paintStoredState(prev);
+          saveNow();
+        } finally { syncApplying = false; }
+        syncState = 'synced';
+        syncLastAt = Date.now();
+        updateSyncStatus();
+        syncReady = true;
+      }
     }
-    if (!res.ok) { syncState = res.status === 403 ? 'unavailable' : 'error'; updateSyncStatus(); return; }
-    const doc = await res.json();
-    const raw = doc && doc.fields && doc.fields.payload && doc.fields.payload.stringValue;
-    if (!raw) { scheduleCloudPush(0); return; }
-    let remote = null;
-    try { remote = JSON.parse(raw); } catch (e) {}
-    if (!remote || typeof remote !== 'object') { scheduleCloudPush(0); return; }
-    /* Buluttaki ayarlar yerel kayda uygulanır; çalışan sayaç korunur. */
-    syncApplying = true;
-    try {
-      const prev = copyState(S);
-      const localTimer = S.timer;
-      const remoteSave = {};
-      SAVE_KEYS.forEach((k) => {
-        if (k === 'timer' || k === 'welcomed') return;
-        if (k in remote) remoteSave[k] = remote[k];
-      });
-      remoteSave.v = 6;
-      remoteSave.timer = localTimer;
-      remoteSave.welcomed = true;
-      try { localStorage.setItem('vespir.v1', JSON.stringify(remoteSave)); } catch (e) {}
-      applyCloudExtras(remote.extras);
-      S = loadSettings();
-      savedBaseline = copyState(S);
-      paintStoredState(prev);
-      saveNow();
-    } finally { syncApplying = false; }
-    syncState = 'synced';
-    syncLastAt = Date.now();
-    updateSyncStatus();
   } catch (e) {
     syncState = 'error';
     updateSyncStatus();
+    retryCloudPull();
   }
+  if (syncUser && syncUser.uid !== uid) return;
+  finishFreshReload();
 }
-/* Başka bir Google hesabına geçildi: cihazdaki eski hesabın ayarları ve
-   istatistikleri silinir, uygulama varsayılanlarla açılır. Çalışan sayaç
-   korunur ki odak ortasında kesilmesin. Yeni hesabın bulut kaydı varsa
-   cloudPull onu geri yükler; yoksa yeni hesap temiz başlar. */
+/* Başka bir Google hesabına geçildi: cihazdaki eski hesabın bütün verileri
+   silinir ve yeni hesap tam ilk kez açılmış gibi başlar (tanıtım, varsayılan
+   ayarlar, sıfır istatistik). Hesabın bulut kaydı varsa o geri yüklenir. */
 function startFreshForAccount() {
-  syncApplying = true;
+  syncReady = false;
+  freshReloadPending = true;
   resetting = true;
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  clearTimeout(syncPushTimer);
+  syncPushTimer = 0;
+  USER_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+  weatherAlertDay = '';
+  /* Arka plan bildirim tercihleri de eski hesaptan kalmasın. */
   try {
-    const previous = copyState(S);
-    const localTimer = S.timer;
-    clearTimeout(saveTimer);
-    saveTimer = 0;
-    USER_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
-    weatherAlertDay = '';
-    S = loadSettings();
-    S.timer = localTimer;
-    try { localStorage.setItem('vespir.v1', JSON.stringify(S)); } catch (e) {}
-    savedBaseline = copyState(S);
-    paintStoredState(previous);
-    /* Arka plan bildirim tercihleri de eski hesaptan kalmasın. */
-    try {
-      caches.delete(MSG_PREFS_CACHE)
-        .then(() => { try { writeMessagePrefs(); } catch (e) {} })
-        .catch(() => {});
-    } catch (e) {}
-  } finally {
-    resetting = false;
-    syncApplying = false;
-  }
+    caches.delete(MSG_PREFS_CACHE)
+      .then(() => { try { writeMessagePrefs(); } catch (e) {} })
+      .catch(() => {});
+  } catch (e) {}
+  /* Bellekteki eski hesap durumu da sıfırlanır: kapanıştan önce bir kayıt
+     olursa eski veri geri yazılmasın. */
+  S = loadSettings();
+  savedBaseline = copyState(S);
+  try { localStorage.setItem('vespir.v1', JSON.stringify(S)); } catch (e) {}
+  resetting = false;
 }
 document.addEventListener('vespir:auth', (ev) => {
   const u = ev && ev.detail && ev.detail.user;
@@ -1476,7 +1514,9 @@ document.addEventListener('vespir:auth', (ev) => {
   const ownerUid = syncOwnerUid();
   syncUser = u && u.uid ? { uid: u.uid, email: u.email || '' } : null;
   if (!syncUser) {
+    syncReady = false;
     clearTimeout(syncPushTimer);
+    syncPushTimer = 0;
     syncState = 'off';
     syncLastAt = 0;
     updateSyncStatus();
@@ -1491,13 +1531,19 @@ document.addEventListener('vespir:auth', (ev) => {
     return;
   }
   if (!ownerUid) setSyncOwnerUid(nextUid);
-  if (nextUid !== prevUid) cloudPull().catch(() => {});
-  else { syncState = 'syncing'; updateSyncStatus(); scheduleCloudPush(1200); }
+  if (nextUid !== prevUid) {
+    syncReady = false;
+    cloudPull().catch(() => {});
+  } else if (syncReady) {
+    syncState = 'syncing';
+    updateSyncStatus();
+    scheduleCloudPush(1200);
+  }
 });
 /* Uygulama kapanırken ya da sekme arkaya geçerken son değişiklikler
    beklemeden hesaba gönderilir. */
 function flushCloudPush() {
-  if (!syncUser || syncApplying) return;
+  if (!syncUser || syncApplying || !syncReady) return;
   clearTimeout(syncPushTimer);
   syncPushTimer = 0;
   cloudPush().catch(() => {});
@@ -4121,7 +4167,21 @@ function finishIntro(customize) {
 }
 function maybeIntro() {
   if (!S.welcomed) {
-    setTimeout(openIntro, 650);
+    /* Cihazda hatırlanan bir hesap varsa önce hesap kaydı okunur: hesabı
+       zaten kullanan biri tanıtımı yeniden görmesin. */
+    const started = Date.now();
+    const waitForAccount = () => {
+      if (S.welcomed) return;
+      let remembered = false;
+      try { remembered = !!localStorage.getItem('vespir.auth.last'); } catch (e) {}
+      const checking = syncState === 'checking' || syncState === 'off';
+      if (remembered && checking && Date.now() - started < 6000) {
+        setTimeout(waitForAccount, 300);
+        return;
+      }
+      openIntro();
+    };
+    setTimeout(waitForAccount, 650);
   } else if (!timer || !timer.running) {
     setTimeout(() => {
       if (!timer || !timer.running) catWaveHello(pick(S.lang === 'en'
@@ -6598,7 +6658,7 @@ function restoreTimer() {
   if (timer.remaining <= .01) timer.remaining = timer.total;
   return false;
 }
-const APP_VERSION = 'v75';
+const APP_VERSION = 'v76';
 /* Haftalık, aylık ve son 3 aylık istatistik özeti. */
 function statsRange(fromKey, toKey) {
   let sec = 0, sessions = 0, active = 0;
